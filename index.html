@@ -26,6 +26,17 @@
         .ucl-scroll::-webkit-scrollbar { width: 4px; }
         .ucl-scroll::-webkit-scrollbar-track { background: #0d1015; }
         .ucl-scroll::-webkit-scrollbar-thumb { background: #262c36; border-radius: 9999px; }
+        .pitch-surface {
+            background:
+                repeating-linear-gradient(
+                    to bottom,
+                    rgba(22, 101, 52, 0.55) 0px,
+                    rgba(22, 101, 52, 0.55) 36px,
+                    rgba(21, 128, 61, 0.55) 36px,
+                    rgba(21, 128, 61, 0.55) 72px
+                );
+            border: 1px solid rgba(134, 239, 172, 0.25);
+        }
         @keyframes splashFadeUp {
             0% { opacity: 0; transform: translateY(18px) scale(0.92); }
             100% { opacity: 1; transform: translateY(0) scale(1); }
@@ -446,8 +457,8 @@
                 ],
                 nextMatch: { id: '', comp: 'Copa del Rey • R32', opp: 'vs Real Ávila CF (Away)', dateLabel: 'Thu, Dec 17 • 20:00 GMT • Estadio Adolfo Suárez', iso: '2026-12-17T20:00:00Z' },
                 relatedContext: [
-                    { title: 'Copa del Rey Tonight vs Real Ávila CF', detail: 'Single-leg Round of 32 tie kicks off at 20:00 GMT today; countdown rolls automatically to the next fixture once finished.', targetSlide: 0 },
-                    { title: 'Injury & Fitness Absences', detail: 'View Raúl Asencio, Dean Huijsen, Éder Militão, and current squad fitness statuses.', targetSlide: 2 }
+                    { title: 'Copa del Rey Tonight vs Real Ávila CF', detail: 'Single-leg Round of 32 tie at Estadio Adolfo Suárez, Ávila; Éder Militão active in squad.', targetSlide: 0 },
+                    { title: 'Injury & Fitness Absences', detail: 'View Dean Huijsen, Raúl Asencio, Rodrygo, and current squad availability.', targetSlide: 2 }
                 ],
                 fixtures: [
                     { id: '', comp: 'Copa del Rey • R32', title: 'vs Real Ávila CF (A)', date: 'Thu, Dec 17 • 20:00', iso: '2026-12-17T20:00:00Z' },
@@ -466,14 +477,12 @@
                     { id: '', date: '24 Nov', opp: 'vs Salzburg (A) UCL', score: '3 – 0', res: 'W' }
                 ],
                 injuries: [
-                    { player: 'Raúl Asencio', issue: 'Right tibia surgery', status: 'Out', ret: 'Feb 2027', tone: 'red' },
-                    { player: 'Dean Huijsen', issue: 'Thigh injury', status: 'Out', ret: 'Jan 2027', tone: 'red' },
-                    { player: 'Éder Militão', issue: 'Knee rehabilitation', status: 'Out', ret: 'Late Feb 2027', tone: 'red' },
-                    { player: 'Dani Ceballos', issue: 'Hamstring strain', status: 'Out', ret: 'Jan 2027', tone: 'red' },
-                    { player: 'Ferland Mendy', issue: 'Adductor overload', status: 'Doubt', ret: '20/12/2026', tone: 'amber' },
-                    { player: 'Eduardo Camavinga', issue: 'Ankle knock', status: 'Doubt', ret: '20/12/2026', tone: 'amber' },
-                    { player: 'Brahim Díaz', issue: 'Fitness check', status: 'Doubt', ret: '17/12/2026', tone: 'amber' },
-                    { player: 'Antonio Rüdiger', issue: 'Workload management', status: 'Fit / Test', ret: '17/12/2026', tone: 'sky' }
+                    { player: 'Dean Huijsen', issue: 'Right knee LCL sprain', status: 'Out', ret: '03/01/2027', tone: 'red' },
+                    { player: 'Raúl Asencio', issue: 'Leg recovery', status: 'Out', ret: 'Jan 2027', tone: 'red' },
+                    { player: 'Rodrygo', issue: 'Knee injury', status: 'Out', ret: '20/12/2026', tone: 'red' },
+                    { player: 'Dani Ceballos', issue: 'Fitness monitoring', status: 'Doubt', ret: '20/12/2026', tone: 'amber' },
+                    { player: 'Ferland Mendy', issue: 'Squad rotation', status: 'Fit / Test', ret: '17/12/2026', tone: 'sky' },
+                    { player: 'Eduardo Camavinga', issue: 'Match fitness', status: 'Fit / Test', ret: '17/12/2026', tone: 'sky' }
                 ],
                 transfers: [
                     { player: 'Marc Cucurella', move: 'In • from Chelsea', fee: 'Transfer', type: 'Permanent', tone: 'emerald' },
@@ -900,7 +909,7 @@
         }
 
         /* ============================================================================
-         * 6. MATCH CENTER MODAL (STRICT OPPONENT MATCHING + LINEUPS + INJURIES)
+         * 6. MATCH CENTER MODAL (STRICT OPPONENT MATCHING + PITCH LINEUPS + INJURIES)
          * ============================================================================ */
         function normalizeTeamTokens(str = '') {
             const stop = new Set(['vs', 'at', 'away', 'home', 'fc', 'cf', 'sc', 'cd', 'sd', 'ud', 'rcd', 'real', 'de', 'del', 'la', 'los', 'the']);
@@ -955,24 +964,35 @@
             return '';
         }
 
+        function buildStarterItem(jersey, name, pos, rating) {
+            return {
+                jersey: jersey ? String(jersey).replace(/^#/, '') : '',
+                name: name || 'Player',
+                pos: pos || '',
+                rating: rating || ''
+            };
+        }
+
         function extractLineupsFromSummary(sum) {
             const lineups = [];
 
             if (Array.isArray(sum.rosters) && sum.rosters.length) {
                 sum.rosters.forEach(r => {
                     const clubName = (r.team && (r.team.shortDisplayName || r.team.displayName || r.team.abbreviation)) || 'Team';
+                    const formation = r.formation || (r.team && r.team.formation) || '';
                     const starters = [];
                     const bench = [];
                     (r.roster || []).forEach(p => {
                         const name = (p.athlete && (p.athlete.shortName || p.athlete.displayName)) || 'Player';
                         const pos = (p.position && p.position.abbreviation) || '';
-                        const jersey = p.jersey ? `#${p.jersey}` : '';
-                        const entry = `${jersey} ${name}${pos ? ` (${pos})` : ''}`.trim();
-                        if (p.starter) starters.push(entry);
-                        else bench.push(entry);
+                        const rating = p.rating || '';
+                        const item = buildStarterItem(p.jersey, name, pos, rating);
+                        const label = `${item.jersey ? `#${item.jersey} ` : ''}${item.name}${item.pos ? ` (${item.pos})` : ''}`;
+                        if (p.starter) starters.push(item);
+                        else bench.push(label);
                     });
                     if (starters.length || bench.length) {
-                        lineups.push({ clubName, starters, bench });
+                        lineups.push({ clubName, formation, starters, bench });
                     }
                 });
             }
@@ -980,20 +1000,22 @@
             if (!lineups.length && Array.isArray(sum.boxscore && sum.boxscore.players)) {
                 sum.boxscore.players.forEach(bp => {
                     const clubName = (bp.team && (bp.team.shortDisplayName || bp.team.displayName || bp.team.abbreviation)) || 'Team';
+                    const formation = bp.formation || '';
                     const starters = [];
                     const bench = [];
                     (bp.statistics || []).forEach(grp => {
                         const isSubGroup = /sub|bench/i.test(grp.name || grp.type || grp.text || '');
                         (grp.athletes || []).forEach(a => {
                             const name = (a.athlete && (a.athlete.shortName || a.athlete.displayName)) || 'Player';
-                            const jersey = a.jersey ? `#${a.jersey}` : '';
-                            const entry = `${jersey} ${name}`.trim();
-                            if (a.starter || !isSubGroup) starters.push(entry);
-                            else bench.push(entry);
+                            const pos = (a.position && a.position.abbreviation) || (a.athlete && a.athlete.position && a.athlete.position.abbreviation) || '';
+                            const item = buildStarterItem(a.jersey, name, pos, '');
+                            const label = `${item.jersey ? `#${item.jersey} ` : ''}${item.name}`;
+                            if (a.starter || !isSubGroup) starters.push(item);
+                            else bench.push(label);
                         });
                     });
                     if (starters.length || bench.length) {
-                        lineups.push({ clubName, starters, bench });
+                        lineups.push({ clubName, formation, starters, bench });
                     }
                 });
             }
@@ -1001,10 +1023,10 @@
             if (!lineups.length && Array.isArray(sum.lineups)) {
                 sum.lineups.forEach(lu => {
                     const clubName = (lu.team && (lu.team.shortDisplayName || lu.team.displayName || lu.team.abbreviation)) || 'Team';
+                    const formation = lu.formation || '';
                     const starters = (lu.starters || lu.players || []).map(p => {
                         const ath = p.athlete || p;
-                        const name = ath.shortName || ath.displayName || 'Player';
-                        return p.jersey ? `#${p.jersey} ${name}` : name;
+                        return buildStarterItem(p.jersey, ath.shortName || ath.displayName || 'Player', (p.position && p.position.abbreviation) || '', '');
                     });
                     const bench = (lu.substitutes || lu.bench || []).map(p => {
                         const ath = p.athlete || p;
@@ -1012,12 +1034,82 @@
                         return p.jersey ? `#${p.jersey} ${name}` : name;
                     });
                     if (starters.length || bench.length) {
-                        lineups.push({ clubName, starters, bench });
+                        lineups.push({ clubName, formation, starters, bench });
                     }
                 });
             }
 
             return lineups;
+        }
+
+        function groupStartersIntoPitchRows(starters, formation = '') {
+            if (!starters.length) return [];
+            const gk = starters.slice(0, 1);
+            const outfield = starters.slice(1);
+            const parsed = formation.split('-').map(n => parseInt(n.trim(), 10)).filter(n => !isNaN(n) && n > 0);
+            const sumParsed = parsed.reduce((acc, v) => acc + v, 0);
+
+            const rows = [];
+            if (parsed.length >= 3 && sumParsed === outfield.length) {
+                let cursor = 0;
+                parsed.slice().reverse().forEach(count => {
+                    rows.push(outfield.slice(cursor, cursor + count));
+                    cursor += count;
+                });
+                rows.push(gk);
+                return rows;
+            }
+
+            // Default soccer tiering from front to back (FWD -> MID -> DEF -> GK)
+            const total = outfield.length;
+            if (total >= 10) {
+                const fwdCount = total >= 10 ? 3 : 2;
+                const defCount = 4;
+                const midCount = Math.max(1, total - fwdCount - defCount);
+                const fwd = outfield.slice(0, fwdCount);
+                const mid = outfield.slice(fwdCount, fwdCount + midCount);
+                const def = outfield.slice(fwdCount + midCount);
+                return [fwd, mid, def, gk].filter(r => r.length);
+            }
+
+            return [outfield, gk].filter(r => r.length);
+        }
+
+        function renderPitchLineupCard(lu) {
+            const pitchRows = groupStartersIntoPitchRows(lu.starters, lu.formation);
+            return `
+                <div class="mp-nested rounded-xl p-2.5 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-xs font-extrabold text-[#f0f6fc]">${lu.clubName}</p>
+                        ${lu.formation ? `<span class="px-2 py-0.5 rounded bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-emerald-300">${lu.formation}</span>` : `<span class="text-[10px] text-[#8b949e]">XI (${lu.starters.length})</span>`}
+                    </div>
+
+                    ${pitchRows.length ? `
+                        <div class="pitch-surface rounded-xl p-2.5 space-y-2.5 relative overflow-hidden">
+                            ${pitchRows.map(row => `
+                                <div class="flex items-center justify-around gap-1">
+                                    ${row.map(pl => `
+                                        <div class="flex flex-col items-center text-center min-w-0 max-w-[74px]">
+                                            <div class="w-7 h-7 rounded-full bg-[#111827] border border-white/40 flex items-center justify-center text-[10px] font-extrabold text-white shadow tabular-nums">
+                                                ${pl.jersey || '•'}
+                                            </div>
+                                            <span class="mt-0.5 px-1.5 py-0.5 rounded bg-black/65 text-[9px] font-bold text-white truncate max-w-full leading-tight">
+                                                ${pl.name}
+                                            </span>
+                                            ${pl.rating ? `<span class="mt-0.5 px-1 rounded bg-emerald-500 text-[#0d1015] text-[8px] font-black tabular-nums">${pl.rating}</span>` : ''}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+
+                    <div class="pt-1 border-t border-[#262c36] space-y-1">
+                        <p class="text-[10px] font-bold uppercase text-[#8b949e]">Substitutes (${lu.bench.length})</p>
+                        <p class="text-[11px] text-[#8b949e] leading-relaxed">${lu.bench.length ? lu.bench.join(' · ') : 'None listed'}</p>
+                    </div>
+                </div>
+            `;
         }
 
         async function openMatchModal(teamKey, eventId, fallbackTitle = 'Match Details', forceSync = false) {
@@ -1120,16 +1212,8 @@
 
                     ${lineups.length ? `
                         <div class="space-y-2">
-                            <p class="text-[10px] font-bold uppercase text-emerald-400">Starting XI & Substitutes</p>
-                            ${lineups.map(lu => `
-                                <div class="mp-nested rounded-xl p-2.5 space-y-1.5">
-                                    <p class="text-xs font-extrabold text-[#f0f6fc]">${lu.clubName}</p>
-                                    <p class="text-[10px] font-bold uppercase text-[#8b949e]">Starters (${lu.starters.length})</p>
-                                    <p class="text-[11px] text-[#f0f6fc] leading-relaxed">${lu.starters.length ? lu.starters.join(' · ') : 'Not announced yet'}</p>
-                                    <p class="text-[10px] font-bold uppercase text-[#8b949e] pt-1 border-t border-[#262c36]">Substitutes (${lu.bench.length})</p>
-                                    <p class="text-[11px] text-[#8b949e] leading-relaxed">${lu.bench.length ? lu.bench.join(' · ') : 'None listed'}</p>
-                                </div>
-                            `).join('')}
+                            <p class="text-[10px] font-bold uppercase text-emerald-400">Pitch Lineups & Substitutes</p>
+                            ${lineups.map(lu => renderPitchLineupCard(lu)).join('')}
                         </div>
                     ` : `
                         <div class="mp-nested rounded-xl p-2.5 text-[11px] text-[#8b949e]">
