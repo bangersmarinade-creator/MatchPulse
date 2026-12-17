@@ -257,7 +257,7 @@
             <!-- Compact API Status Pill & Manual Refresh Live Button -->
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#262c36] min-w-0">
                 <div id="headerApiStatus" class="flex items-center gap-2 min-w-0"></div>
-                <button onclick="syncLiveScoresFromAPI(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold text-[#f0f6fc] shrink-0 transition active:scale-95">
+                <button onclick="refreshAllLive(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold text-[#f0f6fc] shrink-0 transition active:scale-95">
                     <svg id="headerSyncIcon" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
                     </svg>
@@ -284,6 +284,8 @@
         /* ============================================================================
          * 1. DEFAULT INLINE SVG CRESTS & CUSTOM CREST PERSISTENCE
          * ============================================================================ */
+        const PROXY_BASE = 'https://matchpulse-proxy.bangersmarinade.workers.dev/?url=';
+
         const CRESTS = {
             mu: `<svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="50" cy="50" r="46" fill="#b91c1c" stroke="#facc15" stroke-width="5"/>
@@ -418,13 +420,19 @@
         }
 
         /* ============================================================================
-         * 3. READ-ONLY ESPN API POLLING & FINAL SNAPSHOT (Dec 17, 2026)
+         * 3. READ-ONLY ESPN API ENDPOINTS (SCORES & NEWS)
          * ============================================================================ */
         const ESPN_ENDPOINTS = {
             tw: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard',
             mu: 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard',
             rm: 'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard'
         };
+
+        const ESPN_NEWS_ENDPOINTS = [
+            { team: 'mu', comp: 'pl', tag: 'PREMIER LEAGUE', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/news' },
+            { team: 'rm', comp: 'laliga', tag: 'LA LIGA', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/news' },
+            { team: 'tw', comp: 'nba', tag: 'NBA', url: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/news' }
+        ];
 
         const FALLBACK_LIVE_SNAPSHOT = {
             id: 'tw-lal-dec17',
@@ -628,9 +636,9 @@
         };
 
         /* ============================================================================
-         * 6. WIRE & NEWS FEED (Dec 17, 2026) — 9 HEADLINES
+         * 6. WIRE & NEWS FEED (Dec 17, 2026 FALLBACK + LIVE ESPN AUTO-SYNC)
          * ============================================================================ */
-        const WIRE_ITEMS = [
+        let WIRE_ITEMS = [
             'FINAL: Lakers edge Timberwolves 121–118 at Target Center.',
             'Copa del Rey R32: Real Madrid vs Real Ávila CF tonight at 20:00 GMT.',
             'Supercopa SF: Real Madrid vs Real Sociedad set for Wed, Feb 3 in Istanbul.',
@@ -639,7 +647,7 @@
             'Man Utd sit 19th in Premier League & 20th in UEFA Champions League.'
         ];
 
-        const NEWS_ITEMS = [
+        const FALLBACK_NEWS_ITEMS = [
             { team: 'tw', comp: 'nba', tag: 'FINAL', title: 'Lakers edge Timberwolves 121–118 at Target Center', body: 'Los Angeles held off a furious Minnesota comeback on Dec 17 to win 121–118. Rematch set for Sat, Dec 19 at 01:00 GMT.', date: '17 Dec 2026' },
             { team: 'rm', comp: 'cdr', tag: 'COPA DEL REY', title: 'Real Madrid travel to Real Ávila CF in R32 tonight', body: 'Rotation expected as Los Blancos open their Copa del Rey campaign on Thu, Dec 17 at 20:00 GMT at Estadio Adolfo Suárez.', date: '17 Dec 2026' },
             { team: 'rm', comp: 'supercopa', tag: 'SUPERCOPA', title: 'Real Madrid draw Real Sociedad in Supercopa semi-final', body: 'The Supercopa de España semi-final is confirmed for Wed, Feb 3, 2027 at 19:00 GMT at Tüpraş Stadium, Istanbul.', date: '17 Dec 2026' },
@@ -650,6 +658,8 @@
             { team: 'tw', comp: 'nba', tag: 'REMATCH', title: 'Timberwolves prep for Saturday rematch vs LAL', body: 'At 20–8 (.714 PCT), Minnesota look to even the back-to-back series at Target Center on Dec 19 (01:00 GMT).', date: '17 Dec 2026' },
             { team: 'mu', comp: 'pl', tag: 'INJURY', title: 'Benjamin Šeško & Leny Yoro out until January', body: 'United confirm Šeško (shin) and Yoro (ankle) are targeting a 02/01/2027 return alongside assessments for Martínez and Cunha.', date: '17 Dec 2026' }
         ];
+
+        let NEWS_ITEMS = [...FALLBACK_NEWS_ITEMS];
 
         /* ============================================================================
          * 7. APP STATE
@@ -766,6 +776,7 @@
             const r = document.getElementById('wireHeadlineRow');
             const ch = document.getElementById('wireChevron');
             const dot = document.getElementById('wireDot');
+            if (wireIndex >= WIRE_ITEMS.length) wireIndex = 0;
             if (c) c.textContent = `(${wireIndex + 1}/${WIRE_ITEMS.length})`;
             if (r) {
                 r.textContent = WIRE_ITEMS[wireIndex];
@@ -818,6 +829,45 @@
         /* ============================================================================
          * 10. READ-ONLY ESPN PUBLIC API POLLING VIA CLOUDFLARE WORKER PROXY
          * ============================================================================ */
+        function formatArticleDate(iso) {
+            if (!iso) return 'Live';
+            const d = new Date(iso);
+            if (isNaN(d.getTime())) return 'Live';
+            return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        async function syncLiveNewsFromAPI() {
+            const fetchedArticles = [];
+            await Promise.all(ESPN_NEWS_ENDPOINTS.map(async src => {
+                try {
+                    const res = await fetch(PROXY_BASE + encodeURIComponent(src.url), { cache: 'no-store' });
+                    if (!res.ok) return;
+                    const json = await res.json();
+                    const articles = (json.articles || []).slice(0, 3);
+                    articles.forEach(a => {
+                        if (!a.headline) return;
+                        fetchedArticles.push({
+                            team: src.team,
+                            comp: src.comp,
+                            tag: src.tag,
+                            title: a.headline,
+                            body: a.description || 'Tap through for full coverage on ESPN.',
+                            date: formatArticleDate(a.published),
+                            link: (a.links && a.links.web && a.links.web.href) || ''
+                        });
+                    });
+                } catch (e) {}
+            }));
+
+            if (fetchedArticles.length > 0) {
+                NEWS_ITEMS = fetchedArticles;
+                WIRE_ITEMS = fetchedArticles.slice(0, 6).map(a => `${TEAMS[a.team].short}: ${a.title}`);
+                wireIndex = 0;
+                renderWire();
+                renderActiveView();
+            }
+        }
+
         async function syncLiveScoresFromAPI(manual = false) {
             if (isSyncing) return;
             isSyncing = true;
@@ -833,8 +883,7 @@
 
             await Promise.all(targets.map(async t => {
                 try {
-                    const proxiedUrl = 'https://matchpulse-proxy.bangersmarinade.workers.dev/?url=' + encodeURIComponent(t.url);
-                    const res = await fetch(proxiedUrl, { cache: 'no-store' });
+                    const res = await fetch(PROXY_BASE + encodeURIComponent(t.url), { cache: 'no-store' });
                     if (!res.ok) return;
                     const json = await res.json();
                     anyOk = true;
@@ -866,7 +915,7 @@
             if (anyOk) {
                 apiMode = 'live';
                 liveGames = fetched;
-                if (manual) showToast('Live ESPN scores synced.', 'emerald');
+                if (manual) showToast('Live ESPN scores & news synced.', 'emerald');
             } else {
                 apiMode = 'snapshot';
                 liveGames = [];
@@ -875,6 +924,11 @@
             isSyncing = false;
             renderHeaderApiStatus();
             renderActiveView();
+        }
+
+        function refreshAllLive(manual = true) {
+            syncLiveScoresFromAPI(manual);
+            syncLiveNewsFromAPI();
         }
 
         /* ============================================================================
@@ -1117,7 +1171,6 @@
         }
 
         function renderAllTab() {
-            // Conditional Live Now strip: strictly hidden when no live games (Dec 17 LAL 121-118 MIN is Final)
             const liveStrip = liveGames.length > 0 ? `
                 <section class="mp-card rounded-2xl p-3 border border-emerald-500/40 space-y-2">
                     <div class="flex items-center justify-between">
@@ -1180,7 +1233,10 @@
                                         <p class="text-xs text-[#8b949e] leading-relaxed break-words">${item.body}</p>
                                         <div class="flex items-center justify-between pt-2 border-t border-[#262c36] text-[10px] text-[#8b949e]">
                                             <span>${item.date}</span>
-                                            <button onclick="switchTab('${item.team}')" class="font-bold ${t.accentText} hover:underline">Open ${t.short} →</button>
+                                            <div class="flex items-center gap-3">
+                                                ${item.link ? `<a href="${item.link}" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-400 hover:underline">Read ↗</a>` : ''}
+                                                <button onclick="switchTab('${item.team}')" class="font-bold ${t.accentText} hover:underline">Open ${t.short} →</button>
+                                            </div>
                                         </div>
                                     </article>
                                 `;
@@ -1458,7 +1514,9 @@
             setTimeout(dismissSplash, 2600);
 
             syncLiveScoresFromAPI(false);
+            syncLiveNewsFromAPI();
             setInterval(() => syncLiveScoresFromAPI(false), 20000);
+            setInterval(() => syncLiveNewsFromAPI(), 300000);
         });
     </script>
 </body>
