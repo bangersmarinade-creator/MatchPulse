@@ -80,7 +80,7 @@
                 </div>
                 <h1 class="text-2xl font-black tracking-tight text-[#f0f6fc]">Match<span class="text-emerald-400">Pulse</span></h1>
             </div>
-            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v4</p>
+            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v5</p>
             <div class="grid grid-cols-3 gap-4 w-full mb-8">
                 <div class="flex flex-col items-center gap-1.5 splash-item-1">
                     <div id="splashCrest-mu" class="w-16 h-16 p-2 rounded-2xl bg-[#161b22] border border-[#262c36] shadow-lg flex items-center justify-center overflow-hidden"></div>
@@ -607,6 +607,7 @@
         let modalContext = null;
         let modalAutoRefreshEnabled = true;
         let modalCountdownSec = 15;
+        let modalStatsExpanded = false;
 
         function renderModalAutoButton() {
             const btn = document.getElementById('modalAutoToggleBtn');
@@ -628,6 +629,14 @@
             if (modalAutoRefreshEnabled && modalContext && !document.getElementById('matchModal').classList.contains('hidden')) {
                 openMatchModal(modalContext.teamKey, modalContext.eventId, modalContext.fallbackTitle, true, true);
             }
+        }
+
+        function toggleModalStatsExpanded() {
+            modalStatsExpanded = !modalStatsExpanded;
+            const extra = document.getElementById('modalExtraStatsRows');
+            const btn = document.getElementById('modalStatsToggleBtn');
+            if (extra) extra.classList.toggle('hidden', !modalStatsExpanded);
+            if (btn) btn.innerHTML = modalStatsExpanded ? 'Show less <span>^</span>' : 'Show more <span>⌄</span>';
         }
 
         function dismissSplash() {
@@ -960,7 +969,7 @@
         }
 
         /* ============================================================================
-         * 6. MATCH CENTER MODAL (STRICT OPPONENT MATCHING + PITCH LINEUPS + INJURIES)
+         * 6. MATCH CENTER MODAL (FOTMOB-STYLE STATS + PITCH LINEUPS + INJURIES)
          * ============================================================================ */
         function normalizeTeamTokens(str = '') {
             const stop = new Set(['vs', 'at', 'away', 'home', 'fc', 'cf', 'sc', 'cd', 'sd', 'ud', 'rcd', 'real', 'de', 'del', 'la', 'los', 'the']);
@@ -1175,6 +1184,136 @@
             `;
         }
 
+        function parseStatNum(val) {
+            if (val === undefined || val === null) return NaN;
+            const n = parseFloat(String(val).replace(/[^0-9.-]/g, ''));
+            return isNaN(n) ? NaN : n;
+        }
+
+        function renderFotMobMatchStats(boxTeams) {
+            if (!Array.isArray(boxTeams) || boxTeams.length < 2) return '';
+            const leftTeam = boxTeams[0];
+            const rightTeam = boxTeams[1];
+            const leftLogo = (leftTeam.team && leftTeam.team.logo) || '';
+            const rightLogo = (rightTeam.team && rightTeam.team.logo) || '';
+            const leftAbbr = (leftTeam.team && leftTeam.team.abbreviation) || 'HOME';
+            const rightAbbr = (rightTeam.team && rightTeam.team.abbreviation) || 'AWAY';
+
+            const leftStats = Array.isArray(leftTeam.statistics) ? leftTeam.statistics : [];
+            const rightStats = Array.isArray(rightTeam.statistics) ? rightTeam.statistics : [];
+            if (!leftStats.length && !rightStats.length) return '';
+
+            const lowerIsBetterRegex = /foul|yellow|red|card|offside|turnover|giveaway/i;
+            const priorityOrder = [
+                { match: /totalShots|^shots$/i, label: 'Shots' },
+                { match: /shotsOnTarget|onTarget/i, label: 'Shots on target' },
+                { match: /possession/i, label: 'Possession' },
+                { match: /fouls/i, label: 'Fouls' },
+                { match: /yellowCards|yellow/i, label: 'Yellow cards' },
+                { match: /redCards|red/i, label: 'Red cards' },
+                { match: /offsides/i, label: 'Offsides' },
+                { match: /wonCorners|corners/i, label: 'Corners' }
+            ];
+
+            const pairs = [];
+            const usedKeys = new Set();
+
+            const findStat = (arr, regex) => arr.find(s => regex.test(s.name || '') || regex.test(s.label || ''));
+
+            priorityOrder.forEach(p => {
+                const ls = findStat(leftStats, p.match);
+                const rs = findStat(rightStats, p.match);
+                if (ls || rs) {
+                    const key = (ls && (ls.name || ls.label)) || (rs && (rs.name || rs.label));
+                    usedKeys.add(key);
+                    pairs.push({
+                        label: p.label,
+                        left: (ls && ls.displayValue) || '0',
+                        right: (rs && rs.displayValue) || '0',
+                        lowerIsBetter: lowerIsBetterRegex.test(p.label)
+                    });
+                }
+            });
+
+            const extraPairs = [];
+            leftStats.forEach(ls => {
+                const key = ls.name || ls.label;
+                if (!key || usedKeys.has(key)) return;
+                const rs = rightStats.find(r => (r.name || r.label) === key);
+                if (rs) {
+                    extraPairs.push({
+                        label: ls.label || key,
+                        left: ls.displayValue ?? '0',
+                        right: rs.displayValue ?? '0',
+                        lowerIsBetter: lowerIsBetterRegex.test(ls.label || key)
+                    });
+                }
+            });
+
+            const primaryPairs = pairs.length ? pairs : extraPairs.slice(0, 8);
+            const remainingPairs = pairs.length ? extraPairs : extraPairs.slice(8);
+
+            const renderRow = (row) => {
+                const lv = parseStatNum(row.left);
+                const rv = parseStatNum(row.right);
+                let leftWins = false, rightWins = false;
+                if (!isNaN(lv) && !isNaN(rv) && lv !== rv) {
+                    if (row.lowerIsBetter) {
+                        leftWins = lv < rv;
+                        rightWins = rv < lv;
+                    } else {
+                        leftWins = lv > rv;
+                        rightWins = rv > lv;
+                    }
+                }
+                const pillCls = 'inline-flex items-center justify-center min-w-[2.1rem] px-2 py-0.5 rounded-full bg-sky-400 text-[#0d1015] font-extrabold text-[11px] tabular-nums shadow-sm';
+                const plainCls = 'inline-flex items-center justify-center min-w-[2.1rem] px-1 py-0.5 text-[#f0f6fc] font-semibold text-xs tabular-nums';
+
+                return `
+                    <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-1.5 px-1">
+                        <div class="text-left">
+                            <span class="${leftWins ? pillCls : plainCls}">${row.left}</span>
+                        </div>
+                        <div class="text-center text-xs font-medium text-[#c9d1d9] px-1">${row.label}</div>
+                        <div class="text-right">
+                            <span class="${rightWins ? pillCls : plainCls}">${row.right}</span>
+                        </div>
+                    </div>
+                `;
+            };
+
+            return `
+                <div class="mp-nested rounded-2xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 pb-1">
+                        <h3 class="text-sm font-extrabold text-[#f0f6fc]">Match stats</h3>
+                        <span class="text-[10px] font-semibold text-[#8b949e]">Live • 15s sync</span>
+                    </div>
+                    <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-1 pb-1 border-b border-[#262c36]">
+                        <div class="flex items-center gap-1.5">
+                            ${leftLogo ? `<img src="${leftLogo}" alt="${leftAbbr}" class="w-5 h-5 object-contain" />` : ''}
+                            <span class="text-[11px] font-bold text-[#f0f6fc]">${leftAbbr}</span>
+                        </div>
+                        <div></div>
+                        <div class="flex items-center justify-end gap-1.5">
+                            <span class="text-[11px] font-bold text-[#f0f6fc]">${rightAbbr}</span>
+                            ${rightLogo ? `<img src="${rightLogo}" alt="${rightAbbr}" class="w-5 h-5 object-contain" />` : ''}
+                        </div>
+                    </div>
+                    <div class="space-y-0.5">
+                        ${primaryPairs.map(renderRow).join('')}
+                    </div>
+                    ${remainingPairs.length ? `
+                        <div id="modalExtraStatsRows" class="${modalStatsExpanded ? '' : 'hidden'} space-y-0.5 border-t border-[#262c36]/60 pt-1">
+                            ${remainingPairs.map(renderRow).join('')}
+                        </div>
+                        <button id="modalStatsToggleBtn" type="button" onclick="toggleModalStatsExpanded()" class="w-full py-2 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-xs font-semibold text-[#f0f6fc] flex items-center justify-center gap-1.5 transition active:scale-[0.99]">
+                            ${modalStatsExpanded ? 'Show less <span>^</span>' : 'Show more <span>⌄</span>'}
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+        }
+
         async function openMatchModal(teamKey, eventId, fallbackTitle = 'Match Details', forceSync = false, silentBackground = false) {
             if (!silentBackground) unlockAudioAndNotifications();
             modalContext = { teamKey, eventId, fallbackTitle };
@@ -1281,6 +1420,8 @@
                         <p class="text-[11px] text-[#8b949e]">${venue}</p>
                     </div>
 
+                    ${renderFotMobMatchStats(boxTeams)}
+
                     ${lineups.length ? `
                         <div class="space-y-2">
                             <p class="text-[10px] font-bold uppercase text-emerald-400">Pitch Lineups & Substitutes</p>
@@ -1304,20 +1445,6 @@
                         </div>
                     ` : ''}
 
-                    ${boxTeams.length ? `
-                        <div class="space-y-1.5">
-                            <p class="text-[10px] font-bold uppercase text-[#8b949e]">Team Stats</p>
-                            <div class="grid grid-cols-2 gap-2">
-                                ${boxTeams.map(bt => `
-                                    <div class="mp-nested rounded-xl p-2.5 space-y-1">
-                                        <p class="text-[11px] font-extrabold text-[#f0f6fc]">${(bt.team && bt.team.abbreviation) || ''}</p>
-                                        ${(bt.statistics || []).slice(0, 4).map(s => `<div class="flex justify-between text-[10px]"><span class="text-[#8b949e] truncate pr-1">${s.label}</span><span class="font-bold text-[#f0f6fc] tabular-nums">${s.displayValue}</span></div>`).join('')}
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>
-                    ` : ''}
-
                     ${renderInjuriesSection()}
                 `;
             } catch {
@@ -1330,6 +1457,7 @@
         function closeMatchModal() {
             modalContext = null;
             modalCountdownSec = 15;
+            modalStatsExpanded = false;
             const m = document.getElementById('matchModal');
             if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
         }
