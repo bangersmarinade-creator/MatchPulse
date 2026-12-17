@@ -80,7 +80,7 @@
                 </div>
                 <h1 class="text-2xl font-black tracking-tight text-[#f0f6fc]">Match<span class="text-emerald-400">Pulse</span></h1>
             </div>
-            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v3</p>
+            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v4</p>
             <div class="grid grid-cols-3 gap-4 w-full mb-8">
                 <div class="flex flex-col items-center gap-1.5 splash-item-1">
                     <div id="splashCrest-mu" class="w-16 h-16 p-2 rounded-2xl bg-[#161b22] border border-[#262c36] shadow-lg flex items-center justify-center overflow-hidden"></div>
@@ -193,13 +193,15 @@
     <div id="matchModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-2 sm:p-4" onclick="closeMatchModal()">
         <div class="mp-card rounded-2xl w-full max-w-[460px] max-h-[85vh] overflow-y-auto ucl-scroll p-4 space-y-3 shadow-2xl" onclick="event.stopPropagation()">
             <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#262c36]">
-                <div class="flex items-center gap-1.5">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Live Match Center</span>
-                    <span class="text-[10px] text-[#8b949e]">• Auto 15s</span>
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 truncate">Live Match Center</span>
+                    <button id="modalAutoToggleBtn" type="button" onclick="toggleModalAutoRefresh()" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 whitespace-nowrap transition active:scale-95">
+                        Auto 15s • 15s
+                    </button>
                 </div>
-                <div class="flex items-center gap-1.5">
-                    <button id="modalSyncNowBtn" class="px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">↻ Sync Now</button>
-                    <button onclick="closeMatchModal()" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold text-[#f0f6fc]">Close ✕</button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="modalSyncNowBtn" type="button" class="px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">↻ Sync Now</button>
+                    <button type="button" onclick="closeMatchModal()" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold text-[#f0f6fc]">Close ✕</button>
                 </div>
             </div>
             <div id="matchModalBody" class="space-y-3 text-xs text-[#c9d1d9]"></div>
@@ -602,7 +604,31 @@
         let alertEnabledByTeam = { mu: true, rm: true, tw: true };
         let standingsExpanded = { epl: false, laliga: false, ucl: false, cdr: false, supercopa: false, facup: false, nba: false };
         let wireIndex = 0, wireExpanded = true, isPaused = false, splashDismissed = false;
-        let modalContext = null; // { teamKey, eventId, fallbackTitle }
+        let modalContext = null;
+        let modalAutoRefreshEnabled = true;
+        let modalCountdownSec = 15;
+
+        function renderModalAutoButton() {
+            const btn = document.getElementById('modalAutoToggleBtn');
+            if (!btn) return;
+            if (!modalAutoRefreshEnabled || isPaused) {
+                btn.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1c222b] text-[#8b949e] border border-[#262c36] whitespace-nowrap transition active:scale-95';
+                btn.textContent = 'Auto 15s: OFF';
+            } else {
+                btn.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 whitespace-nowrap transition active:scale-95';
+                btn.textContent = `Auto 15s • ${modalCountdownSec}s`;
+            }
+        }
+
+        function toggleModalAutoRefresh() {
+            modalAutoRefreshEnabled = !modalAutoRefreshEnabled;
+            modalCountdownSec = 15;
+            renderModalAutoButton();
+            showToast(modalAutoRefreshEnabled ? 'Modal Auto 15s ON' : 'Modal Auto 15s OFF', modalAutoRefreshEnabled ? 'emerald' : 'slate');
+            if (modalAutoRefreshEnabled && modalContext && !document.getElementById('matchModal').classList.contains('hidden')) {
+                openMatchModal(modalContext.teamKey, modalContext.eventId, modalContext.fallbackTitle, true, true);
+            }
+        }
 
         function dismissSplash() {
             if (splashDismissed) return; splashDismissed = true;
@@ -920,6 +946,7 @@
                 lastSyncTimeStr = formatNowGMT();
                 checkFiveMinuteAlerts();
                 if (modalContext && !document.getElementById('matchModal').classList.contains('hidden')) {
+                    modalCountdownSec = 15;
                     await openMatchModal(modalContext.teamKey, modalContext.eventId, modalContext.fallbackTitle, false, true);
                 }
                 if (manual) showToast('All tabs & sub-tabs synced live!', 'emerald');
@@ -1151,6 +1178,8 @@
         async function openMatchModal(teamKey, eventId, fallbackTitle = 'Match Details', forceSync = false, silentBackground = false) {
             if (!silentBackground) unlockAudioAndNotifications();
             modalContext = { teamKey, eventId, fallbackTitle };
+            modalCountdownSec = 15;
+            renderModalAutoButton();
 
             const modal = document.getElementById('matchModal');
             const body = document.getElementById('matchModalBody');
@@ -1300,6 +1329,7 @@
         }
         function closeMatchModal() {
             modalContext = null;
+            modalCountdownSec = 15;
             const m = document.getElementById('matchModal');
             if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
         }
@@ -1501,6 +1531,7 @@
         function toggleClockAndWire() {
             unlockAudioAndNotifications();
             isPaused = !isPaused;
+            renderModalAutoButton();
             const icon = document.getElementById('pauseToggleIcon'), badge = document.getElementById('oledLiveBadge'), dot = document.getElementById('oledLiveDot'), txt = document.getElementById('oledLiveText');
             if (icon) icon.innerHTML = isPaused ? '<path d="M8 5v14l11-7z"/>' : '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
             if (badge && dot && txt) {
@@ -1884,11 +1915,23 @@
          * ============================================================================ */
         window.addEventListener('DOMContentLoaded', () => {
             ['mu', 'rm', 'tw'].forEach(k => { const s = document.getElementById('splashCrest-' + k); if (s) s.innerHTML = getCrestHTML(k); });
-            renderHeaderApiStatus(); renderNavTabs(); renderWire(); renderActiveView();
+            renderHeaderApiStatus(); renderNavTabs(); renderWire(); renderActiveView(); renderModalAutoButton();
 
             setInterval(() => {
                 if (!isPaused) { const clk = document.getElementById('liveGmtClock'); if (clk) clk.textContent = formatNowGMT(); }
                 checkFiveMinuteAlerts();
+
+                const modalEl = document.getElementById('matchModal');
+                const modalOpen = modalEl && !modalEl.classList.contains('hidden') && modalContext;
+                if (modalOpen && modalAutoRefreshEnabled && !isPaused) {
+                    modalCountdownSec -= 1;
+                    if (modalCountdownSec <= 0) {
+                        modalCountdownSec = 15;
+                        openMatchModal(modalContext.teamKey, modalContext.eventId, modalContext.fallbackTitle, true, true);
+                    }
+                }
+                renderModalAutoButton();
+
                 if (activeTab === 'all' && !activeArticleId) {
                     const curList = getCurrentOrTodayMatches();
                     curList.forEach((m, idx) => {
