@@ -130,7 +130,7 @@
                     </select>
                     <svg class="w-4 h-4 text-[#8b949e] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
                 </div>
-                <button onclick="playAlertSound(true)" class="w-full flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 bg-white hover:bg-slate-100 text-[#0d1015] text-xs font-bold shadow-sm transition active:scale-[0.98] whitespace-nowrap">
+                <button onclick="prepareAlertsAndTest()" class="w-full flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 bg-white hover:bg-slate-100 text-[#0d1015] text-xs font-bold shadow-sm transition active:scale-[0.98] whitespace-nowrap">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
                     <span>Test 5-Min Ring</span>
                 </button>
@@ -236,8 +236,33 @@
         }
 
         /* ============================================================================
-         * 2. CONFETTI, SOUND, TOAST & PROXY FETCH HELPER
+         * 2. AUDIO UNLOCK, 5-MIN ALERT ENGINE, CONFETTI, TOAST & PROXY FETCH
          * ============================================================================ */
+        let sharedAudioCtx = null;
+        const firedFiveMinAlerts = new Set();
+        const FIVE_MIN_MS = 5 * 60 * 1000;
+
+        async function unlockAudioAndNotifications() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    if (!sharedAudioCtx) sharedAudioCtx = new AudioContextClass();
+                    if (sharedAudioCtx.state === 'suspended') await sharedAudioCtx.resume();
+                }
+            } catch {}
+
+            try {
+                if ('Notification' in window && Notification.permission === 'default') {
+                    await Notification.requestPermission();
+                }
+            } catch {}
+        }
+
+        async function prepareAlertsAndTest() {
+            await unlockAudioAndNotifications();
+            playAlertSound(true);
+        }
+
         async function espnFetch(url) {
             const res = await fetch(PROXY_BASE + encodeURIComponent(url), { cache: 'no-store' });
             if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -245,6 +270,7 @@
         }
 
         function triggerSparklePulse(key, evt) {
+            unlockAudioAndNotifications();
             const badge = document.getElementById(`teamHeaderCrest-${key}`);
             if (badge) { badge.classList.remove('sparkle-pulse'); void badge.offsetWidth; badge.classList.add('sparkle-pulse'); }
             const x = evt ? evt.clientX : window.innerWidth / 2;
@@ -263,7 +289,12 @@
 
         function playAlertSound(showMsg = false) {
             try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!sharedAudioCtx && AudioContextClass) sharedAudioCtx = new AudioContextClass();
+                if (!sharedAudioCtx) return;
+                if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+
+                const ctx = sharedAudioCtx;
                 const preset = (document.getElementById('soundPreset') || {}).value || 'horn';
                 const now = ctx.currentTime;
                 const tones = preset === 'airhorn' ? [349.23, 440, 523.25] : preset === 'chime' ? [659.25, 987.77] : [220, 277.18, 329.63];
@@ -284,6 +315,41 @@
                 }
             } catch {}
             if (showMsg) showToast('Alert sound tested (respects phone volume/vibrate mode).', 'emerald');
+        }
+
+        function fireFiveMinuteKickoffAlert(teamKey, match) {
+            const t = TEAMS[teamKey];
+            const alertKey = `${teamKey}|${match.iso}|${match.opp}`;
+            if (firedFiveMinAlerts.has(alertKey)) return;
+            firedFiveMinAlerts.add(alertKey);
+
+            const msg = `5-Min Kickoff Alert: ${t.name} ${match.opp} (${match.comp})`;
+            playAlertSound(false);
+            showToast(msg, 'amber');
+
+            try {
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification(`${t.short} — 5 Minutes to Kickoff`, {
+                        body: `${t.name} ${match.opp} • ${match.comp}`,
+                        tag: alertKey
+                    });
+                }
+            } catch {}
+        }
+
+        function checkFiveMinuteAlerts() {
+            const now = Date.now();
+            ['mu', 'rm', 'tw'].forEach(key => {
+                if (!alertEnabledByTeam[key]) return;
+                const nm = TEAMS[key] && TEAMS[key].nextMatch;
+                if (!nm || !nm.iso) return;
+                const kickoffMs = new Date(nm.iso).getTime();
+                if (isNaN(kickoffMs)) return;
+                const diffMs = kickoffMs - now;
+                if (diffMs > -60000 && diffMs <= FIVE_MIN_MS) {
+                    fireFiveMinuteKickoffAlert(key, nm);
+                }
+            });
         }
 
         function showToast(msg, tone = 'slate') {
@@ -785,6 +851,7 @@
                 ]);
                 apiMode = 'live';
                 lastSyncTimeStr = formatNowGMT();
+                checkFiveMinuteAlerts();
                 if (manual) showToast('All tabs & sub-tabs synced live!', 'emerald');
             } catch {
                 apiMode = 'snapshot';
@@ -840,6 +907,7 @@
         }
 
         async function openMatchModal(teamKey, eventId, fallbackTitle = 'Match Details', forceSync = false) {
+            unlockAudioAndNotifications();
             const modal = document.getElementById('matchModal');
             const body = document.getElementById('matchModalBody');
             const syncBtn = document.getElementById('modalSyncNowBtn');
@@ -1075,6 +1143,7 @@
         function nextWireItem() { wireIndex = (wireIndex + 1) % Math.max(1, WIRE_ITEMS.length); renderWire(); }
         function toggleWireExpanded() { wireExpanded = !wireExpanded; renderWire(); }
         function toggleClockAndWire() {
+            unlockAudioAndNotifications();
             isPaused = !isPaused;
             const icon = document.getElementById('pauseToggleIcon'), badge = document.getElementById('oledLiveBadge'), dot = document.getElementById('oledLiveDot'), txt = document.getElementById('oledLiveText');
             if (icon) icon.innerHTML = isPaused ? '<path d="M8 5v14l11-7z"/>' : '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
@@ -1343,7 +1412,7 @@
                         <button onclick="triggerSparklePulse('${key}', event)" title="Goal / Win confetti pulse" class="px-2.5 h-8 rounded-xl bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-emerald-400">Pulse</button>
                         ${getCustomCrestDataUrl(key) ? `<button onclick="resetCustomCrest('${key}')" title="Reset crest" class="px-2.5 h-8 rounded-xl bg-[#0d1015] border border-[#262c36] text-[10px] text-[#8b949e]">Reset</button>` : ''}
                     </div>
-                    <button onclick="syncTeamFullData('${key}').then(()=>{renderActiveView(); showToast('${t.short} refreshed live!','emerald');})" class="px-2.5 h-8 rounded-xl bg-[#1c222b] border border-[#262c36] text-[10px] font-bold">↻ Refresh ${t.short}</button>
+                    <button onclick="syncTeamFullData('${key}').then(()=>{checkFiveMinuteAlerts(); renderActiveView(); showToast('${t.short} refreshed live!','emerald');})" class="px-2.5 h-8 rounded-xl bg-[#1c222b] border border-[#262c36] text-[10px] font-bold">↻ Refresh ${t.short}</button>
                 </div>
 
                 <div onclick="openMatchModal('${key}', '${t.nextMatch.id || ''}', '${t.nextMatch.opp}')" class="mp-nested rounded-xl p-3.5 relative overflow-hidden cursor-pointer hover:border-emerald-400/40 transition">
@@ -1443,9 +1512,11 @@
         function setTableMode(k, m) { activeTableModeByTeam[k] = m; renderActiveView(); }
         function setTransferFilter(k, f) { transferFilterByTeam[k] = f; renderActiveView(); }
         function toggleMatchAlert(k) {
+            unlockAudioAndNotifications();
             alertEnabledByTeam[k] = !alertEnabledByTeam[k];
             renderActiveView();
             showToast(`${TEAMS[k].short} 5-Min Alert ${alertEnabledByTeam[k] ? 'ON' : 'OFF'}`, alertEnabledByTeam[k] ? 'emerald' : 'slate');
+            if (alertEnabledByTeam[k]) checkFiveMinuteAlerts();
         }
 
         let touchX = 0;
@@ -1466,6 +1537,7 @@
 
             setInterval(() => {
                 if (!isPaused) { const clk = document.getElementById('liveGmtClock'); if (clk) clk.textContent = formatNowGMT(); }
+                checkFiveMinuteAlerts();
                 if (activeTab === 'all' && !activeArticleId) {
                     const list = getUpcomingGamesList();
                     list.forEach((g, idx) => {
