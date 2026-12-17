@@ -203,7 +203,7 @@
                     <div class="flex items-center gap-2 min-w-0">
                         <span id="wireDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0 live-dot"></span>
                         <span class="text-xs font-semibold text-[#f0f6fc] whitespace-nowrap">Live pulse wire</span>
-                        <span id="wireCounter" class="text-[11px] font-medium text-[#8b949e] tabular-nums shrink-0">(1/6)</span>
+                        <span id="wireCounter" class="text-[11px] font-medium text-[#8b949e] tabular-nums shrink-0">(1/20)</span>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <button onclick="nextWireItem()" class="px-3 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold text-[#f0f6fc] transition active:scale-95">Next</button>
@@ -466,7 +466,7 @@
         ];
 
         /* ============================================================================
-         * 5. TEAM DATA (MUN, RMA, MIN)
+         * 5. TEAM DATA (MUN, RMA, MIN) — EXPANDED INJURIES & RELATED HUB CONTEXT
          * ============================================================================ */
         const TEAMS = {
             mu: {
@@ -479,6 +479,10 @@
                     { name: 'FA Cup', round: 'Third Round', detail: 'Sun, Jan 10, 2027 • 16:30 GMT', badge: 'bg-red-500/15 text-red-300 border border-red-500/30' }
                 ],
                 nextMatch: { comp: 'Premier League', opp: 'vs Arsenal (Away)', dateLabel: 'Sun, Dec 20 • 16:30 GMT • Emirates Stadium', iso: '2026-12-20T16:30:00Z' },
+                relatedContext: [
+                    { title: 'Arsenal Trip & Relegation Pressure', detail: 'United sit 19th in the Premier League ahead of Sunday’s trip to the Emirates (16:30 GMT) as they push for vital points.' },
+                    { title: 'Squad Fitness & January Run-In', detail: 'Long-term absentees and late fitness checks shape selection across the festive league fixtures, FA Cup R3 (Jan 10), and UCL MD7 (Jan 19 vs Sporting CP).' }
+                ],
                 fixtures: [
                     { comp: 'Premier League', title: 'vs Arsenal (A)', date: 'Sun, Dec 20' },
                     { comp: 'Premier League', title: 'vs Newcastle (H)', date: 'Sat, Dec 26' },
@@ -491,10 +495,13 @@
                     { date: '05 Dec', opp: 'vs Everton (A)', score: '2 – 0', res: 'W' }
                 ],
                 injuries: [
-                    { player: 'Leny Yoro', issue: 'Ankle / Foot', status: 'Out', ret: '02/01/2027', tone: 'red' },
-                    { player: 'Benjamin Šeško', issue: 'Shin injury', status: 'Out', ret: '02/01/2027', tone: 'red' },
-                    { player: 'Lisandro Martínez', issue: 'Muscle tightness', status: 'Doubt', ret: '20/12/2026', tone: 'amber' },
-                    { player: 'Matheus Cunha', issue: 'Knock / Assessment', status: 'Doubt', ret: '20/12/2026', tone: 'amber' }
+                    { player: 'Leny Yoro', issue: 'Hamstring / Foot', status: 'Out', ret: 'Jan 2027', tone: 'red' },
+                    { player: 'Benjamin Šeško', issue: 'Shin injury', status: 'Out', ret: 'Jan 2027', tone: 'red' },
+                    { player: 'Carlos Baleba', issue: 'Hamstring strain', status: 'Out', ret: '24/01/2027', tone: 'red' },
+                    { player: 'Manuel Ugarte', issue: 'Knee recovery', status: 'Out', ret: 'Long-term', tone: 'red' },
+                    { player: 'Lisandro Martínez', issue: 'Fitness assessment', status: 'Doubt', ret: '20/12/2026', tone: 'amber' },
+                    { player: 'Matheus Cunha', issue: 'Minor fitness issue', status: 'Doubt', ret: '20/12/2026', tone: 'amber' },
+                    { player: 'Matthijs de Ligt', issue: 'Fitness assessment', status: 'Doubt', ret: '20/12/2026', tone: 'amber' }
                 ],
                 transfers: [
                     { player: 'Benjamin Šeško', move: 'In • from RB Leipzig', fee: '£65m', type: 'Permanent', tone: 'emerald' },
@@ -526,6 +533,10 @@
                     { name: 'Supercopa de España', round: 'Semi-final', detail: 'vs Real Sociedad • Wed, Feb 3 • 19:00 GMT • Istanbul', badge: 'bg-sky-500/15 text-sky-300 border border-sky-400/30' }
                 ],
                 nextMatch: { comp: 'Copa del Rey • R32', opp: 'vs Real Ávila CF (Away)', dateLabel: 'Thu, Dec 17 • 20:00 GMT • Estadio Adolfo Suárez', iso: '2026-12-17T20:00:00Z' },
+                relatedContext: [
+                    { title: 'Copa del Rey & Supercopa Path', detail: 'Real Madrid kick off in the Copa del Rey Round of 32 tonight (20:00 GMT) before heading to Istanbul for the Supercopa semi-final against Real Sociedad on Feb 3.' },
+                    { title: 'Defensive Rotation & UCL Lead', detail: 'Sitting 1st in the 36-club UCL table (18 pts) and 2nd in La Liga, defensive depth and recovery timelines remain key across rotations.' }
+                ],
                 fixtures: [
                     { comp: 'Copa del Rey • R32', title: 'vs Real Ávila CF (A)', date: 'Thu, Dec 17 • 20:00' },
                     { comp: 'La Liga', title: 'vs Sevilla (H)', date: 'Sun, Dec 20' },
@@ -538,9 +549,10 @@
                     { date: '06 Dec', opp: 'vs Athletic Club (H)', score: '2 – 0', res: 'W' }
                 ],
                 injuries: [
+                    { player: 'Raúl Asencio', issue: 'Right tibia surgery / setback', status: 'Out', ret: 'Feb 2027', tone: 'red' },
                     { player: 'Dean Huijsen', issue: 'Thigh injury', status: 'Out', ret: 'Jan 2027', tone: 'red' },
                     { player: 'Éder Militão', issue: 'Knee rehabilitation', status: 'Out', ret: 'Late Feb 2027', tone: 'red' },
-                    { player: 'Dani Carvajal', issue: 'Calf strain', status: 'Doubt', ret: '20/12/2026', tone: 'amber' }
+                    { player: 'Dani Carvajal', issue: 'Calf strain', status: 'Doubt', ret: 'Dec 2026', tone: 'amber' }
                 ],
                 transfers: [
                     { player: 'Dean Huijsen', move: 'In • from Bournemouth', fee: '€58m', type: 'Permanent', tone: 'emerald' },
@@ -570,6 +582,10 @@
                 cups: [],
                 lastFinal: 'FINAL: LAL 121 – 118 MIN (Dec 17)',
                 nextMatch: { comp: 'NBA Regular Season', opp: 'vs Los Angeles Lakers (H)', dateLabel: 'Sat, Dec 19 • 01:00 GMT • Target Center', iso: '2026-12-19T01:00:00Z' },
+                relatedContext: [
+                    { title: 'Anthony Edwards Recovery Timeline', detail: 'Anthony Edwards remains sidelined following right knee arthroscopic recovery, with return targets pointing toward mid-to-late January.' },
+                    { title: 'Back-to-Back Lakers Rematch', detail: 'After falling 121–118 on Dec 17, Minnesota (20–8) host the Lakers again at Target Center on Sat, Dec 19 at 01:00 GMT.' }
+                ],
                 fixtures: [
                     { comp: 'NBA', title: 'vs Los Angeles Lakers (H)', date: 'Sat, Dec 19 • 01:00' },
                     { comp: 'NBA', title: 'vs Golden State (A)', date: 'Mon, Dec 21' },
@@ -581,9 +597,11 @@
                     { date: '11 Dec', opp: 'vs Utah Jazz (H)', score: '125 – 109', res: 'W' }
                 ],
                 injuries: [
-                    { player: 'Joan Beringer', issue: 'Left knee sprain', status: 'Out', ret: 'Day-to-day', tone: 'red' },
-                    { player: 'Terrence Shannon Jr.', issue: 'Left wrist contusion', status: 'Questionable', ret: '19/12/2026', tone: 'amber' },
-                    { player: 'Jaden McDaniels', issue: 'Thumb soreness', status: 'Probable', ret: '19/12/2026', tone: 'emerald' }
+                    { player: 'Anthony Edwards', issue: 'Right knee (post-op recovery)', status: 'Out', ret: 'Mid–Late Jan', tone: 'red' },
+                    { player: 'Donte DiVincenzo', issue: 'Right Achilles tendon', status: 'Out', ret: 'TBD', tone: 'red' },
+                    { player: 'Terrence Shannon Jr.', issue: 'Left wrist contusion', status: 'Out', ret: '19/12/2026', tone: 'red' },
+                    { player: 'Joan Beringer', issue: 'Left knee sprain', status: 'Out', ret: '7–10d eval', tone: 'red' },
+                    { player: 'Jaylen Clark', issue: 'Right hamstring strain', status: 'Questionable', ret: '19/12/2026', tone: 'amber' }
                 ],
                 transfers: [
                     { player: 'Naz Reid', move: 'Re-signed • Center / Forward', fee: '5-yr / $125m', type: 'Extension', tone: 'sky' },
@@ -607,7 +625,7 @@
         };
 
         /* ============================================================================
-         * 6. CUP BRIEFINGS, FALLBACK NEWS & LIVE ESPN TEAM-FILTERED NEWS
+         * 6. CUP BRIEFINGS, FALLBACK NEWS & LIVE ESPN TEAM-FILTERED NEWS (UP TO 20)
          * ============================================================================ */
         const CUP_BRIEFING_ITEMS = [
             {
@@ -647,24 +665,17 @@
 
         const FALLBACK_NEWS_ITEMS = [
             { id: 'fb-tw-1', team: 'tw', comp: 'nba', tag: 'FINAL', title: 'Lakers edge Timberwolves 121–118 at Target Center', body: 'Los Angeles held off a furious Minnesota comeback on Dec 17 to win 121–118. Rematch set for Sat, Dec 19 at 01:00 GMT.', date: '17 Dec 2026', image: '', link: '' },
+            { id: 'fb-tw-edwards', team: 'tw', comp: 'nba', tag: 'INJURY', title: 'Anthony Edwards targeting mid-to-late January return', body: 'Minnesota’s star guard continues his right knee recovery with return expectations pointing toward mid-to-late January.', date: '17 Dec 2026', image: '', link: '' },
             { id: 'fb-rm-ucl', team: 'rm', comp: 'ucl', tag: 'UCL LEADER', title: 'Real Madrid stay perfect atop 36-team UCL table', body: 'Six wins from six (18 pts, +12 GD) put Los Blancos three points clear with two January 2027 matchdays left.', date: '17 Dec 2026', image: '', link: '' },
             { id: 'fb-mu-stand', team: 'mu', comp: 'pl', tag: 'STANDINGS', title: 'Man Utd sit 19th in Premier League & 20th in UCL', body: 'Facing a growing injury list, United head to Arsenal on Sunday needing points to climb out of the relegation zone.', date: '17 Dec 2026', image: '', link: '' },
             { id: 'fb-rm-ll', team: 'rm', comp: 'laliga', tag: 'LA LIGA', title: 'Real Madrid sit 2nd in tight La Liga title race', body: 'With 39 points from 16 matches, Real Madrid chase the top spot ahead of their winter break run.', date: '17 Dec 2026', image: '', link: '' },
             { id: 'fb-tw-rem', team: 'tw', comp: 'nba', tag: 'REMATCH', title: 'Timberwolves prep for Saturday rematch vs LAL', body: 'At 20–8 (.714 PCT), Minnesota look to even the back-to-back series at Target Center on Dec 19 (01:00 GMT).', date: '17 Dec 2026', image: '', link: '' },
-            { id: 'fb-mu-inj', team: 'mu', comp: 'pl', tag: 'INJURY', title: 'Benjamin Šeško & Leny Yoro out until January', body: 'United confirm Šeško (shin) and Yoro (ankle) are targeting a 02/01/2027 return alongside assessments for Martínez and Cunha.', date: '17 Dec 2026', image: '', link: '' },
+            { id: 'fb-mu-inj', team: 'mu', comp: 'pl', tag: 'INJURY', title: 'United monitor fitness across squad ahead of Arsenal trip', body: 'Injury and fitness assessments continue for key names ahead of Sunday’s match at the Emirates Stadium.', date: '17 Dec 2026', image: '', link: '' },
             ...CUP_BRIEFING_ITEMS
         ];
 
-        let WIRE_ITEMS = [
-            'FINAL: Lakers edge Timberwolves 121–118 at Target Center.',
-            'Copa del Rey R32: Real Madrid vs Real Ávila CF tonight at 20:00 GMT.',
-            'Supercopa SF: Real Madrid vs Real Sociedad set for Wed, Feb 3 in Istanbul.',
-            'UCL Leader: Real Madrid stay perfect (6-0-0, 18 pts) atop 36-club table.',
-            'FA Cup R3: Manchester United Third Round tie scheduled for Sun, Jan 10 (16:30 GMT).',
-            'Man Utd sit 19th in Premier League & 20th in UEFA Champions League.'
-        ];
-
-        let NEWS_ITEMS = [...FALLBACK_NEWS_ITEMS];
+        let NEWS_ITEMS = [...FALLBACK_NEWS_ITEMS].slice(0, 20);
+        let WIRE_ITEMS = NEWS_ITEMS.map(n => `${TEAMS[n.team].short}: ${n.title}`);
 
         /* ============================================================================
          * 7. APP STATE
@@ -731,7 +742,7 @@
                     });
                 }
             } catch (e) {}
-            if (showMsg) showToast('5-Min Alert sound tested!', 'emerald');
+            if (showMsg) showToast('5-Min Alert sound tested! (Respects phone ringer/media volume)', 'emerald');
         }
 
         function showToast(msg, tone = 'slate') {
@@ -776,10 +787,11 @@
             const r = document.getElementById('wireHeadlineRow');
             const ch = document.getElementById('wireChevron');
             const dot = document.getElementById('wireDot');
-            if (wireIndex >= WIRE_ITEMS.length) wireIndex = 0;
-            if (c) c.textContent = `(${wireIndex + 1}/${WIRE_ITEMS.length})`;
+            const total = Math.max(1, WIRE_ITEMS.length);
+            if (wireIndex >= total) wireIndex = 0;
+            if (c) c.textContent = `(${wireIndex + 1}/${total})`;
             if (r) {
-                r.textContent = WIRE_ITEMS[wireIndex];
+                r.textContent = WIRE_ITEMS[wireIndex] || '';
                 r.style.display = wireExpanded ? 'block' : 'none';
             }
             if (ch) ch.style.transform = wireExpanded ? 'rotate(180deg)' : 'rotate(0deg)';
@@ -788,7 +800,7 @@
                 : 'w-2 h-2 rounded-full bg-emerald-400 shrink-0 live-dot';
         }
 
-        function nextWireItem() { wireIndex = (wireIndex + 1) % WIRE_ITEMS.length; renderWire(); }
+        function nextWireItem() { wireIndex = (wireIndex + 1) % Math.max(1, WIRE_ITEMS.length); renderWire(); }
         function toggleWireExpanded() { wireExpanded = !wireExpanded; renderWire(); }
 
         function toggleClockAndWire() {
@@ -827,7 +839,7 @@
         }
 
         /* ============================================================================
-         * 10. LIVE ESPN POLLING (STRICTLY FILTERED TO MUN, RMA & MIN ONLY)
+         * 10. LIVE ESPN POLLING (STRICTLY FILTERED TO MUN, RMA & MIN ONLY, UP TO 20)
          * ============================================================================ */
         function formatArticleDate(iso) {
             if (!iso) return 'Live';
@@ -865,12 +877,19 @@
                 } catch (e) {}
             }));
 
-            if (matchedArticles.length > 0) {
-                NEWS_ITEMS = [...matchedArticles.slice(0, 12), ...CUP_BRIEFING_ITEMS];
-                WIRE_ITEMS = matchedArticles.slice(0, 6).map(a => `${TEAMS[a.team].short}: ${a.title}`);
-            } else {
-                NEWS_ITEMS = [...FALLBACK_NEWS_ITEMS];
+            const combined = [...matchedArticles, ...CUP_BRIEFING_ITEMS, ...FALLBACK_NEWS_ITEMS];
+            const deduped = [];
+            const seen = new Set();
+            for (const item of combined) {
+                const key = item.title.toLowerCase();
+                if (seen.has(key)) continue;
+                seen.add(key);
+                deduped.push(item);
+                if (deduped.length >= 20) break;
             }
+
+            NEWS_ITEMS = deduped;
+            WIRE_ITEMS = NEWS_ITEMS.map(n => `${TEAMS[n.team].short}: ${n.title}`);
             wireIndex = 0;
             renderWire();
             renderActiveView();
@@ -1039,7 +1058,7 @@
         }
 
         /* ============================================================================
-         * 12. NAVIGATION, ARTICLE READER (WITH BACK BUTTON) & VIEW RENDERERS
+         * 12. NAVIGATION, TAP-TO-CLOSE READER & VIEW RENDERERS
          * ============================================================================ */
         function renderNavTabs() {
             const nav = document.getElementById('mainNavTabs');
@@ -1093,9 +1112,9 @@
             }
             const t = TEAMS[item.team];
             return `
-                <article class="mp-card ${t.accentBorder} rounded-2xl p-4 shadow-xl space-y-3.5 min-w-0">
+                <article onclick="closeArticleReader()" title="Tap anywhere on card to close reader" class="mp-card ${t.accentBorder} rounded-2xl p-4 shadow-xl space-y-3.5 min-w-0 cursor-pointer hover:border-[#384152] transition">
                     <div class="flex items-center justify-between gap-2">
-                        <button onclick="closeArticleReader()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold text-[#f0f6fc] transition active:scale-95">
+                        <button type="button" onclick="event.stopPropagation(); closeArticleReader();" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold text-[#f0f6fc] transition active:scale-95">
                             ← Back to News
                         </button>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.badgeClass}">${item.tag}</span>
@@ -1117,10 +1136,11 @@
                         <div class="mp-nested rounded-xl p-3.5 text-sm text-[#c9d1d9] leading-relaxed break-words">
                             ${item.body}
                         </div>
+                        <p class="text-[10px] text-[#8b949e]">Tap anywhere on this card to close and return to news.</p>
                     </div>
 
-                    <div class="flex items-center justify-between pt-2 border-t border-[#262c36] gap-2">
-                        <button onclick="switchTab('${item.team}')" class="px-3 py-1.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold ${t.accentText} transition">
+                    <div onclick="event.stopPropagation();" class="flex items-center justify-between pt-2 border-t border-[#262c36] gap-2">
+                        <button type="button" onclick="switchTab('${item.team}')" class="px-3 py-1.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold ${t.accentText} transition">
                             Open ${t.short} Hub →
                         </button>
                         ${item.link ? `<a href="${item.link}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-bold text-emerald-400 transition">Open on ESPN ↗</a>` : ''}
@@ -1232,7 +1252,7 @@
                     <section id="newsFeedSection" class="space-y-2.5 min-w-0">
                         <div class="flex items-center justify-between gap-2 px-0.5">
                             <h2 class="text-sm font-extrabold text-[#f0f6fc]">Latest News Feed</h2>
-                            <span class="text-[10px] text-[#8b949e]">MUN · RMA · MIN only</span>
+                            <span class="text-[10px] text-[#8b949e]">Up to 20 · MUN · RMA · MIN</span>
                         </div>
                         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                             ${filterPills.map(p => `
@@ -1301,6 +1321,20 @@
                                     <p class="text-[10px] text-[#8b949e] truncate">${c.detail}</p>
                                 </div>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0 ${c.badge}">${c.round}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : '';
+
+            const relatedBlock = (t.relatedContext && t.relatedContext.length > 0) ? `
+                <div class="space-y-1.5 pt-2 border-t border-[#262c36]">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-[#8b949e] px-0.5">More Context & Related Updates</p>
+                    <div class="space-y-1.5">
+                        ${t.relatedContext.map(rc => `
+                            <div class="mp-nested rounded-xl p-2.5 space-y-1">
+                                <p class="text-xs font-bold text-[#f0f6fc]">${rc.title}</p>
+                                <p class="text-[11px] text-[#8b949e] leading-relaxed">${rc.detail}</p>
                             </div>
                         `).join('')}
                     </div>
@@ -1454,6 +1488,8 @@
                         </div>
                     </div>
                     ` : ''}
+
+                    ${relatedBlock}
                 </section>
             `;
         }
