@@ -756,8 +756,8 @@
             if (icon) icon.classList.toggle('is-spinning', isSyncing);
             if (!el) return;
             const badge = apiMode === 'live'
-                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 whitespace-nowrap">API Live</span>`
-                : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/40 whitespace-nowrap">Snapshot (Preview)</span>`;
+                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 whitespace-nowrap">ESPN Live</span>`
+                : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/40 whitespace-nowrap">Snapshot</span>`;
             el.innerHTML = `${badge}<span class="text-[10px] text-[#8b949e] truncate tabular-nums">Synced ${lastSyncTimeStr}</span>`;
         }
 
@@ -816,7 +816,7 @@
         }
 
         /* ============================================================================
-         * 10. READ-ONLY ESPN PUBLIC API POLLING (20s interval + CORS Fallback)
+         * 10. READ-ONLY ESPN PUBLIC API POLLING VIA CORS PROXY
          * ============================================================================ */
         async function syncLiveScoresFromAPI(manual = false) {
             if (isSyncing) return;
@@ -833,7 +833,8 @@
 
             await Promise.all(targets.map(async t => {
                 try {
-                    const res = await fetch(t.url, { cache: 'no-store' });
+                    const proxiedUrl = 'https://corsproxy.io/?' + encodeURIComponent(t.url);
+                    const res = await fetch(proxiedUrl, { cache: 'no-store' });
                     if (!res.ok) return;
                     const json = await res.json();
                     anyOk = true;
@@ -865,11 +866,11 @@
             if (anyOk) {
                 apiMode = 'live';
                 liveGames = fetched;
-                if (manual) showToast('Synced live ESPN API feed.', 'emerald');
+                if (manual) showToast('Live ESPN scores synced.', 'emerald');
             } else {
                 apiMode = 'snapshot';
                 liveGames = [];
-                if (manual) showToast('Preview blocked CORS — showing Dec 17 Final snapshot.', 'amber');
+                if (manual) showToast('Live API unreachable — showing Dec 17 Final snapshot.', 'amber');
             }
             isSyncing = false;
             renderHeaderApiStatus();
