@@ -80,7 +80,7 @@
                 </div>
                 <h1 class="text-2xl font-black tracking-tight text-[#f0f6fc]">Match<span class="text-emerald-400">Pulse</span></h1>
             </div>
-            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v5</p>
+            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v6</p>
             <div class="grid grid-cols-3 gap-4 w-full mb-8">
                 <div class="flex flex-col items-center gap-1.5 splash-item-1">
                     <div id="splashCrest-mu" class="w-16 h-16 p-2 rounded-2xl bg-[#161b22] border border-[#262c36] shadow-lg flex items-center justify-center overflow-hidden"></div>
@@ -611,13 +611,18 @@
 
         function renderModalAutoButton() {
             const btn = document.getElementById('modalAutoToggleBtn');
-            if (!btn) return;
-            if (!modalAutoRefreshEnabled || isPaused) {
-                btn.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1c222b] text-[#8b949e] border border-[#262c36] whitespace-nowrap transition active:scale-95';
-                btn.textContent = 'Auto 15s: OFF';
-            } else {
-                btn.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 whitespace-nowrap transition active:scale-95';
-                btn.textContent = `Auto 15s • ${modalCountdownSec}s`;
+            const cardBadge = document.getElementById('modalStatsSyncBadge');
+            const label = (!modalAutoRefreshEnabled || isPaused) ? 'Auto 15s: OFF' : `Auto 15s • ${modalCountdownSec}s`;
+            if (btn) {
+                if (!modalAutoRefreshEnabled || isPaused) {
+                    btn.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1c222b] text-[#8b949e] border border-[#262c36] whitespace-nowrap transition active:scale-95';
+                } else {
+                    btn.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 whitespace-nowrap transition active:scale-95';
+                }
+                btn.textContent = label;
+            }
+            if (cardBadge) {
+                cardBadge.textContent = (!modalAutoRefreshEnabled || isPaused) ? '15s paused' : `Live • ${modalCountdownSec}s`;
             }
         }
 
@@ -1190,14 +1195,56 @@
             return isNaN(n) ? NaN : n;
         }
 
-        function renderFotMobMatchStats(boxTeams) {
-            if (!Array.isArray(boxTeams) || boxTeams.length < 2) return '';
-            const leftTeam = boxTeams[0];
-            const rightTeam = boxTeams[1];
+        function buildComparableTeamsForStats(sum, comps) {
+            const boxTeams = (sum.boxscore && sum.boxscore.teams) || [];
+            if (Array.isArray(boxTeams) && boxTeams.length >= 2) {
+                const hasAny = (boxTeams[0].statistics && boxTeams[0].statistics.length) || (boxTeams[1].statistics && boxTeams[1].statistics.length);
+                if (hasAny) return boxTeams;
+            }
+
+            if (Array.isArray(comps) && comps.length >= 2) {
+                const compStats = comps.map(c => ({
+                    team: c.team || {},
+                    statistics: Array.isArray(c.statistics) ? c.statistics : []
+                }));
+                if ((compStats[0].statistics && compStats[0].statistics.length) || (compStats[1].statistics && compStats[1].statistics.length)) {
+                    return compStats;
+                }
+            }
+
+            const boxPlayers = (sum.boxscore && sum.boxscore.players) || [];
+            if (Array.isArray(boxPlayers) && boxPlayers.length >= 2) {
+                return boxPlayers.slice(0, 2).map(bp => {
+                    const totalsMap = new Map();
+                    (bp.statistics || []).forEach(grp => {
+                        const labels = grp.labels || [];
+                        (grp.totals || []).forEach((totVal, idx) => {
+                            const lbl = labels[idx];
+                            if (lbl && totVal !== undefined && totVal !== null && totVal !== '') {
+                                totalsMap.set(lbl, { name: lbl, label: lbl, displayValue: String(totVal) });
+                            }
+                        });
+                    });
+                    return {
+                        team: bp.team || {},
+                        statistics: Array.from(totalsMap.values())
+                    };
+                });
+            }
+
+            return [];
+        }
+
+        function renderFotMobMatchStats(sum, comps) {
+            const statTeams = buildComparableTeamsForStats(sum, comps);
+            if (!Array.isArray(statTeams) || statTeams.length < 2) return '';
+
+            const leftTeam = statTeams[0];
+            const rightTeam = statTeams[1];
             const leftLogo = (leftTeam.team && leftTeam.team.logo) || '';
             const rightLogo = (rightTeam.team && rightTeam.team.logo) || '';
-            const leftAbbr = (leftTeam.team && leftTeam.team.abbreviation) || 'HOME';
-            const rightAbbr = (rightTeam.team && rightTeam.team.abbreviation) || 'AWAY';
+            const leftAbbr = (leftTeam.team && (leftTeam.team.abbreviation || leftTeam.team.shortDisplayName)) || 'HOME';
+            const rightAbbr = (rightTeam.team && (rightTeam.team.abbreviation || rightTeam.team.shortDisplayName)) || 'AWAY';
 
             const leftStats = Array.isArray(leftTeam.statistics) ? leftTeam.statistics : [];
             const rightStats = Array.isArray(rightTeam.statistics) ? rightTeam.statistics : [];
@@ -1228,8 +1275,8 @@
                     usedKeys.add(key);
                     pairs.push({
                         label: p.label,
-                        left: (ls && ls.displayValue) || '0',
-                        right: (rs && rs.displayValue) || '0',
+                        left: (ls && ls.displayValue) ?? '0',
+                        right: (rs && rs.displayValue) ?? '0',
                         lowerIsBetter: lowerIsBetterRegex.test(p.label)
                     });
                 }
@@ -1252,6 +1299,7 @@
 
             const primaryPairs = pairs.length ? pairs : extraPairs.slice(0, 8);
             const remainingPairs = pairs.length ? extraPairs : extraPairs.slice(8);
+            if (!primaryPairs.length) return '';
 
             const renderRow = (row) => {
                 const lv = parseStatNum(row.left);
@@ -1282,11 +1330,13 @@
                 `;
             };
 
+            const syncBadgeText = (!modalAutoRefreshEnabled || isPaused) ? '15s paused' : `Live • ${modalCountdownSec}s`;
+
             return `
-                <div class="mp-nested rounded-2xl p-3 space-y-2.5">
+                <div class="mp-nested rounded-2xl p-3 space-y-2.5 border border-sky-400/20">
                     <div class="flex items-center justify-between gap-2 pb-1">
                         <h3 class="text-sm font-extrabold text-[#f0f6fc]">Match stats</h3>
-                        <span class="text-[10px] font-semibold text-[#8b949e]">Live • 15s sync</span>
+                        <span id="modalStatsSyncBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-400/15 text-sky-300 border border-sky-400/30 tabular-nums">${syncBadgeText}</span>
                     </div>
                     <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-1 pb-1 border-b border-[#262c36]">
                         <div class="flex items-center gap-1.5">
@@ -1407,7 +1457,6 @@
                 const statusTxt = (headerComp && headerComp.status && headerComp.status.type && headerComp.status.type.detail) || 'Match Summary';
                 const venue = (sum.gameInfo && sum.gameInfo.venue && sum.gameInfo.venue.fullName) || 'Venue TBD';
                 const leaders = sum.leaders || [];
-                const boxTeams = (sum.boxscore && sum.boxscore.teams) || [];
                 const lineups = extractLineupsFromSummary(sum);
                 recordActiveLineupPlayers(teamKey, lineups);
 
@@ -1420,7 +1469,7 @@
                         <p class="text-[11px] text-[#8b949e]">${venue}</p>
                     </div>
 
-                    ${renderFotMobMatchStats(boxTeams)}
+                    ${renderFotMobMatchStats(sum, comps)}
 
                     ${lineups.length ? `
                         <div class="space-y-2">
