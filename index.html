@@ -599,6 +599,16 @@
             return isNaN(t) || t > Date.now();
         }
 
+        function isTodayOrActiveISO(iso) {
+            if (!iso) return false;
+            const d = new Date(iso);
+            if (isNaN(d.getTime())) return false;
+            const now = new Date();
+            const sameUtcDay = d.getUTCFullYear() === now.getUTCFullYear() && d.getUTCMonth() === now.getUTCMonth() && d.getUTCDate() === now.getUTCDate();
+            const withinActiveWindow = Math.abs(d.getTime() - now.getTime()) <= 4 * 3600000;
+            return sameUtcDay || withinActiveWindow;
+        }
+
         function getCountdownText(iso) {
             if (!iso) return 'TBD';
             const diff = new Date(iso).getTime() - Date.now();
@@ -608,7 +618,7 @@
         }
 
         /* ============================================================================
-         * 5. LIVE ESPN SYNC (FULL 20-CLUB PL & FULL UCL PARSING)
+         * 5. LIVE ESPN SYNC
          * ============================================================================ */
         function getStatVal(stats, names, fallback = '0') {
             if (!Array.isArray(stats)) return fallback;
@@ -740,8 +750,10 @@
                     if (key !== 'rm') {
                         const first = futureSorted[0];
                         t.nextMatch = { id: first.id, comp: first.comp, opp: first.title, dateLabel: `${first.date} • ${new Date(first.iso).toUTCString().slice(17, 22)} GMT`, iso: first.iso };
-                    } else if (!t.nextMatch.id && futureSorted[0]) {
-                        t.nextMatch.id = futureSorted[0].id;
+                    } else {
+                        // Only attach an event ID to Real Madrid's Copa del Rey fixture if the opponent actually matches
+                        const matchedCup = futureSorted.find(u => normalizeTeamTokens(u.title).some(tok => normalizeTeamTokens(t.nextMatch.opp).includes(tok)));
+                        t.nextMatch.id = matchedCup ? matchedCup.id : '';
                     }
                 }
                 if (past.length) {
@@ -863,25 +875,50 @@
         }
 
         /* ============================================================================
-         * 6. MATCH CENTER MODAL (AUTO-SYNC + LINEUPS/SUBS + INJURIES)
+         * 6. MATCH CENTER MODAL (STRICT OPPONENT MATCHING + LINEUPS + INJURIES)
          * ============================================================================ */
+        function normalizeTeamTokens(str = '') {
+            const stop = new Set(['vs', 'at', 'away', 'home', 'fc', 'cf', 'sc', 'cd', 'sd', 'ud', 'rcd', 'real', 'de', 'del', 'la', 'los', 'the']);
+            return str
+                .toLowerCase()
+                .replace(/\([ha]\)/gi, ' ')
+                .replace(/[^a-z0-9\s]/g, ' ')
+                .split(/\s+/)
+                .filter(w => w.length >= 3 && !stop.has(w));
+        }
+
+        function eventMatchesOpponent(candidateText, fallbackTitle) {
+            const targetTokens = normalizeTeamTokens(fallbackTitle);
+            if (!targetTokens.length) return false;
+            const candNorm = candidateText.toLowerCase();
+            return targetTokens.some(tok => candNorm.includes(tok));
+        }
+
         async function resolveEventIdIfMissing(teamKey, fallbackTitle = '') {
             const cfg = ESPN_CONFIG[teamKey];
             const t = TEAMS[teamKey];
+            const targetTokens = normalizeTeamTokens(fallbackTitle);
+            if (!targetTokens.length) return '';
+
             try {
                 const sched = await espnFetch(`https://site.api.espn.com/apis/site/v2/sports/${cfg.sport}/${cfg.league}/teams/${cfg.teamId}/schedule`);
                 const events = sched.events || [];
-                const q = fallbackTitle.toLowerCase();
-                const exact = events.find(ev => q && (ev.name || ev.shortName || '').toLowerCase().includes(q.replace(/^vs\s+/i, '').replace(/\s*\([ha]\)$/i, '').trim()));
-                if (exact && exact.id) return exact.id;
-                const upcoming = events.find(ev => {
-                    const st = ev.competitions && ev.competitions[0] && ev.competitions[0].status && ev.competitions[0].status.type && ev.competitions[0].status.type.state;
-                    return st !== 'post';
+                const matched = events.find(ev => {
+                    const comp = ev.competitions && ev.competitions[0];
+                    const compNames = comp && comp.competitors
+                        ? comp.competitors.map(c => `${(c.team && c.team.displayName) || ''} ${(c.team && c.team.shortDisplayName) || ''} ${(c.team && c.team.abbreviation) || ''}`).join(' ')
+                        : '';
+                    const hay = `${ev.name || ''} ${ev.shortName || ''} ${compNames}`;
+                    return eventMatchesOpponent(hay, fallbackTitle);
                 });
-                if (upcoming && upcoming.id) return upcoming.id;
-                if (events[0] && events[0].id) return events[0].id;
+                if (matched && matched.id) return matched.id;
             } catch {}
-            return t.nextMatch.id || '';
+
+            // Never fall back to a different opponent's event
+            if (t.nextMatch && t.nextMatch.id && eventMatchesOpponent(t.nextMatch.opp, fallbackTitle)) {
+                return t.nextMatch.id;
+            }
+            return '';
         }
 
         function extractLineupsFromSummary(sum) {
@@ -945,7 +982,7 @@
                 body.innerHTML = `
                     <div class="mp-nested rounded-xl p-3 text-center space-y-1">
                         <p class="text-xs font-extrabold text-[#f0f6fc]">${fallbackTitle}</p>
-                        <p class="text-[11px] text-[#8b949e]">No ESPN match ID found yet for this tie. Lineups & box score will populate once ESPN publishes the match sheet.</p>
+                        <p class="text-[11px] text-[#8b949e]">No matching ESPN match sheet found yet for this specific fixture. Lineups & box score will appear once ESPN publishes this tie.</p>
                     </div>
                     ${injuriesHTML}
                 `;
@@ -957,6 +994,20 @@
                 const sum = await espnFetch(`https://site.api.espn.com/apis/site/v2/sports/${cfg.sport}/${cfg.league}/summary?event=${resolvedId}`);
                 const headerComp = sum.header && sum.header.competitions && sum.header.competitions[0];
                 const comps = headerComp ? headerComp.competitors : [];
+                const compNamesStr = comps.map(c => `${(c.team && c.team.displayName) || ''} ${(c.team && c.team.shortDisplayName) || ''} ${(c.team && c.team.abbreviation) || ''}`).join(' ');
+
+                // Guard against mismatched event IDs displaying a different opponent
+                if (fallbackTitle && normalizeTeamTokens(fallbackTitle).length && !eventMatchesOpponent(compNamesStr, fallbackTitle)) {
+                    body.innerHTML = `
+                        <div class="mp-nested rounded-xl p-3 text-center space-y-1">
+                            <p class="text-xs font-extrabold text-[#f0f6fc]">${fallbackTitle}</p>
+                            <p class="text-[11px] text-[#8b949e]">ESPN's event feed did not return this exact opponent matchup yet. Showing ${t.short} squad injuries & fitness instead.</p>
+                        </div>
+                        ${injuriesHTML}
+                    `;
+                    return;
+                }
+
                 const statusTxt = (headerComp && headerComp.status && headerComp.status.type && headerComp.status.type.detail) || 'Match Summary';
                 const venue = (sum.gameInfo && sum.gameInfo.venue && sum.gameInfo.venue.fullName) || 'Venue TBD';
                 const leaders = sum.leaders || [];
@@ -1032,8 +1083,89 @@
         }
 
         /* ============================================================================
-         * 7. RENDERERS
+         * 7. RENDERERS (CURRENT MATCHES ON FRONT PAGE + AUTO-HIDE WHEN NONE)
          * ============================================================================ */
+        function getCurrentOrTodayMatches() {
+            const items = [];
+            const seen = new Set();
+
+            liveGames.forEach(g => {
+                const t = TEAMS[g.teamKey];
+                const k = `live|${g.teamKey}|${g.homeShort}|${g.awayShort}`;
+                if (seen.has(k)) return;
+                seen.add(k);
+                items.push({
+                    teamKey: g.teamKey,
+                    short: t ? t.short : g.teamKey.toUpperCase(),
+                    badgeClass: t ? t.badgeClass : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
+                    accentText: t ? t.accentText : 'text-emerald-400',
+                    id: g.id || '',
+                    comp: 'LIVE NOW',
+                    title: `${g.homeShort} ${g.homeScore} – ${g.awayScore} ${g.awayShort}`,
+                    sub: g.statusLabel || 'LIVE',
+                    iso: ''
+                });
+            });
+
+            ['rm', 'tw', 'mu'].forEach(key => {
+                const t = TEAMS[key];
+                const nm = t.nextMatch;
+                if (nm && nm.iso && isTodayOrActiveISO(nm.iso)) {
+                    const k = `today|${key}|${nm.opp}|${nm.iso}`;
+                    if (!seen.has(k)) {
+                        seen.add(k);
+                        items.push({
+                            teamKey: key,
+                            short: t.short,
+                            badgeClass: t.badgeClass,
+                            accentText: t.accentText,
+                            id: nm.id || '',
+                            comp: nm.comp || "Today's Match",
+                            title: nm.opp,
+                            sub: getCountdownText(nm.iso),
+                            iso: nm.iso
+                        });
+                    }
+                }
+            });
+
+            return items;
+        }
+
+        function renderCurrentMatchesFrontPage() {
+            const current = getCurrentOrTodayMatches();
+            if (!current.length) return '';
+
+            return `
+                <section class="mp-card rounded-2xl p-3 border border-emerald-500/40 space-y-2 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot shrink-0"></span>
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400 truncate">Current Match / Today</span>
+                        </div>
+                        <span class="text-[10px] text-[#8b949e] tabular-nums">${current.length}</span>
+                    </div>
+                    <div class="space-y-1.5">
+                        ${current.map((m, idx) => `
+                            <button onclick="openMatchModal('${m.teamKey}', '${m.id}', '${m.title}')" class="w-full text-left mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2 hover:border-emerald-400/50 transition">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="w-6 h-6 shrink-0 flex items-center justify-center rounded-full overflow-hidden">${getCrestHTML(m.teamKey)}</span>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold ${m.badgeClass}">${m.short}</span>
+                                            <span class="text-[10px] text-[#8b949e] truncate">${m.comp}</span>
+                                        </div>
+                                        <p class="text-xs font-extrabold text-[#f0f6fc] truncate">${m.title}</p>
+                                    </div>
+                                </div>
+                                <span id="currentMatchCd-${idx}" class="text-[11px] font-extrabold tabular-nums whitespace-nowrap ${m.accentText}">${m.sub}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </section>
+            `;
+        }
+
         function getUpcomingGamesList() {
             const items = [];
             const seen = new Set();
@@ -1295,12 +1427,7 @@
         }
 
         function renderAllTab() {
-            const liveStrip = liveGames.length ? `<section class="mp-card rounded-2xl p-3 border border-emerald-500/40 space-y-2">
-                <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>Live Now • Tap for Box Score</span>
-                ${liveGames.map(g => `<button onclick="openMatchModal('${g.teamKey}', '${g.id}', '${g.homeShort} vs ${g.awayShort}')" class="w-full mp-nested rounded-xl p-2.5 flex items-center justify-between text-xs font-bold hover:border-emerald-400/50 transition">
-                    <span>${g.homeShort} vs ${g.awayShort}</span><span class="tabular-nums text-white">${g.homeScore} – ${g.awayScore}</span><span class="text-[10px] text-emerald-400">${g.statusLabel}</span>
-                </button>`).join('')}
-            </section>` : '';
+            const currentMatchesSection = renderCurrentMatchesFrontPage();
 
             const standingsRows = [
                 { id: 'epl', dot: 'bg-red-500', title: 'Premier League', sub: 'Full Table', body: renderFixedTableHTML(TEAMS.mu.table, { isLaLiga: false, tableId: 'all-epl' }) },
@@ -1325,7 +1452,7 @@
             });
 
             return `<div class="space-y-3 min-w-0">
-                ${liveStrip}
+                ${currentMatchesSection}
                 ${renderThinUpcomingSlider()}
                 <section class="mp-card rounded-2xl p-3.5 space-y-2">
                     <div class="flex items-center justify-between">
@@ -1539,6 +1666,13 @@
                 if (!isPaused) { const clk = document.getElementById('liveGmtClock'); if (clk) clk.textContent = formatNowGMT(); }
                 checkFiveMinuteAlerts();
                 if (activeTab === 'all' && !activeArticleId) {
+                    const curList = getCurrentOrTodayMatches();
+                    curList.forEach((m, idx) => {
+                        if (m.iso) {
+                            const el = document.getElementById('currentMatchCd-' + idx);
+                            if (el) el.textContent = getCountdownText(m.iso);
+                        }
+                    });
                     const list = getUpcomingGamesList();
                     list.forEach((g, idx) => {
                         if (g.iso) {
