@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>MatchPulse — OLED Live Sports Hub</title>
     <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d1015'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%2310b981'/%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -30,12 +33,12 @@
             background:
                 repeating-linear-gradient(
                     to bottom,
-                    rgba(22, 101, 52, 0.55) 0px,
-                    rgba(22, 101, 52, 0.55) 36px,
-                    rgba(21, 128, 61, 0.55) 36px,
-                    rgba(21, 128, 61, 0.55) 72px
+                    rgba(22, 101, 52, 0.58) 0px,
+                    rgba(22, 101, 52, 0.58) 36px,
+                    rgba(21, 128, 61, 0.58) 36px,
+                    rgba(21, 128, 61, 0.58) 72px
                 );
-            border: 1px solid rgba(134, 239, 172, 0.25);
+            border: 1px solid rgba(134, 239, 172, 0.28);
         }
         @keyframes splashFadeUp {
             0% { opacity: 0; transform: translateY(18px) scale(0.92); }
@@ -77,7 +80,7 @@
                 </div>
                 <h1 class="text-2xl font-black tracking-tight text-[#f0f6fc]">Match<span class="text-emerald-400">Pulse</span></h1>
             </div>
-            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub</p>
+            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v3</p>
             <div class="grid grid-cols-3 gap-4 w-full mb-8">
                 <div class="flex flex-col items-center gap-1.5 splash-item-1">
                     <div id="splashCrest-mu" class="w-16 h-16 p-2 rounded-2xl bg-[#161b22] border border-[#262c36] shadow-lg flex items-center justify-center overflow-hidden"></div>
@@ -182,7 +185,7 @@
         <main id="activeView" class="min-w-0"></main>
 
         <footer class="text-center text-[11px] text-[#8b949e] pt-1 pb-4 px-2">
-            MatchPulse • Live ESPN API Sync via Cloudflare Proxy • Thu, 17 Dec 2026
+            MatchPulse • Auto-Sync Live ESPN API (15s) • Thu, 17 Dec 2026
         </footer>
     </div>
 
@@ -190,7 +193,10 @@
     <div id="matchModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-2 sm:p-4" onclick="closeMatchModal()">
         <div class="mp-card rounded-2xl w-full max-w-[460px] max-h-[85vh] overflow-y-auto ucl-scroll p-4 space-y-3 shadow-2xl" onclick="event.stopPropagation()">
             <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#262c36]">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Live Match Center</span>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Live Match Center</span>
+                    <span class="text-[10px] text-[#8b949e]">• Auto 15s</span>
+                </div>
                 <div class="flex items-center gap-1.5">
                     <button id="modalSyncNowBtn" class="px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">↻ Sync Now</button>
                     <button onclick="closeMatchModal()" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold text-[#f0f6fc]">Close ✕</button>
@@ -279,7 +285,9 @@
         }
 
         async function espnFetch(url) {
-            const res = await fetch(PROXY_BASE + encodeURIComponent(url), { cache: 'no-store' });
+            const sep = url.includes('?') ? '&' : '?';
+            const bustedUrl = `${url}${sep}_mp=${Date.now()}`;
+            const res = await fetch(PROXY_BASE + encodeURIComponent(bustedUrl), { cache: 'no-store' });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return res.json();
         }
@@ -386,6 +394,8 @@
             { pos: 20, club: 'Man Utd', key: 'mu', p: 6, w: 2, d: 2, l: 2, gf: 10, ga: 10, gd: '0', pts: 8 }
         ];
 
+        const activeLineupPlayerNamesByTeam = { mu: new Set(), rm: new Set(), tw: new Set() };
+
         const TEAMS = {
             mu: {
                 key: 'mu', name: 'Manchester United', short: 'MUN',
@@ -480,9 +490,7 @@
                     { player: 'Dean Huijsen', issue: 'Right knee LCL sprain', status: 'Out', ret: '03/01/2027', tone: 'red' },
                     { player: 'Raúl Asencio', issue: 'Leg recovery', status: 'Out', ret: 'Jan 2027', tone: 'red' },
                     { player: 'Rodrygo', issue: 'Knee injury', status: 'Out', ret: '20/12/2026', tone: 'red' },
-                    { player: 'Dani Ceballos', issue: 'Fitness monitoring', status: 'Doubt', ret: '20/12/2026', tone: 'amber' },
-                    { player: 'Ferland Mendy', issue: 'Squad rotation', status: 'Fit / Test', ret: '17/12/2026', tone: 'sky' },
-                    { player: 'Eduardo Camavinga', issue: 'Match fitness', status: 'Fit / Test', ret: '17/12/2026', tone: 'sky' }
+                    { player: 'Dani Ceballos', issue: 'Fitness monitoring', status: 'Doubt', ret: '20/12/2026', tone: 'amber' }
                 ],
                 transfers: [
                     { player: 'Marc Cucurella', move: 'In • from Chelsea', fee: 'Transfer', type: 'Permanent', tone: 'emerald' },
@@ -594,6 +602,7 @@
         let alertEnabledByTeam = { mu: true, rm: true, tw: true };
         let standingsExpanded = { epl: false, laliga: false, ucl: false, cdr: false, supercopa: false, facup: false, nba: false };
         let wireIndex = 0, wireExpanded = true, isPaused = false, splashDismissed = false;
+        let modalContext = null; // { teamKey, eventId, fallbackTitle }
 
         function dismissSplash() {
             if (splashDismissed) return; splashDismissed = true;
@@ -696,6 +705,17 @@
             } catch { return null; }
         }
 
+        function sanitizeInjuriesForTeam(key, list) {
+            const activePlayers = activeLineupPlayerNamesByTeam[key] || new Set();
+            return list.filter(inj => {
+                const pName = (inj.player || '').toLowerCase();
+                if (!pName) return false;
+                if (key === 'rm' && pName.includes('militao')) return false;
+                if (activePlayers.has(pName)) return false;
+                return true;
+            });
+        }
+
         async function syncTeamFullData(key) {
             const cfg = ESPN_CONFIG[key];
             const t = TEAMS[key];
@@ -796,11 +816,12 @@
                     }));
                     const seenP = new Set(liveInj.map(x => x.player.toLowerCase()));
                     const merged = [...liveInj, ...t.injuries.filter(x => !seenP.has(x.player.toLowerCase()))];
-                    t.injuries = merged.slice(0, 10);
+                    t.injuries = sanitizeInjuriesForTeam(key, merged).slice(0, 10);
                     updated = true;
                 }
             } catch {}
 
+            t.injuries = sanitizeInjuriesForTeam(key, t.injuries || []);
             t.liveSource = updated;
         }
 
@@ -898,6 +919,9 @@
                 apiMode = 'live';
                 lastSyncTimeStr = formatNowGMT();
                 checkFiveMinuteAlerts();
+                if (modalContext && !document.getElementById('matchModal').classList.contains('hidden')) {
+                    await openMatchModal(modalContext.teamKey, modalContext.eventId, modalContext.fallbackTitle, false, true);
+                }
                 if (manual) showToast('All tabs & sub-tabs synced live!', 'emerald');
             } catch {
                 apiMode = 'snapshot';
@@ -971,6 +995,19 @@
                 pos: pos || '',
                 rating: rating || ''
             };
+        }
+
+        function recordActiveLineupPlayers(teamKey, lineups) {
+            const set = new Set();
+            lineups.forEach(lu => {
+                (lu.starters || []).forEach(s => { if (s.name) set.add(s.name.toLowerCase()); });
+                (lu.bench || []).forEach(b => {
+                    const clean = b.replace(/^#\d+\s*/, '').replace(/\s*\([^)]*\)$/, '').trim().toLowerCase();
+                    if (clean) set.add(clean);
+                });
+            });
+            activeLineupPlayerNamesByTeam[teamKey] = set;
+            TEAMS[teamKey].injuries = sanitizeInjuriesForTeam(teamKey, TEAMS[teamKey].injuries || []);
         }
 
         function extractLineupsFromSummary(sum) {
@@ -1049,8 +1086,8 @@
             const parsed = formation.split('-').map(n => parseInt(n.trim(), 10)).filter(n => !isNaN(n) && n > 0);
             const sumParsed = parsed.reduce((acc, v) => acc + v, 0);
 
-            const rows = [];
             if (parsed.length >= 3 && sumParsed === outfield.length) {
+                const rows = [];
                 let cursor = 0;
                 parsed.slice().reverse().forEach(count => {
                     rows.push(outfield.slice(cursor, cursor + count));
@@ -1060,11 +1097,10 @@
                 return rows;
             }
 
-            // Default soccer tiering from front to back (FWD -> MID -> DEF -> GK)
             const total = outfield.length;
-            if (total >= 10) {
+            if (total >= 8) {
                 const fwdCount = total >= 10 ? 3 : 2;
-                const defCount = 4;
+                const defCount = Math.min(4, Math.max(2, Math.floor((total - fwdCount) / 2)));
                 const midCount = Math.max(1, total - fwdCount - defCount);
                 const fwd = outfield.slice(0, fwdCount);
                 const mid = outfield.slice(fwdCount, fwdCount + midCount);
@@ -1112,29 +1148,34 @@
             `;
         }
 
-        async function openMatchModal(teamKey, eventId, fallbackTitle = 'Match Details', forceSync = false) {
-            unlockAudioAndNotifications();
+        async function openMatchModal(teamKey, eventId, fallbackTitle = 'Match Details', forceSync = false, silentBackground = false) {
+            if (!silentBackground) unlockAudioAndNotifications();
+            modalContext = { teamKey, eventId, fallbackTitle };
+
             const modal = document.getElementById('matchModal');
             const body = document.getElementById('matchModalBody');
             const syncBtn = document.getElementById('modalSyncNowBtn');
             if (!modal || !body) return;
 
-            modal.classList.remove('hidden'); modal.classList.add('flex');
-            body.innerHTML = `<div class="py-6 text-center text-[#8b949e]">Syncing match center for <strong class="text-[#f0f6fc]">${fallbackTitle}</strong>…</div>`;
+            if (!silentBackground) {
+                modal.classList.remove('hidden'); modal.classList.add('flex');
+                body.innerHTML = `<div class="py-6 text-center text-[#8b949e]">Syncing match center for <strong class="text-[#f0f6fc]">${fallbackTitle}</strong>…</div>`;
+            }
 
             let resolvedId = eventId;
             if (!resolvedId || forceSync) {
                 await syncLiveScoresFromAPI();
                 await syncTeamFullData(teamKey);
                 resolvedId = await resolveEventIdIfMissing(teamKey, fallbackTitle);
+                modalContext.eventId = resolvedId;
             }
 
             if (syncBtn) {
-                syncBtn.onclick = () => openMatchModal(teamKey, resolvedId, fallbackTitle, true);
+                syncBtn.onclick = () => openMatchModal(teamKey, resolvedId, fallbackTitle, true, false);
             }
 
             const t = TEAMS[teamKey];
-            const injuriesHTML = `
+            const renderInjuriesSection = () => `
                 <div class="space-y-1.5">
                     <p class="text-[10px] font-bold uppercase text-[#8b949e]">${t.short} Injuries & Absences</p>
                     <div class="space-y-1">
@@ -1154,7 +1195,7 @@
                         <p class="text-xs font-extrabold text-[#f0f6fc]">${fallbackTitle}</p>
                         <p class="text-[11px] text-[#8b949e]">No matching ESPN match sheet found yet for this specific fixture. Lineups & box score will appear once ESPN publishes this tie.</p>
                     </div>
-                    ${injuriesHTML}
+                    ${renderInjuriesSection()}
                 `;
                 return;
             }
@@ -1190,7 +1231,7 @@
                             <p class="text-xs font-extrabold text-[#f0f6fc]">${fallbackTitle}</p>
                             <p class="text-[11px] text-[#8b949e]">ESPN's event feed did not return this exact opponent matchup yet. Showing ${t.short} squad injuries & fitness instead.</p>
                         </div>
-                        ${injuriesHTML}
+                        ${renderInjuriesSection()}
                     `;
                     return;
                 }
@@ -1200,6 +1241,7 @@
                 const leaders = sum.leaders || [];
                 const boxTeams = (sum.boxscore && sum.boxscore.teams) || [];
                 const lineups = extractLineupsFromSummary(sum);
+                recordActiveLineupPlayers(teamKey, lineups);
 
                 body.innerHTML = `
                     <div class="mp-nested rounded-xl p-3 text-center space-y-2">
@@ -1247,16 +1289,17 @@
                         </div>
                     ` : ''}
 
-                    ${injuriesHTML}
+                    ${renderInjuriesSection()}
                 `;
             } catch {
                 body.innerHTML = `
                     <div class="mp-nested rounded-xl p-3 text-center text-amber-300">Unable to load live summary for this event right now.</div>
-                    ${injuriesHTML}
+                    ${renderInjuriesSection()}
                 `;
             }
         }
         function closeMatchModal() {
+            modalContext = null;
             const m = document.getElementById('matchModal');
             if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
         }
@@ -1440,7 +1483,7 @@
             if (icon) icon.classList.toggle('is-spinning', isSyncing);
             if (!el) return;
             const badge = apiMode === 'live'
-                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 whitespace-nowrap">All Live</span>`
+                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 whitespace-nowrap">Auto Live</span>`
                 : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/40 whitespace-nowrap">Syncing…</span>`;
             el.innerHTML = `${badge}<span class="text-[10px] text-[#8b949e] truncate tabular-nums">${lastSyncTimeStr}</span>`;
         }
@@ -1837,7 +1880,7 @@
         }
 
         /* ============================================================================
-         * 8. BOOT
+         * 8. BOOT & AUTOMATIC SIMULTANEOUS REFRESH
          * ============================================================================ */
         window.addEventListener('DOMContentLoaded', () => {
             ['mu', 'rm', 'tw'].forEach(k => { const s = document.getElementById('splashCrest-' + k); if (s) s.innerHTML = getCrestHTML(k); });
@@ -1866,11 +1909,21 @@
                     if (cd) cd.textContent = getCountdownText(TEAMS[activeTab].nextMatch.iso);
                 }
             }, 1000);
+
             setInterval(() => { if (!isPaused) nextWireItem(); }, 8000);
-            setTimeout(dismissSplash, 2400);
+            setTimeout(dismissSplash, 2200);
 
             refreshAllLive(false);
-            setInterval(() => refreshAllLive(false), 60000);
+            setInterval(() => { if (!isPaused) refreshAllLive(false); }, 15000);
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && !isPaused) {
+                    refreshAllLive(false);
+                }
+            });
+            window.addEventListener('focus', () => {
+                if (!isPaused) refreshAllLive(false);
+            });
         });
     </script>
 </body>
