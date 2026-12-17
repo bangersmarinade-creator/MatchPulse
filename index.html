@@ -1039,7 +1039,7 @@
         }
 
         /* ============================================================================
-         * 12. NAVIGATION, ARTICLE READER & VIEW RENDERERS
+         * 12. NAVIGATION, ARTICLE READER (WITH BACK BUTTON) & VIEW RENDERERS
          * ============================================================================ */
         function renderNavTabs() {
             const nav = document.getElementById('mainNavTabs');
@@ -1063,16 +1063,27 @@
 
         function openArticleReader(id) {
             activeArticleId = id;
+            window.history.pushState({ mpReader: true }, '');
             renderNavTabs();
             renderActiveView();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function closeArticleReader() {
+        function closeArticleReader(fromPopState = false) {
             activeArticleId = null;
+            activeTab = 'all';
             renderNavTabs();
             renderActiveView();
+            if (!fromPopState && window.history.state && window.history.state.mpReader) {
+                window.history.back();
+            }
+            const feed = document.getElementById('newsFeedSection');
+            if (feed) feed.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
+
+        window.addEventListener('popstate', () => {
+            if (activeArticleId) closeArticleReader(true);
+        });
 
         function renderArticleReaderView() {
             const item = NEWS_ITEMS.find(n => n.id === activeArticleId);
@@ -1218,7 +1229,7 @@
                 <div class="space-y-3 min-w-0">
                     ${liveStrip}
                     ${renderCompetitionStandingsCard()}
-                    <section class="space-y-2.5 min-w-0">
+                    <section id="newsFeedSection" class="space-y-2.5 min-w-0">
                         <div class="flex items-center justify-between gap-2 px-0.5">
                             <h2 class="text-sm font-extrabold text-[#f0f6fc]">Latest News Feed</h2>
                             <span class="text-[10px] text-[#8b949e]">MUN · RMA · MIN only</span>
@@ -1271,7 +1282,7 @@
 
         function renderTeamTab(key) {
             const t = TEAMS[key];
-            const slideIdx = activeSlideByTeam[key] || 0;
+            const slideIdx = activeSlideByTeam[key] !== undefined ? activeSlideByTeam[key] : 0;
             const tableMode = activeTableModeByTeam[key] || 'domestic';
             const slideNames = ['Fixtures', 'Results', 'Injuries', 'Stats', 'Table', 'Transfers'];
             const hasCustomCrest = !!getCustomCrestDataUrl(key);
@@ -1362,6 +1373,7 @@
                         `).join('')}
                     </div>
 
+                    ${slideIdx >= 0 ? `
                     <div class="overflow-hidden w-full min-w-0" ontouchstart="onTouchStart(event)" ontouchend="onTouchEnd(event, '${key}')">
                         <div class="carousel-track" style="transform: translateX(-${slideIdx * 100}%);">
                             <div class="carousel-slide space-y-2">
@@ -1441,6 +1453,7 @@
                             </div>
                         </div>
                     </div>
+                    ` : ''}
                 </section>
             `;
         }
@@ -1468,7 +1481,11 @@
             Object.keys(standingsExpanded).forEach(k => standingsExpanded[k] = open);
             renderActiveView();
         }
-        function setSlide(key, idx) { activeSlideByTeam[key] = Math.max(0, Math.min(5, idx)); renderActiveView(); }
+        function setSlide(key, idx) {
+            const cur = activeSlideByTeam[key];
+            activeSlideByTeam[key] = (cur === idx) ? -1 : Math.max(0, Math.min(5, idx));
+            renderActiveView();
+        }
         function setTableMode(key, mode) { activeTableModeByTeam[key] = mode; renderActiveView(); }
         function toggleMatchAlert(key) {
             alertEnabledByTeam[key] = !alertEnabledByTeam[key];
@@ -1481,7 +1498,8 @@
         function onTouchEnd(e, key) {
             const dx = e.changedTouches[0].screenX - touchX;
             if (Math.abs(dx) < 40) return;
-            const cur = activeSlideByTeam[key] || 0;
+            const cur = activeSlideByTeam[key] !== undefined ? activeSlideByTeam[key] : 0;
+            if (cur < 0) return;
             if (dx < 0 && cur < 5) setSlide(key, cur + 1);
             if (dx > 0 && cur > 0) setSlide(key, cur - 1);
         }
