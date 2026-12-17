@@ -974,7 +974,7 @@
         }
 
         /* ============================================================================
-         * 6. MATCH CENTER MODAL (FOTMOB-STYLE STATS + PITCH LINEUPS + INJURIES)
+         * 6. MATCH CENTER MODAL (FOTMOB-STYLE STATS + SIDE-BY-SIDE BOOKINGS + LINEUPS)
          * ============================================================================ */
         function normalizeTeamTokens(str = '') {
             const stop = new Set(['vs', 'at', 'away', 'home', 'fc', 'cf', 'sc', 'cd', 'sd', 'ud', 'rcd', 'real', 'de', 'del', 'la', 'los', 'the']);
@@ -1364,6 +1364,150 @@
             `;
         }
 
+        function classifyBookingCard(ev) {
+            const typeText = [
+                ev.type && ev.type.text,
+                ev.type && ev.type.id,
+                ev.text,
+                ev.shortText,
+                ev.detail
+            ].filter(Boolean).join(' ').toLowerCase();
+
+            if (/red card|sending off|second yellow|yellow.*red|red.*yellow/.test(typeText)) {
+                return 'red';
+            }
+            if (/yellow card|caution|booking/.test(typeText)) {
+                return 'yellow';
+            }
+            return null;
+        }
+
+        function extractBookingsFromSummary(sum, comps) {
+            const rawEvents = [
+                ...(Array.isArray(sum.keyEvents) ? sum.keyEvents : []),
+                ...(Array.isArray(sum.plays) ? sum.plays : [])
+            ];
+
+            const seen = new Set();
+            const cards = [];
+
+            rawEvents.forEach((ev, idx) => {
+                const cardColor = classifyBookingCard(ev);
+                if (!cardColor) return;
+
+                const minute = (ev.clock && ev.clock.displayValue) || ev.minute || '';
+                const teamId = ev.team && ev.team.id ? String(ev.team.id) : '';
+                const compMatch = Array.isArray(comps)
+                    ? comps.find(c => (c.team && String(c.team.id) === teamId) || (c.id && String(c.id) === teamId))
+                    : null;
+                const teamAbbr = (compMatch && compMatch.team && (compMatch.team.abbreviation || compMatch.team.shortDisplayName))
+                    || (ev.team && (ev.team.abbreviation || ev.team.shortDisplayName))
+                    || '';
+
+                const athleteName = (ev.participants && ev.participants[0] && ev.participants[0].athlete && (ev.participants[0].athlete.shortName || ev.participants[0].athlete.displayName))
+                    || (ev.athlete && (ev.athlete.shortName || ev.athlete.displayName))
+                    || '';
+
+                const summaryText = athleteName || ev.shortText || ev.text || 'Booked player';
+                const dedupKey = `${cardColor}|${minute}|${teamAbbr}|${summaryText}`.toLowerCase();
+                if (seen.has(dedupKey)) return;
+                seen.add(dedupKey);
+
+                cards.push({
+                    id: ev.id || `card-${idx}`,
+                    color: cardColor,
+                    minute: minute ? (minute.endsWith("'") ? minute : `${minute}'`) : '',
+                    teamAbbr,
+                    player: summaryText,
+                    detail: ev.shortText || ev.text || ''
+                });
+            });
+
+            return cards;
+        }
+
+        function renderBookingsSection(sum, comps) {
+            const cards = extractBookingsFromSummary(sum, comps);
+            const statTeams = buildComparableTeamsForStats(sum, comps);
+
+            const leftComp = (statTeams[0] && statTeams[0].team) || (comps && comps[0] && comps[0].team) || {};
+            const rightComp = (statTeams[1] && statTeams[1].team) || (comps && comps[1] && comps[1].team) || {};
+            const leftAbbr = leftComp.abbreviation || leftComp.shortDisplayName || 'HOME';
+            const rightAbbr = rightComp.abbreviation || rightComp.shortDisplayName || 'AWAY';
+            const leftLogo = leftComp.logo || '';
+            const rightLogo = rightComp.logo || '';
+
+            let leftYellow = 0, rightYellow = 0, leftRed = 0, rightRed = 0;
+            if (statTeams.length >= 2) {
+                const lStats = statTeams[0].statistics || [];
+                const rStats = statTeams[1].statistics || [];
+                const findNum = (arr, re) => {
+                    const found = arr.find(s => re.test(s.name || '') || re.test(s.label || ''));
+                    return found ? (parseStatNum(found.displayValue) || 0) : 0;
+                };
+                leftYellow = findNum(lStats, /yellowCards|yellow/i);
+                rightYellow = findNum(rStats, /yellowCards|yellow/i);
+                leftRed = findNum(lStats, /redCards|red/i);
+                rightRed = findNum(rStats, /redCards|red/i);
+            }
+
+            const leftCards = cards.filter(c => c.teamAbbr && c.teamAbbr.toLowerCase() === leftAbbr.toLowerCase());
+            const rightCards = cards.filter(c => c.teamAbbr && c.teamAbbr.toLowerCase() === rightAbbr.toLowerCase());
+
+            const renderTeamColumn = (abbr, logo, teamCards, yCount, rCount, alignRight = false) => {
+                const showYellow = teamCards.filter(c => c.color === 'yellow').length || yCount;
+                const showRed = teamCards.filter(c => c.color === 'red').length || rCount;
+                const total = showYellow + showRed;
+
+                return `
+                    <div class="space-y-1.5 min-w-0 ${alignRight ? 'text-right' : 'text-left'}">
+                        <div class="flex items-center justify-between gap-1.5 pb-1 border-b border-[#262c36] ${alignRight ? 'flex-row-reverse' : ''}">
+                            <div class="flex items-center gap-1.5 min-w-0 ${alignRight ? 'flex-row-reverse' : ''}">
+                                ${logo ? `<img src="${logo}" alt="${abbr}" class="w-4 h-4 object-contain shrink-0" />` : ''}
+                                <span class="text-[11px] font-extrabold text-[#f0f6fc] truncate">${abbr}</span>
+                            </div>
+                            <div class="flex items-center gap-1 text-[10px] font-bold tabular-nums shrink-0">
+                                <span class="inline-flex items-center gap-0.5 text-amber-300">
+                                    <span class="w-2 h-2.5 rounded-[1px] bg-amber-400 inline-block"></span>${showYellow}
+                                </span>
+                                <span class="inline-flex items-center gap-0.5 text-red-300">
+                                    <span class="w-2 h-2.5 rounded-[1px] bg-red-500 inline-block"></span>${showRed}
+                                </span>
+                            </div>
+                        </div>
+
+                        ${teamCards.length ? `
+                            <div class="space-y-1">
+                                ${teamCards.map(c => `
+                                    <div class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg bg-[#161b22]/80 border border-[#262c36]/60 text-[11px] ${alignRight ? 'flex-row-reverse' : ''}">
+                                        <div class="flex items-center gap-1.5 min-w-0 ${alignRight ? 'flex-row-reverse' : ''}">
+                                            <span class="w-2 h-3 rounded-[1px] shrink-0 ${c.color === 'red' ? 'bg-red-500' : 'bg-amber-400'}"></span>
+                                            <span class="font-semibold text-[#f0f6fc] truncate">${c.player}</span>
+                                        </div>
+                                        <span class="text-[10px] font-extrabold tabular-nums shrink-0 ${c.color === 'red' ? 'text-red-400' : 'text-amber-300'}">${c.minute || ''}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : `
+                            <p class="text-[10px] text-[#8b949e] py-1">
+                                ${total > 0 ? `${total} card${total > 1 ? 's' : ''} (no names yet)` : 'No cards'}
+                            </p>
+                        `}
+                    </div>
+                `;
+            };
+
+            return `
+                <div class="mp-nested rounded-2xl p-3 space-y-2 border border-[#262c36]">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#f0f6fc]">Bookings</h3>
+                    <div class="grid grid-cols-2 gap-3 items-start">
+                        ${renderTeamColumn(leftAbbr, leftLogo, leftCards, leftYellow, leftRed, false)}
+                        ${renderTeamColumn(rightAbbr, rightLogo, rightCards, rightYellow, rightRed, true)}
+                    </div>
+                </div>
+            `;
+        }
+
         async function openMatchModal(teamKey, eventId, fallbackTitle = 'Match Details', forceSync = false, silentBackground = false) {
             if (!silentBackground) unlockAudioAndNotifications();
             modalContext = { teamKey, eventId, fallbackTitle };
@@ -1470,6 +1614,7 @@
                     </div>
 
                     ${renderFotMobMatchStats(sum, comps)}
+                    ${renderBookingsSection(sum, comps)}
 
                     ${lineups.length ? `
                         <div class="space-y-2">
