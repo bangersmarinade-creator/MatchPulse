@@ -293,13 +293,13 @@
         }
 
         /* ============================================================================
-         * 3. TEAM DATA (LONGER FIXTURES & 8-10 INJURIES, UPDATED 2026/27 TRANSFERS)
+         * 3. TEAM DATA (LONGER FIXTURES & CLEAN INJURIES, UPDATED 2026/27 TRANSFERS)
          * ============================================================================ */
         let UCL_TABLE = [
-            { pos: 1, club: 'Real Madrid', key: 'rm', p: 6, gd: '+12', pts: 18 },
-            { pos: 2, club: 'Barcelona', key: '', p: 6, gd: '+12', pts: 15 },
-            { pos: 3, club: 'PSG', key: '', p: 6, gd: '+15', pts: 14 },
-            { pos: 20, club: 'Man Utd', key: 'mu', p: 6, gd: '0', pts: 8 }
+            { pos: 1, club: 'Real Madrid', key: 'rm', p: 6, w: 6, d: 0, l: 0, gf: 18, ga: 6, gd: '+12', pts: 18 },
+            { pos: 2, club: 'Barcelona', key: '', p: 6, w: 5, d: 0, l: 1, gf: 20, ga: 8, gd: '+12', pts: 15 },
+            { pos: 3, club: 'PSG', key: '', p: 6, w: 4, d: 2, l: 0, gf: 21, ga: 6, gd: '+15', pts: 14 },
+            { pos: 20, club: 'Man Utd', key: 'mu', p: 6, w: 2, d: 2, l: 2, gf: 10, ga: 10, gd: '0', pts: 8 }
         ];
 
         const TEAMS = {
@@ -357,8 +357,8 @@
                     { label: 'Record', value: 'Pending' }
                 ],
                 table: [
-                    { pos: 17, club: 'Crystal Palace', p: 16, gd: '-6', pts: 15, hl: false },
-                    { pos: 19, club: 'Man Utd', p: 16, gd: '-11', pts: 14, hl: true }
+                    { pos: 17, club: 'Crystal Palace', p: 16, w: 4, d: 3, l: 9, gf: 14, ga: 20, gd: '-6', pts: 15, hl: false },
+                    { pos: 19, club: 'Man Utd', p: 16, w: 3, d: 5, l: 8, gf: 19, ga: 30, gd: '-11', pts: 14, hl: true }
                 ]
             },
             rm: {
@@ -417,8 +417,8 @@
                     { label: 'Record', value: 'Pending' }
                 ],
                 table: [
-                    { pos: 1, club: 'Barcelona', p: 16, gd: '+24', pts: 42, hl: false },
-                    { pos: 2, club: 'Real Madrid', p: 16, gd: '+21', pts: 39, hl: true }
+                    { pos: 1, club: 'Barcelona', p: 16, w: 13, d: 3, l: 0, gf: 42, ga: 18, gd: '+24', pts: 42, hl: false },
+                    { pos: 2, club: 'Real Madrid', p: 16, w: 12, d: 3, l: 1, gf: 37, ga: 16, gd: '+21', pts: 39, hl: true }
                 ]
             },
             tw: {
@@ -475,8 +475,8 @@
                     { label: 'Streak', value: '—' }
                 ],
                 table: [
-                    { pos: 1, club: 'OKC Thunder', p: 26, gd: '+9.4', pts: '20-6', hl: false },
-                    { pos: 4, club: 'Timberwolves', p: 28, gd: '+3.8', pts: '20-8', hl: true }
+                    { pos: 1, club: 'OKC Thunder', p: 26, w: 20, d: 0, l: 6, gf: '118.2', ga: '108.8', gd: '+9.4', pts: '.769', hl: false },
+                    { pos: 4, club: 'Timberwolves', p: 28, w: 20, d: 0, l: 8, gf: '115.6', ga: '111.8', gd: '+3.8', pts: '.714', hl: true }
                 ]
             }
         };
@@ -508,6 +508,7 @@
         let activeTableModeByTeam = { mu: 'domestic', rm: 'domestic' };
         let transferFilterByTeam = { mu: 'all', rm: 'all', tw: 'all' };
         let laLigaTopBottomOnly = false;
+        let expandedClubRowKey = null;
         let alertEnabledByTeam = { mu: true, rm: true, tw: true };
         let standingsExpanded = { epl: false, laliga: false, ucl: false, cdr: false, supercopa: false, facup: false, nba: false };
         let wireIndex = 0, wireExpanded = true, isPaused = false, splashDismissed = false;
@@ -558,9 +559,12 @@
                     const teamName = (e.team && (e.team.shortDisplayName || e.team.displayName)) || 'Club';
                     const teamId = e.team && String(e.team.id);
                     const isNBA = sport === 'basketball';
-                    const p = isNBA
-                        ? `${getStatVal(e.stats, ['wins', 'W'], '0')}-${getStatVal(e.stats, ['losses', 'L'], '0')}`
-                        : getStatVal(e.stats, ['gamesPlayed', 'GP'], '0');
+                    const w = getStatVal(e.stats, ['wins', 'W'], '0');
+                    const d = isNBA ? '—' : getStatVal(e.stats, ['ties', 'draws', 'D'], '0');
+                    const l = getStatVal(e.stats, ['losses', 'L'], '0');
+                    const gf = isNBA ? getStatVal(e.stats, ['avgPointsFor', 'PF', 'pointsFor'], '—') : getStatVal(e.stats, ['pointsFor', 'GF', 'F'], '—');
+                    const ga = isNBA ? getStatVal(e.stats, ['avgPointsAgainst', 'PA', 'pointsAgainst'], '—') : getStatVal(e.stats, ['pointsAgainst', 'GA', 'A'], '—');
+                    const p = isNBA ? `${w}-${l}` : getStatVal(e.stats, ['gamesPlayed', 'GP'], '0');
                     const gd = isNBA
                         ? getStatVal(e.stats, ['differential', 'DIFF', 'pointDifferential'], '0')
                         : getStatVal(e.stats, ['pointDifferential', 'GD'], '0');
@@ -569,7 +573,7 @@
                         : getStatVal(e.stats, ['points', 'P', 'PTS'], '0');
                     const rank = parseInt(getStatVal(e.stats, ['rank', 'playoffSeed'], String(idx + 1)), 10) || (idx + 1);
                     const hl = teamKeyToHighlight ? teamId === ESPN_CONFIG[teamKeyToHighlight].teamId : false;
-                    return { pos: rank, club: teamName, p, gd, pts, hl, key: teamId === '86' ? 'rm' : teamId === '360' ? 'mu' : '' };
+                    return { pos: rank, club: teamName, p, w, d, l, gf, ga, gd, pts, isNBA, hl, key: teamId === '86' ? 'rm' : teamId === '360' ? 'mu' : '' };
                 }).sort((a, b) => a.pos - b.pos);
             } catch { return null; }
         }
@@ -827,28 +831,31 @@
         }
 
         /* ============================================================================
-         * 7. RENDERERS (ALL UPCOMING COMPETITIONS, LA LIGA TOP 10 + BOTTOM 3, READER CONTEXT)
+         * 7. RENDERERS (CHRONOLOGICAL UPCOMING SLIDER, CLICKABLE STANDINGS, READER INSIGHT)
          * ============================================================================ */
         function getUpcomingGamesList() {
             const items = [];
-            ['rm', 'mu', 'tw'].forEach(key => {
+            const seen = new Set();
+            ['rm', 'tw', 'mu'].forEach(key => {
                 const t = TEAMS[key];
-                const seen = new Set();
                 const candidates = [
                     { id: t.nextMatch.id || '', comp: t.nextMatch.comp, opp: t.nextMatch.opp, when: t.nextMatch.dateLabel, iso: t.nextMatch.iso },
                     ...(t.fixtures || []).map(f => ({ id: f.id || '', comp: f.comp, opp: f.title, when: f.date, iso: f.iso || '' }))
                 ];
                 candidates.forEach(c => {
                     if (!isFutureISO(c.iso)) return;
-                    const k = `${c.comp}|${c.opp}|${c.when}`;
+                    const k = `${key}|${c.comp}|${c.opp}|${c.when}`;
                     if (seen.has(k)) return;
                     seen.add(k);
+                    const ts = c.iso ? new Date(c.iso).getTime() : Number.MAX_SAFE_INTEGER;
                     items.push({
                         teamKey: key, short: t.short, badgeClass: t.badgeClass, accentText: t.accentText,
-                        id: c.id, comp: c.comp, opp: c.opp, when: c.when, iso: c.iso
+                        id: c.id, comp: c.comp, opp: c.opp, when: c.when, iso: c.iso, ts
                     });
                 });
             });
+            // Sort chronologically across teams so clicking Next steps through upcoming games across teams
+            items.sort((a, b) => a.ts - b.ts);
             return items;
         }
 
@@ -947,42 +954,63 @@
             renderWire();
         }
 
-        function renderFixedTableHTML(rows, isLaLiga = false) {
+        function toggleClubRowDetail(rowKey) {
+            expandedClubRowKey = expandedClubRowKey === rowKey ? null : rowKey;
+            renderActiveView();
+        }
+
+        function renderFixedTableHTML(rows, opts = {}) {
+            const { isLaLiga = false, tableId = 'tbl' } = opts;
             let displayRows = rows;
-            let showCutDivider = false;
             if (isLaLiga && laLigaTopBottomOnly && rows.length > 13) {
-                const top10 = rows.slice(0, 10);
-                const bot3 = rows.slice(-3);
-                displayRows = [...top10, { divider: true }, ...bot3];
-                showCutDivider = true;
+                displayRows = [...rows.slice(0, 10), { divider: true }, ...rows.slice(-3)];
             }
             return `
                 ${isLaLiga && rows.length > 10 ? `
                     <div class="flex items-center justify-between mb-1.5 px-0.5">
-                        <span class="text-[10px] text-[#8b949e]">${laLigaTopBottomOnly ? 'Top 10 + Bottom 3' : `Full Table (${rows.length} clubs)`}</span>
+                        <span class="text-[10px] text-[#8b949e]">${laLigaTopBottomOnly ? 'Top 10 + Bottom 3' : `Full Table (${rows.length} clubs)`} • Tap club for W/D/L & Goals</span>
                         <button onclick="toggleLaLigaView()" class="px-2 py-0.5 rounded-md bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-[#f0f6fc]">
-                            ${laLigaTopBottomOnly ? 'Show All Clubs' : 'Top 10 & Bottom 3'}
+                            ${laLigaTopBottomOnly ? 'Full Table' : 'Top 10 & Bot 3'}
                         </button>
                     </div>
-                ` : ''}
-                <div class="mp-nested rounded-xl overflow-hidden w-full max-h-[360px] overflow-y-auto ucl-scroll">
+                ` : `<p class="text-[10px] text-[#8b949e] mb-1 px-0.5">Full table (${rows.length}) • Tap any club for W/D/L & Goals</p>`}
+                <div class="mp-nested rounded-xl overflow-hidden w-full max-h-[420px] overflow-y-auto ucl-scroll">
                     <table class="w-full table-fixed border-collapse text-[11px] tabular-nums">
                         <colgroup><col style="width:10%;"><col style="width:46%;"><col style="width:14%;"><col style="width:15%;"><col style="width:15%;"></colgroup>
                         <thead class="sticky top-0 bg-[#161b22] border-b border-[#262c36] text-[10px] uppercase text-[#8b949e]">
                             <tr><th class="text-center p-1.5">#</th><th class="text-left p-1.5">Club</th><th class="text-center p-1.5">P/Rec</th><th class="text-center p-1.5">GD</th><th class="text-right p-1.5">Pts</th></tr>
                         </thead>
                         <tbody>
-                            ${displayRows.map(r => r.divider ? `
-                                <tr class="bg-[#161b22]/80 text-[#8b949e] text-[9px] uppercase">
-                                    <td colspan="5" class="text-center py-1 tracking-wider">••• Bottom 3 •••</td>
-                                </tr>
-                            ` : `<tr class="border-b border-[#262c36]/60 last:border-b-0 ${r.hl ? 'bg-[#1f2937] text-white font-extrabold' : 'text-[#c9d1d9]'}">
-                                <td class="text-center p-1.5 font-bold">${r.pos}</td>
-                                <td class="p-1.5 truncate">${r.club}</td>
-                                <td class="text-center p-1.5">${r.p}</td>
-                                <td class="text-center p-1.5">${r.gd}</td>
-                                <td class="text-right p-1.5 font-extrabold text-[#f0f6fc]">${r.pts}</td>
-                            </tr>`).join('')}
+                            ${displayRows.map((r, i) => {
+                                if (r.divider) {
+                                    return `<tr class="bg-[#161b22]/80 text-[#8b949e] text-[9px] uppercase"><td colspan="5" class="text-center py-1 tracking-wider">••• Bottom 3 •••</td></tr>`;
+                                }
+                                const rk = `${tableId}-${r.pos}-${i}`;
+                                const isOpen = expandedClubRowKey === rk;
+                                const isBball = !!r.isNBA;
+                                return `
+                                    <tr onclick="toggleClubRowDetail('${rk}')" class="cursor-pointer border-b border-[#262c36]/60 ${r.hl ? 'bg-[#1f2937] text-white font-extrabold' : 'text-[#c9d1d9] hover:bg-[#161b22]/70'}">
+                                        <td class="text-center p-1.5 font-bold">${r.pos}</td>
+                                        <td class="p-1.5 truncate">${r.club} <span class="text-[9px] text-[#8b949e]">${isOpen ? '▲' : '▾'}</span></td>
+                                        <td class="text-center p-1.5">${r.p}</td>
+                                        <td class="text-center p-1.5">${r.gd}</td>
+                                        <td class="text-right p-1.5 font-extrabold text-[#f0f6fc]">${r.pts}</td>
+                                    </tr>
+                                    ${isOpen ? `
+                                        <tr class="bg-[#12161f] border-b border-[#262c36]">
+                                            <td colspan="5" class="px-2.5 py-2">
+                                                <div class="grid ${isBball ? 'grid-cols-4' : 'grid-cols-5'} gap-1.5 text-center">
+                                                    <div class="rounded-lg bg-[#0d1015] border border-[#262c36] p-1.5"><p class="text-[9px] text-[#8b949e]">W</p><p class="text-xs font-extrabold text-emerald-400">${r.w ?? '—'}</p></div>
+                                                    ${!isBball ? `<div class="rounded-lg bg-[#0d1015] border border-[#262c36] p-1.5"><p class="text-[9px] text-[#8b949e]">D</p><p class="text-xs font-extrabold text-slate-300">${r.d ?? '—'}</p></div>` : ''}
+                                                    <div class="rounded-lg bg-[#0d1015] border border-[#262c36] p-1.5"><p class="text-[9px] text-[#8b949e]">L</p><p class="text-xs font-extrabold text-red-400">${r.l ?? '—'}</p></div>
+                                                    <div class="rounded-lg bg-[#0d1015] border border-[#262c36] p-1.5"><p class="text-[9px] text-[#8b949e]">${isBball ? 'PF' : 'GF (Scored)'}</p><p class="text-xs font-extrabold text-[#f0f6fc]">${r.gf ?? '—'}</p></div>
+                                                    <div class="rounded-lg bg-[#0d1015] border border-[#262c36] p-1.5"><p class="text-[9px] text-[#8b949e]">${isBball ? 'PA' : 'GA (Con)'}</p><p class="text-xs font-extrabold text-[#f0f6fc]">${r.ga ?? '—'}</p></div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ` : ''}
+                                `;
+                            }).join('')}
                         </tbody>
                     </table>
                 </div>
@@ -1018,10 +1046,12 @@
         function openTeamFromArticle(articleId, teamKey) {
             const art = NEWS_ITEMS.find(n => n.id === articleId);
             if (art) {
-                const already = (TEAMS[teamKey].relatedContext || []).some(r => r.title === art.title);
+                const entryTitle = `Story Insight: ${art.title}`;
+                const already = (TEAMS[teamKey].relatedContext || []).some(r => r.title === entryTitle);
                 if (!already) {
+                    const insightBody = `${art.body} — Competition: ${art.tag} • Published: ${art.date}. Key angle: monitor squad updates, upcoming fixtures, and standings impact in the ${TEAMS[teamKey].short} hub above.`;
                     TEAMS[teamKey].relatedContext = [
-                        { title: `From Reader: ${art.title}`, detail: `${art.body} (${art.date})` },
+                        { title: entryTitle, detail: insightBody, isReaderInsight: true },
                         ...(TEAMS[teamKey].relatedContext || [])
                     ];
                 }
@@ -1059,13 +1089,13 @@
             </section>` : '';
 
             const standingsRows = [
-                { id: 'epl', dot: 'bg-red-500', title: 'Premier League', sub: 'Live Table', body: renderFixedTableHTML(TEAMS.mu.table, false) },
-                { id: 'laliga', dot: 'bg-amber-400', title: 'La Liga', sub: 'Full / Top 10 + Bot 3', body: renderFixedTableHTML(TEAMS.rm.table, true) },
-                { id: 'ucl', dot: 'bg-slate-200', title: 'UEFA Champions League', sub: '36-Club Phase', body: renderFixedTableHTML(UCL_TABLE, false) },
+                { id: 'epl', dot: 'bg-red-500', title: 'Premier League', sub: 'Full Table', body: renderFixedTableHTML(TEAMS.mu.table, { isLaLiga: false, tableId: 'all-epl' }) },
+                { id: 'laliga', dot: 'bg-amber-400', title: 'La Liga', sub: laLigaTopBottomOnly ? 'Top 10 + Bot 3' : 'Full Table', body: renderFixedTableHTML(TEAMS.rm.table, { isLaLiga: true, tableId: 'all-laliga' }) },
+                { id: 'ucl', dot: 'bg-slate-200', title: 'UEFA Champions League', sub: 'Full Phase Table', body: renderFixedTableHTML(UCL_TABLE, { isLaLiga: false, tableId: 'all-ucl' }) },
                 { id: 'cdr', dot: 'bg-amber-300', title: 'Copa del Rey', sub: 'Real Madrid: R32', body: renderCupBracketCard('Round of 32', 'Real Ávila CF vs Real Madrid', 'Thu, Dec 17, 2026 • 20:00 GMT', 'Estadio Adolfo Suárez, Ávila', 'Single-leg knockout tie.', 'border-amber-400/30') },
                 { id: 'supercopa', dot: 'bg-sky-400', title: 'Supercopa de España', sub: 'Real Madrid: Semi-final', body: renderCupBracketCard('Semi-final', 'Real Madrid vs Real Sociedad', 'Wed, Feb 3, 2027 • 19:00 GMT', 'Tüpraş Stadium, Istanbul', 'Winner advances to the Final.', 'border-sky-400/30') },
                 { id: 'facup', dot: 'bg-rose-500', title: 'FA Cup', sub: 'Man Utd: Third Round', body: renderCupBracketCard('Third Round Proper', 'Manchester United • Third Round', 'Sun, Jan 10, 2027 • 16:30 GMT', 'Match sheet confirmed', 'Third round knockout tie.', 'border-rose-500/30') },
-                { id: 'nba', dot: 'bg-blue-500', title: 'NBA Western Conference', sub: 'Timberwolves: Live Table', body: renderFixedTableHTML(TEAMS.tw.table, false) }
+                { id: 'nba', dot: 'bg-blue-500', title: 'NBA Western Conference', sub: 'Full Conference', body: renderFixedTableHTML(TEAMS.tw.table, { isLaLiga: false, tableId: 'all-nba' }) }
             ];
 
             const filterPills = [
@@ -1145,7 +1175,9 @@
             const alertOn = !!alertEnabledByTeam[key];
             const slideNames = ['Fixtures', 'Results', 'Injuries', 'Stats', 'Table', 'Transfers'];
             const filteredTransfers = trFilter === 'all' ? t.transfers : trFilter === 'in' ? t.transfers.filter(x => x.type !== 'Out') : t.transfers.filter(x => x.type === 'Out');
-            const tableSlide = (t.hasUCL && tableMode === 'ucl') ? renderFixedTableHTML(UCL_TABLE, false) : renderFixedTableHTML(t.table, key === 'rm');
+            const tableSlide = (t.hasUCL && tableMode === 'ucl')
+                ? renderFixedTableHTML(UCL_TABLE, { isLaLiga: false, tableId: `team-${key}-ucl` })
+                : renderFixedTableHTML(t.table, { isLaLiga: key === 'rm', tableId: `team-${key}-dom` });
 
             return `<section class="mp-card ${t.accentBorder} rounded-2xl p-3.5 space-y-3 min-w-0">
                 <div class="flex items-start gap-3">
@@ -1240,8 +1272,11 @@
 
                 ${(t.relatedContext && t.relatedContext.length) ? `<div class="space-y-1.5 pt-2 border-t border-[#262c36]">
                     <p class="text-[10px] font-bold uppercase tracking-wider text-[#8b949e] px-0.5">More Context & Related Updates</p>
-                    ${t.relatedContext.map(rc => `<div class="mp-nested rounded-xl p-2.5 space-y-0.5">
-                        <p class="text-xs font-bold">${rc.title}</p>
+                    ${t.relatedContext.map(rc => `<div class="mp-nested rounded-xl p-2.5 space-y-1 ${rc.isReaderInsight ? 'border-emerald-500/40 bg-[#111917]' : ''}">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs font-bold ${rc.isReaderInsight ? 'text-emerald-300' : 'text-[#f0f6fc]'}">${rc.title}</p>
+                            ${rc.isReaderInsight ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/15 text-emerald-400">READER INSIGHT</span>` : ''}
+                        </div>
                         <p class="text-[11px] text-[#8b949e] leading-relaxed">${rc.detail}</p>
                     </div>`).join('')}
                 </div>` : ''}
