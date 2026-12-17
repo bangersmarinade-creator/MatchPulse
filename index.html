@@ -33,10 +33,10 @@
             background:
                 repeating-linear-gradient(
                     to bottom,
-                    rgba(22, 101, 52, 0.58) 0px,
-                    rgba(22, 101, 52, 0.58) 36px,
-                    rgba(21, 128, 61, 0.58) 36px,
-                    rgba(21, 128, 61, 0.58) 72px
+                    rgba(22, 101, 52, 0.62) 0px,
+                    rgba(22, 101, 52, 0.62) 38px,
+                    rgba(21, 128, 61, 0.62) 38px,
+                    rgba(21, 128, 61, 0.62) 76px
                 );
             border: 1px solid rgba(134, 239, 172, 0.28);
         }
@@ -974,7 +974,7 @@
         }
 
         /* ============================================================================
-         * 6. MATCH CENTER MODAL (FOTMOB-STYLE STATS + SIDE-BY-SIDE BOOKINGS + LINEUPS)
+         * 6. MATCH CENTER MODAL (STATS + SIDE-BY-SIDE BOOKINGS + RATED PITCH LINEUPS)
          * ============================================================================ */
         function normalizeTeamTokens(str = '') {
             const stop = new Set(['vs', 'at', 'away', 'home', 'fc', 'cf', 'sc', 'cd', 'sd', 'ud', 'rcd', 'real', 'de', 'del', 'la', 'los', 'the']);
@@ -1029,12 +1029,114 @@
             return '';
         }
 
-        function buildStarterItem(jersey, name, pos, rating) {
+        function getRatingBadgeStyle(ratingNum) {
+            if (isNaN(ratingNum)) return 'bg-[#1c222b] text-[#c9d1d9] border border-white/15';
+            if (ratingNum >= 8.5) return 'bg-emerald-500 text-white shadow-sm';
+            if (ratingNum >= 7.0) return 'bg-emerald-600/90 text-white shadow-sm';
+            if (ratingNum >= 5.0) return 'bg-amber-400 text-[#0d1015] shadow-sm';
+            return 'bg-rose-500/90 text-white shadow-sm';
+        }
+
+        function computePlayerRatingFromStats(athleteEntry, posAbbrev = '', playerEvents = {}) {
+            const directRating = parseStatNum(
+                athleteEntry.rating ||
+                (athleteEntry.athlete && athleteEntry.athlete.rating) ||
+                athleteEntry.fantasyRating
+            );
+            if (!isNaN(directRating) && directRating > 0 && directRating <= 10) {
+                return { value: directRating.toFixed(1), isEstimated: false };
+            }
+
+            let score = 6.3;
+            if (/gk|g/i.test(posAbbrev)) score = 6.2;
+            else if (/d|cb|lb|rb|lwb|rwb/i.test(posAbbrev)) score = 6.4;
+            else if (/m|cm|cdm|cam|lm|rm/i.test(posAbbrev)) score = 6.5;
+            else if (/f|st|cf|lw|rw/i.test(posAbbrev)) score = 6.5;
+
+            const statList = Array.isArray(athleteEntry.stats) ? athleteEntry.stats : [];
+            const labels = (athleteEntry.labels || []).map(l => String(l).toLowerCase());
+
+            const getMetric = (patterns) => {
+                for (let i = 0; i < statList.length; i++) {
+                    const lbl = labels[i] || '';
+                    if (patterns.some(re => re.test(lbl))) {
+                        const n = parseStatNum(statList[i]);
+                        if (!isNaN(n)) return n;
+                    }
+                }
+                return 0;
+            };
+
+            const goals = Math.max(getMetric([/^g$/, /^goals$/]), playerEvents.goals || 0);
+            const assists = Math.max(getMetric([/^a$/, /^ast$/, /^assists$/]), playerEvents.assists || 0);
+            const shots = getMetric([/^sh$/, /^shots$/, /total shots/]);
+            const onTarget = getMetric([/^sog$/, /^on target/, /shots on target/]);
+            const keyPasses = getMetric([/^kp$/, /key pass/]);
+            const saves = getMetric([/^sv$/, /^saves$/]);
+            const yellowCards = Math.max(getMetric([/^yc$/, /yellow/]), playerEvents.yellow ? 1 : 0);
+            const redCards = Math.max(getMetric([/^rc$/, /red/]), playerEvents.red ? 1 : 0);
+
+            score += goals * 1.15;
+            score += assists * 0.75;
+            score += Math.min(shots, 5) * 0.12;
+            score += Math.min(onTarget, 4) * 0.2;
+            score += Math.min(keyPasses, 4) * 0.18;
+            score += Math.min(saves, 8) * 0.22;
+            score -= yellowCards * 0.35;
+            score -= redCards * 1.35;
+
+            const clamped = Math.max(4.0, Math.min(9.9, score));
+            return { value: clamped.toFixed(1), isEstimated: true };
+        }
+
+        function extractPlayerEventFlags(sum) {
+            const flagsByName = new Map();
+            const rawEvents = [
+                ...(Array.isArray(sum.keyEvents) ? sum.keyEvents : []),
+                ...(Array.isArray(sum.plays) ? sum.plays : [])
+            ];
+
+            rawEvents.forEach(ev => {
+                const txt = [
+                    ev.type && ev.type.text,
+                    ev.text,
+                    ev.shortText,
+                    ev.detail
+                ].filter(Boolean).join(' ').toLowerCase();
+
+                const athleteName = (
+                    (ev.participants && ev.participants[0] && ev.participants[0].athlete && (ev.participants[0].athlete.shortName || ev.participants[0].athlete.displayName)) ||
+                    (ev.athlete && (ev.athlete.shortName || ev.athlete.displayName)) ||
+                    ''
+                ).toLowerCase();
+
+                if (!athleteName) return;
+                const cur = flagsByName.get(athleteName) || { goals: 0, assists: 0, yellow: false, red: false, subbed: false };
+
+                if (/goal|penalty/.test(txt) && !/own goal|missed|saved|no goal/.test(txt)) cur.goals += 1;
+                if (/assist/.test(txt)) cur.assists += 1;
+                if (/red card|sending off|second yellow/.test(txt)) cur.red = true;
+                else if (/yellow card|caution|booking/.test(txt)) cur.yellow = true;
+                if (/sub|substitution/.test(txt)) cur.subbed = true;
+
+                flagsByName.set(athleteName, cur);
+            });
+
+            return flagsByName;
+        }
+
+        function buildStarterItem(jersey, name, pos, ratingObj = null, flags = {}) {
             return {
                 jersey: jersey ? String(jersey).replace(/^#/, '') : '',
                 name: name || 'Player',
                 pos: pos || '',
-                rating: rating || ''
+                rating: ratingObj ? ratingObj.value : '',
+                ratingNum: ratingObj ? parseFloat(ratingObj.value) : NaN,
+                isEstimatedRating: !!(ratingObj && ratingObj.isEstimated),
+                goals: flags.goals || 0,
+                yellow: !!flags.yellow,
+                red: !!flags.red,
+                subbed: !!flags.subbed
             };
         }
 
@@ -1053,6 +1155,27 @@
 
         function extractLineupsFromSummary(sum) {
             const lineups = [];
+            const eventFlags = extractPlayerEventFlags(sum);
+
+            const boxStatsByAthlete = new Map();
+            if (Array.isArray(sum.boxscore && sum.boxscore.players)) {
+                sum.boxscore.players.forEach(bp => {
+                    (bp.statistics || []).forEach(grp => {
+                        const labels = grp.labels || [];
+                        (grp.athletes || []).forEach(a => {
+                            const fullName = ((a.athlete && a.athlete.displayName) || '').toLowerCase();
+                            const shortName = ((a.athlete && a.athlete.shortName) || '').toLowerCase();
+                            const entry = {
+                                stats: a.stats || [],
+                                labels,
+                                rating: a.rating || (a.athlete && a.athlete.rating) || ''
+                            };
+                            if (fullName) boxStatsByAthlete.set(fullName, entry);
+                            if (shortName) boxStatsByAthlete.set(shortName, entry);
+                        });
+                    });
+                });
+            }
 
             if (Array.isArray(sum.rosters) && sum.rosters.length) {
                 sum.rosters.forEach(r => {
@@ -1061,10 +1184,19 @@
                     const starters = [];
                     const bench = [];
                     (r.roster || []).forEach(p => {
-                        const name = (p.athlete && (p.athlete.shortName || p.athlete.displayName)) || 'Player';
+                        const displayName = (p.athlete && p.athlete.displayName) || 'Player';
+                        const shortName = (p.athlete && p.athlete.shortName) || displayName;
                         const pos = (p.position && p.position.abbreviation) || '';
-                        const rating = p.rating || '';
-                        const item = buildStarterItem(p.jersey, name, pos, rating);
+                        const flags = eventFlags.get(displayName.toLowerCase()) || eventFlags.get(shortName.toLowerCase()) || {};
+                        const boxMatch = boxStatsByAthlete.get(displayName.toLowerCase()) || boxStatsByAthlete.get(shortName.toLowerCase()) || {};
+                        const ratingObj = computePlayerRatingFromStats({
+                            ...p,
+                            stats: boxMatch.stats || p.stats || [],
+                            labels: boxMatch.labels || p.labels || [],
+                            rating: p.rating || boxMatch.rating || ''
+                        }, pos, flags);
+
+                        const item = buildStarterItem(p.jersey, shortName, pos, ratingObj, { ...flags, subbed: flags.subbed || !p.starter });
                         const label = `${item.jersey ? `#${item.jersey} ` : ''}${item.name}${item.pos ? ` (${item.pos})` : ''}`;
                         if (p.starter) starters.push(item);
                         else bench.push(label);
@@ -1084,9 +1216,15 @@
                     (bp.statistics || []).forEach(grp => {
                         const isSubGroup = /sub|bench/i.test(grp.name || grp.type || grp.text || '');
                         (grp.athletes || []).forEach(a => {
-                            const name = (a.athlete && (a.athlete.shortName || a.athlete.displayName)) || 'Player';
+                            const displayName = (a.athlete && a.athlete.displayName) || 'Player';
+                            const shortName = (a.athlete && a.athlete.shortName) || displayName;
                             const pos = (a.position && a.position.abbreviation) || (a.athlete && a.athlete.position && a.athlete.position.abbreviation) || '';
-                            const item = buildStarterItem(a.jersey, name, pos, '');
+                            const flags = eventFlags.get(displayName.toLowerCase()) || eventFlags.get(shortName.toLowerCase()) || {};
+                            const ratingObj = computePlayerRatingFromStats({
+                                ...a,
+                                labels: grp.labels || a.labels || []
+                            }, pos, flags);
+                            const item = buildStarterItem(a.jersey, shortName, pos, ratingObj, { ...flags, subbed: flags.subbed || isSubGroup });
                             const label = `${item.jersey ? `#${item.jersey} ` : ''}${item.name}`;
                             if (a.starter || !isSubGroup) starters.push(item);
                             else bench.push(label);
@@ -1104,7 +1242,11 @@
                     const formation = lu.formation || '';
                     const starters = (lu.starters || lu.players || []).map(p => {
                         const ath = p.athlete || p;
-                        return buildStarterItem(p.jersey, ath.shortName || ath.displayName || 'Player', (p.position && p.position.abbreviation) || '', '');
+                        const name = ath.shortName || ath.displayName || 'Player';
+                        const pos = (p.position && p.position.abbreviation) || '';
+                        const flags = eventFlags.get(name.toLowerCase()) || {};
+                        const ratingObj = computePlayerRatingFromStats(p, pos, flags);
+                        return buildStarterItem(p.jersey, name, pos, ratingObj, flags);
                     });
                     const bench = (lu.substitutes || lu.bench || []).map(p => {
                         const ath = p.athlete || p;
@@ -1157,23 +1299,39 @@
             return `
                 <div class="mp-nested rounded-xl p-2.5 space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                        <p class="text-xs font-extrabold text-[#f0f6fc]">${lu.clubName}</p>
-                        ${lu.formation ? `<span class="px-2 py-0.5 rounded bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-emerald-300">${lu.formation}</span>` : `<span class="text-[10px] text-[#8b949e]">XI (${lu.starters.length})</span>`}
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <p class="text-xs font-extrabold text-[#f0f6fc] truncate">${lu.clubName}</p>
+                            <span class="text-[9px] text-[#8b949e] shrink-0">Ratings (0–10)</span>
+                        </div>
+                        ${lu.formation ? `<span class="px-2 py-0.5 rounded bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-emerald-300 shrink-0">${lu.formation}</span>` : `<span class="text-[10px] text-[#8b949e] shrink-0">XI (${lu.starters.length})</span>`}
                     </div>
 
                     ${pitchRows.length ? `
-                        <div class="pitch-surface rounded-xl p-2.5 space-y-2.5 relative overflow-hidden">
+                        <div class="pitch-surface rounded-xl p-2.5 space-y-3 relative overflow-hidden">
                             ${pitchRows.map(row => `
                                 <div class="flex items-center justify-around gap-1">
                                     ${row.map(pl => `
-                                        <div class="flex flex-col items-center text-center min-w-0 max-w-[74px]">
-                                            <div class="w-7 h-7 rounded-full bg-[#111827] border border-white/40 flex items-center justify-center text-[10px] font-extrabold text-white shadow tabular-nums">
-                                                ${pl.jersey || '•'}
+                                        <div class="flex flex-col items-center text-center min-w-0 max-w-[76px]">
+                                            <div class="relative w-9 h-9 rounded-full bg-[#111827] border border-white/40 flex items-center justify-center shadow">
+                                                ${pl.subbed ? `<span title="Subbed" class="absolute -top-1 -left-1 w-3.5 h-3.5 rounded-full bg-rose-500 text-white text-[8px] font-black flex items-center justify-center leading-none">↓</span>` : ''}
+                                                ${pl.red ? `<span title="Red card" class="absolute -top-1 -right-1 w-2.5 h-3.5 rounded-[1px] bg-red-500 border border-white/60"></span>` : pl.yellow ? `<span title="Yellow card" class="absolute -top-1 -right-1 w-2.5 h-3.5 rounded-[1px] bg-amber-400 border border-black/40"></span>` : ''}
+                                                <svg class="w-4 h-4 text-slate-300/90" viewBox="0 0 24 24" fill="currentColor">
+                                                    <circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H4v-1z"/>
+                                                </svg>
                                             </div>
-                                            <span class="mt-0.5 px-1.5 py-0.5 rounded bg-black/65 text-[9px] font-bold text-white truncate max-w-full leading-tight">
-                                                ${pl.name}
+
+                                            ${pl.rating ? `
+                                                <div class="-mt-1.5 z-10 inline-flex items-center gap-0.5">
+                                                    <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black tabular-nums leading-none ${getRatingBadgeStyle(pl.ratingNum)}">
+                                                        ${pl.rating}
+                                                    </span>
+                                                    ${pl.goals > 0 ? `<span class="px-1 py-0.5 rounded bg-black/75 text-[8px] font-extrabold text-emerald-300 leading-none">⚽${pl.goals > 1 ? pl.goals : ''}</span>` : ''}
+                                                </div>
+                                            ` : ''}
+
+                                            <span class="mt-1 px-1.5 py-0.5 rounded bg-black/65 text-[9px] font-bold text-white truncate max-w-full leading-tight">
+                                                ${pl.jersey ? `${pl.jersey} ` : ''}${pl.name}
                                             </span>
-                                            ${pl.rating ? `<span class="mt-0.5 px-1 rounded bg-emerald-500 text-[#0d1015] text-[8px] font-black tabular-nums">${pl.rating}</span>` : ''}
                                         </div>
                                     `).join('')}
                                 </div>
