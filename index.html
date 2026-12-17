@@ -14,9 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         /* Core Containment & Zero Horizontal Overflow */
-        *, *::before, *::after {
-            box-sizing: border-box;
-        }
+        *, *::before, *::after { box-sizing: border-box; }
         html, body {
             margin: 0;
             padding: 0;
@@ -30,23 +28,10 @@
         }
 
         /* OLED-Dark Design Tokens */
-        .mp-card {
-            background-color: #161b22;
-            border: 1px solid #262c36;
-        }
-        .mp-nested {
-            background-color: #0d1015;
-            border: 1px solid #262c36;
-        }
-        .mp-pill-inactive {
-            background-color: #1c222b;
-            border: 1px solid #262c36;
-            color: #8b949e;
-        }
-        .mp-pill-inactive:hover {
-            background-color: #242b36;
-            color: #f0f6fc;
-        }
+        .mp-card { background-color: #161b22; border: 1px solid #262c36; }
+        .mp-nested { background-color: #0d1015; border: 1px solid #262c36; }
+        .mp-pill-inactive { background-color: #1c222b; border: 1px solid #262c36; color: #8b949e; }
+        .mp-pill-inactive:hover { background-color: #242b36; color: #f0f6fc; }
 
         /* Hide horizontal scrollbars */
         .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -89,11 +74,7 @@
             transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform;
         }
-        .carousel-slide {
-            min-width: 100%;
-            width: 100%;
-            flex-shrink: 0;
-        }
+        .carousel-slide { min-width: 100%; width: 100%; flex-shrink: 0; }
 
         /* Sparkle Pulse Animation for Goal / Win Celebration */
         @keyframes crestSparklePulse {
@@ -101,17 +82,10 @@
             35% { transform: scale(1.1); filter: brightness(1.35); }
             100% { transform: scale(1); filter: brightness(1); }
         }
-        .sparkle-pulse {
-            animation: crestSparklePulse 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-        }
+        .sparkle-pulse { animation: crestSparklePulse 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
 
         /* Watermark Crest Sizing */
-        .crest-watermark svg,
-        .crest-watermark img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
+        .crest-watermark svg, .crest-watermark img { width: 100%; height: 100%; object-fit: contain; }
 
         /* Confetti Particle Animation */
         @keyframes confettiFall {
@@ -133,13 +107,11 @@
 
     <!-- Animated 2.6-second Splash Screen -->
     <div id="splashOverlay" onclick="dismissSplash()" class="fixed inset-0 z-50 bg-[#0d1015] flex flex-col items-center justify-center px-6 cursor-pointer transition-opacity duration-500">
-        <!-- Radial Team Ambient Glows -->
         <div class="pointer-events-none fixed inset-0 overflow-hidden">
             <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-red-600/20 blur-3xl"></div>
             <div class="absolute top-1/3 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-slate-200/10 blur-3xl"></div>
             <div class="absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-blue-500/20 blur-3xl"></div>
         </div>
-
         <div class="relative z-10 flex flex-col items-center w-full max-w-xs text-center">
             <div class="flex items-center gap-2.5 mb-1.5 splash-item-1">
                 <div class="w-10 h-10 rounded-full bg-[#111917] border border-emerald-500/40 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.25)]">
@@ -151,8 +123,6 @@
                 <h1 class="text-2xl font-black tracking-tight text-[#f0f6fc]">Match<span class="text-emerald-400">Pulse</span></h1>
             </div>
             <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">OLED Live Sports Hub</p>
-
-            <!-- Three Team Crests -->
             <div class="grid grid-cols-3 gap-4 w-full mb-8">
                 <div class="flex flex-col items-center gap-1.5 splash-item-1">
                     <div id="splashCrest-mu" class="w-16 h-16 p-2 rounded-2xl bg-[#161b22] border border-[#262c36] shadow-lg flex items-center justify-center overflow-hidden"></div>
@@ -167,8 +137,6 @@
                     <span class="text-[11px] font-bold text-blue-400">MIN</span>
                 </div>
             </div>
-
-            <!-- 2.4s Progress Bar -->
             <div class="w-full h-1 rounded-full bg-[#161b22] overflow-hidden border border-[#262c36]">
                 <div class="h-full bg-gradient-to-r from-red-500 via-emerald-400 to-blue-500 splash-progress-bar"></div>
             </div>
@@ -176,12 +144,11 @@
         </div>
     </div>
 
-    <!-- Main Mobile-First Container (max-width: 480px centered on desktop) -->
+    <!-- Main Mobile-First Container -->
     <div class="w-full max-w-[480px] mx-auto px-3 py-3 space-y-3 min-w-0">
 
         <!-- OLED Live Header & Controls Card -->
         <header class="mp-card rounded-2xl p-3.5 shadow-xl space-y-3 min-w-0">
-            <!-- Row 1: Radio Badge, Title + OLED Live Pill, Pause/Play Button -->
             <div class="flex items-center justify-between gap-2 min-w-0">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-10 h-10 shrink-0 rounded-full bg-[#0d1714] border border-emerald-500/40 flex items-center justify-center shadow-[0_0_18px_rgba(16,185,129,0.22)]">
@@ -203,8 +170,6 @@
                         </p>
                     </div>
                 </div>
-
-                <!-- Circular Pause / Play Button -->
                 <button id="pauseToggleBtn" onclick="toggleClockAndWire()" title="Pause / Resume clock & ticker" aria-label="Pause or resume clock and ticker" class="w-9 h-9 shrink-0 rounded-full bg-[#0d1015] border border-[#262c36] hover:bg-[#1c222b] flex items-center justify-center text-[#f0f6fc] transition active:scale-95">
                     <svg id="pauseToggleIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                         <rect x="6" y="5" width="4" height="14" rx="1"/>
@@ -213,7 +178,6 @@
                 </button>
             </div>
 
-            <!-- Row 2: Sound Selector & White Test 5-Min Ring Pill -->
             <div class="grid grid-cols-2 gap-2 min-w-0">
                 <div class="relative min-w-0">
                     <select id="soundPreset" aria-label="Alert sound preset" class="w-full appearance-none bg-[#1c222b] border border-[#262c36] text-[#f0f6fc] text-xs font-medium rounded-full px-3.5 py-2.5 pr-8 focus:outline-none focus:border-emerald-400 truncate">
@@ -234,7 +198,6 @@
                 </button>
             </div>
 
-            <!-- Live Pulse Wire Ticker Bar -->
             <div class="pt-2.5 border-t border-[#262c36] min-w-0">
                 <div class="flex items-center justify-between gap-2 min-w-0">
                     <div class="flex items-center gap-2 min-w-0">
@@ -254,7 +217,6 @@
                 <div id="wireHeadlineRow" class="mt-2 px-3 py-2 rounded-xl bg-[#0d1015] border border-[#262c36] text-xs text-[#f0f6fc] leading-snug break-words"></div>
             </div>
 
-            <!-- Compact API Status Pill & Manual Refresh Live Button -->
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#262c36] min-w-0">
                 <div id="headerApiStatus" class="flex items-center gap-2 min-w-0"></div>
                 <button onclick="refreshAllLive(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold text-[#f0f6fc] shrink-0 transition active:scale-95">
@@ -266,10 +228,10 @@
             </div>
         </header>
 
-        <!-- Pill Navigation Tabs (Compact Initials — Synced Team Crests) -->
+        <!-- Pill Navigation Tabs -->
         <nav aria-label="Team navigation" id="mainNavTabs" class="grid grid-cols-4 gap-1.5 w-full min-w-0"></nav>
 
-        <!-- Active View (All Tab or Individual Team Tab) -->
+        <!-- Active View (All Tab, Team Tab, or In-App Article Reader) -->
         <main id="activeView" class="min-w-0"></main>
 
         <footer class="text-center text-[11px] text-[#8b949e] pt-1 pb-4 px-2">
@@ -282,7 +244,7 @@
 
     <script>
         /* ============================================================================
-         * 1. DEFAULT INLINE SVG CRESTS & CUSTOM CREST PERSISTENCE
+         * 1. PROXY, DEFAULT INLINE SVG CRESTS & CUSTOM CREST PERSISTENCE
          * ============================================================================ */
         const PROXY_BASE = 'https://matchpulse-proxy.bangersmarinade.workers.dev/?url=';
 
@@ -314,19 +276,13 @@
             </svg>`
         };
 
-        const CREST_STORAGE_KEYS = {
-            mu: 'mp_crest_mun',
-            rm: 'mp_crest_rma',
-            tw: 'mp_crest_min'
-        };
+        const CREST_STORAGE_KEYS = { mu: 'mp_crest_mun', rm: 'mp_crest_rma', tw: 'mp_crest_min' };
 
         function getCustomCrestDataUrl(key) {
             try {
                 const storageKey = CREST_STORAGE_KEYS[key];
                 return storageKey ? localStorage.getItem(storageKey) : null;
-            } catch (e) {
-                return null;
-            }
+            } catch (e) { return null; }
         }
 
         function getCrestHTML(key, extraClass = '') {
@@ -367,9 +323,7 @@
         }
 
         function resetCustomCrest(key) {
-            try {
-                localStorage.removeItem(CREST_STORAGE_KEYS[key]);
-            } catch (e) {}
+            try { localStorage.removeItem(CREST_STORAGE_KEYS[key]); } catch (e) {}
             syncAllCrests();
             showToast(`${TEAMS[key].short} crest reset to default.`, 'slate');
         }
@@ -420,7 +374,7 @@
         }
 
         /* ============================================================================
-         * 3. READ-ONLY ESPN API ENDPOINTS (SCORES & NEWS)
+         * 3. READ-ONLY ESPN API ENDPOINTS (STRICT TEAM FILTERING FOR NEWS)
          * ============================================================================ */
         const ESPN_ENDPOINTS = {
             tw: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard',
@@ -429,9 +383,27 @@
         };
 
         const ESPN_NEWS_ENDPOINTS = [
-            { team: 'mu', comp: 'pl', tag: 'PREMIER LEAGUE', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/news' },
-            { team: 'rm', comp: 'laliga', tag: 'LA LIGA', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/news' },
-            { team: 'tw', comp: 'nba', tag: 'NBA', url: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/news' }
+            {
+                team: 'mu',
+                comp: 'pl',
+                tag: 'PREMIER LEAGUE',
+                url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/news',
+                keywords: ['manchester united', 'man utd', 'man united', 'old trafford', 'red devils']
+            },
+            {
+                team: 'rm',
+                comp: 'laliga',
+                tag: 'LA LIGA',
+                url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/news',
+                keywords: ['real madrid', 'los blancos', 'bernabeu', 'bernabéu']
+            },
+            {
+                team: 'tw',
+                comp: 'nba',
+                tag: 'NBA',
+                url: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/news',
+                keywords: ['timberwolves', 'minnesota', 'wolves']
+            }
         ];
 
         const FALLBACK_LIVE_SNAPSHOT = {
@@ -446,56 +418,55 @@
             isLive: false
         };
 
-        // Strictly only active in-progress games show in the Live Now strip
         let liveGames = [FALLBACK_LIVE_SNAPSHOT].filter(g => g.isLive === true && g.state === 'in');
-        let apiMode = 'snapshot'; // 'live' | 'snapshot'
+        let apiMode = 'snapshot';
         let lastSyncTimeStr = '14:02:00 GMT';
         let isSyncing = false;
 
         /* ============================================================================
-         * 4. FULL 36-CLUB 2026/27 UEFA CHAMPIONS LEAGUE LEAGUE PHASE TABLE (MD6)
+         * 4. FULL 36-CLUB 2026/27 UEFA CHAMPIONS LEAGUE TABLE (MD6)
          * ============================================================================ */
         const UCL_TABLE = [
-            { pos: 1,  club: 'Real Madrid',          key: 'rm', p: 6, gd: '+12', pts: 18 },
-            { pos: 2,  club: 'Barcelona',            key: '',   p: 6, gd: '+12', pts: 15 },
-            { pos: 3,  club: 'PSG',                  key: '',   p: 6, gd: '+15', pts: 14 },
-            { pos: 4,  club: 'Como',                 key: '',   p: 6, gd: '+14', pts: 13 },
-            { pos: 5,  club: 'Real Betis',           key: '',   p: 6, gd: '+4',  pts: 13 },
-            { pos: 6,  club: 'Dortmund',             key: '',   p: 6, gd: '+3',  pts: 13 },
-            { pos: 7,  club: 'Liverpool',            key: '',   p: 6, gd: '+6',  pts: 12 },
-            { pos: 8,  club: 'Sporting CP',          key: '',   p: 6, gd: '+4',  pts: 11 },
-            { pos: 9,  club: 'Arsenal',              key: '',   p: 6, gd: '+3',  pts: 11 },
-            { pos: 10, club: 'Aston Villa',          key: '',   p: 6, gd: '+5',  pts: 10 },
-            { pos: 11, club: 'Man City',             key: '',   p: 6, gd: '+4',  pts: 10 },
-            { pos: 12, club: 'Galatasaray',          key: '',   p: 6, gd: '0',   pts: 10 },
-            { pos: 13, club: 'Inter Milan',          key: '',   p: 6, gd: '+3',  pts: 9  },
-            { pos: 14, club: 'FC Porto',             key: '',   p: 6, gd: '+1',  pts: 9  },
-            { pos: 15, club: 'Club Brugge',          key: '',   p: 6, gd: '0',   pts: 9  },
-            { pos: 16, club: 'Villarreal',           key: '',   p: 6, gd: '-3',  pts: 9  },
-            { pos: 17, club: 'Fenerbahce',           key: '',   p: 6, gd: '-4',  pts: 9  },
-            { pos: 18, club: 'Bayern Munich',        key: '',   p: 6, gd: '+4',  pts: 8  },
-            { pos: 19, club: 'Atletico Madrid',      key: '',   p: 6, gd: '+1',  pts: 8  },
-            { pos: 20, club: 'Man Utd',              key: 'mu', p: 6, gd: '0',   pts: 8  },
-            { pos: 21, club: 'Shakhtar',             key: '',   p: 6, gd: '+2',  pts: 7  },
-            { pos: 22, club: 'LASK Linz',            key: '',   p: 6, gd: '0',   pts: 7  },
-            { pos: 23, club: 'Stuttgart',            key: '',   p: 6, gd: '0',   pts: 7  },
-            { pos: 24, club: 'Viking',               key: '',   p: 6, gd: '-2',  pts: 7  },
-            { pos: 25, club: 'Napoli',               key: '',   p: 6, gd: '-4',  pts: 7  },
-            { pos: 26, club: 'RB Leipzig',           key: '',   p: 6, gd: '-4',  pts: 7  },
-            { pos: 27, club: 'Lille',                key: '',   p: 6, gd: '-4',  pts: 7  },
-            { pos: 28, club: 'Bodo/Glimt',           key: '',   p: 6, gd: '-8',  pts: 7  },
-            { pos: 29, club: 'AS Roma',              key: '',   p: 6, gd: '+2',  pts: 6  },
-            { pos: 30, club: 'Lens',                 key: '',   p: 6, gd: '-10', pts: 6  },
-            { pos: 31, club: 'PSV',                  key: '',   p: 6, gd: '-5',  pts: 5  },
-            { pos: 32, club: 'Slavia Prague',        key: '',   p: 6, gd: '-3',  pts: 4  },
-            { pos: 33, club: 'AEK Athens',           key: '',   p: 6, gd: '-7',  pts: 4  },
-            { pos: 34, club: 'Feyenoord',            key: '',   p: 6, gd: '-9',  pts: 3  },
-            { pos: 35, club: 'Sabah',                key: '',   p: 6, gd: '-11', pts: 3  },
-            { pos: 36, club: 'Slovan Bratislava',    key: '',   p: 6, gd: '-21', pts: 0  }
+            { pos: 1,  club: 'Real Madrid',       key: 'rm', p: 6, gd: '+12', pts: 18 },
+            { pos: 2,  club: 'Barcelona',         key: '',   p: 6, gd: '+12', pts: 15 },
+            { pos: 3,  club: 'PSG',               key: '',   p: 6, gd: '+15', pts: 14 },
+            { pos: 4,  club: 'Como',              key: '',   p: 6, gd: '+14', pts: 13 },
+            { pos: 5,  club: 'Real Betis',        key: '',   p: 6, gd: '+4',  pts: 13 },
+            { pos: 6,  club: 'Dortmund',          key: '',   p: 6, gd: '+3',  pts: 13 },
+            { pos: 7,  club: 'Liverpool',         key: '',   p: 6, gd: '+6',  pts: 12 },
+            { pos: 8,  club: 'Sporting CP',       key: '',   p: 6, gd: '+4',  pts: 11 },
+            { pos: 9,  club: 'Arsenal',           key: '',   p: 6, gd: '+3',  pts: 11 },
+            { pos: 10, club: 'Aston Villa',       key: '',   p: 6, gd: '+5',  pts: 10 },
+            { pos: 11, club: 'Man City',          key: '',   p: 6, gd: '+4',  pts: 10 },
+            { pos: 12, club: 'Galatasaray',       key: '',   p: 6, gd: '0',   pts: 10 },
+            { pos: 13, club: 'Inter Milan',       key: '',   p: 6, gd: '+3',  pts: 9  },
+            { pos: 14, club: 'FC Porto',          key: '',   p: 6, gd: '+1',  pts: 9  },
+            { pos: 15, club: 'Club Brugge',       key: '',   p: 6, gd: '0',   pts: 9  },
+            { pos: 16, club: 'Villarreal',        key: '',   p: 6, gd: '-3',  pts: 9  },
+            { pos: 17, club: 'Fenerbahce',        key: '',   p: 6, gd: '-4',  pts: 9  },
+            { pos: 18, club: 'Bayern Munich',     key: '',   p: 6, gd: '+4',  pts: 8  },
+            { pos: 19, club: 'Atletico Madrid',   key: '',   p: 6, gd: '+1',  pts: 8  },
+            { pos: 20, club: 'Man Utd',           key: 'mu', p: 6, gd: '0',   pts: 8  },
+            { pos: 21, club: 'Shakhtar',          key: '',   p: 6, gd: '+2',  pts: 7  },
+            { pos: 22, club: 'LASK Linz',         key: '',   p: 6, gd: '0',   pts: 7  },
+            { pos: 23, club: 'Stuttgart',         key: '',   p: 6, gd: '0',   pts: 7  },
+            { pos: 24, club: 'Viking',            key: '',   p: 6, gd: '-2',  pts: 7  },
+            { pos: 25, club: 'Napoli',            key: '',   p: 6, gd: '-4',  pts: 7  },
+            { pos: 26, club: 'RB Leipzig',        key: '',   p: 6, gd: '-4',  pts: 7  },
+            { pos: 27, club: 'Lille',             key: '',   p: 6, gd: '-4',  pts: 7  },
+            { pos: 28, club: 'Bodo/Glimt',        key: '',   p: 6, gd: '-8',  pts: 7  },
+            { pos: 29, club: 'AS Roma',           key: '',   p: 6, gd: '+2',  pts: 6  },
+            { pos: 30, club: 'Lens',              key: '',   p: 6, gd: '-10', pts: 6  },
+            { pos: 31, club: 'PSV',               key: '',   p: 6, gd: '-5',  pts: 5  },
+            { pos: 32, club: 'Slavia Prague',     key: '',   p: 6, gd: '-3',  pts: 4  },
+            { pos: 33, club: 'AEK Athens',        key: '',   p: 6, gd: '-7',  pts: 4  },
+            { pos: 34, club: 'Feyenoord',         key: '',   p: 6, gd: '-9',  pts: 3  },
+            { pos: 35, club: 'Sabah',             key: '',   p: 6, gd: '-11', pts: 3  },
+            { pos: 36, club: 'Slovan Bratislava', key: '',   p: 6, gd: '-21', pts: 0  }
         ];
 
         /* ============================================================================
-         * 5. TEAM DATA (MUN, RMA, MIN) — CUPS, DETAILED INJURIES & TRANSFERS
+         * 5. TEAM DATA (MUN, RMA, MIN)
          * ============================================================================ */
         const TEAMS = {
             mu: {
@@ -505,13 +476,13 @@
                 pills: ['Premier League • 19th', 'UCL • #20 (8 pts)', 'FA Cup • R3'],
                 domesticLabel: 'PL Snapshot', hasUCL: true,
                 cups: [
-                    { name: 'FA Cup', round: 'Third Round', detail: 'Jan 2027 • Opponent TBC', badge: 'bg-red-500/15 text-red-300 border border-red-500/30' }
+                    { name: 'FA Cup', round: 'Third Round', detail: 'Sun, Jan 10, 2027 • 16:30 GMT', badge: 'bg-red-500/15 text-red-300 border border-red-500/30' }
                 ],
                 nextMatch: { comp: 'Premier League', opp: 'vs Arsenal (Away)', dateLabel: 'Sun, Dec 20 • 16:30 GMT • Emirates Stadium', iso: '2026-12-20T16:30:00Z' },
                 fixtures: [
                     { comp: 'Premier League', title: 'vs Arsenal (A)', date: 'Sun, Dec 20' },
                     { comp: 'Premier League', title: 'vs Newcastle (H)', date: 'Sat, Dec 26' },
-                    { comp: 'FA Cup • R3', title: 'Third Round Tie (TBC)', date: 'Jan 2027' },
+                    { comp: 'FA Cup • R3', title: 'Third Round Tie (16:30 GMT)', date: 'Sun, Jan 10' },
                     { comp: 'UCL • MD7', title: 'vs Sporting CP (A)', date: 'Tue, Jan 19' }
                 ],
                 results: [
@@ -534,7 +505,7 @@
                 stats: [
                     { label: 'PL Position', value: '19th (14 pts)' },
                     { label: 'UCL Phase', value: '20th (8 pts)' },
-                    { label: 'FA Cup Status', value: 'Third Round (Jan)' },
+                    { label: 'FA Cup Status', value: 'Third Round (Jan 10)' },
                     { label: 'Goals Scored', value: '18' }
                 ],
                 table: [
@@ -636,27 +607,61 @@
         };
 
         /* ============================================================================
-         * 6. WIRE & NEWS FEED (Dec 17, 2026 FALLBACK + LIVE ESPN AUTO-SYNC)
+         * 6. CUP BRIEFINGS, FALLBACK NEWS & LIVE ESPN TEAM-FILTERED NEWS
          * ============================================================================ */
+        const CUP_BRIEFING_ITEMS = [
+            {
+                id: 'cup-cdr-dec17',
+                team: 'rm',
+                comp: 'cdr',
+                tag: 'COPA DEL REY',
+                title: 'Real Madrid travel to Real Ávila CF in R32 tonight',
+                body: 'Single-leg knockout tie at Estadio Adolfo Suárez, Ávila. Kick-off is Thu, Dec 17, 2026 at 20:00 GMT as Real Madrid open their Copa del Rey campaign.',
+                date: '17 Dec 2026',
+                image: '',
+                link: ''
+            },
+            {
+                id: 'cup-supercopa-feb3',
+                team: 'rm',
+                comp: 'supercopa',
+                tag: 'SUPERCOPA',
+                title: 'Real Madrid vs Real Sociedad set for Supercopa semi-final',
+                body: 'Confirmed for Wed, Feb 3, 2027 at 19:00 GMT at Tüpraş Stadium in Istanbul. The winner advances to the 2027 Supercopa de España Final.',
+                date: '17 Dec 2026',
+                image: '',
+                link: ''
+            },
+            {
+                id: 'cup-facup-jan10',
+                team: 'mu',
+                comp: 'facup',
+                tag: 'FA CUP',
+                title: 'Manchester United set for FA Cup Third Round tie on Jan 10',
+                body: 'United begin their 2026/27 FA Cup run in the Third Round Proper on Sun, Jan 10, 2027 at 16:30 GMT.',
+                date: '17 Dec 2026',
+                image: '',
+                link: ''
+            }
+        ];
+
+        const FALLBACK_NEWS_ITEMS = [
+            { id: 'fb-tw-1', team: 'tw', comp: 'nba', tag: 'FINAL', title: 'Lakers edge Timberwolves 121–118 at Target Center', body: 'Los Angeles held off a furious Minnesota comeback on Dec 17 to win 121–118. Rematch set for Sat, Dec 19 at 01:00 GMT.', date: '17 Dec 2026', image: '', link: '' },
+            { id: 'fb-rm-ucl', team: 'rm', comp: 'ucl', tag: 'UCL LEADER', title: 'Real Madrid stay perfect atop 36-team UCL table', body: 'Six wins from six (18 pts, +12 GD) put Los Blancos three points clear with two January 2027 matchdays left.', date: '17 Dec 2026', image: '', link: '' },
+            { id: 'fb-mu-stand', team: 'mu', comp: 'pl', tag: 'STANDINGS', title: 'Man Utd sit 19th in Premier League & 20th in UCL', body: 'Facing a growing injury list, United head to Arsenal on Sunday needing points to climb out of the relegation zone.', date: '17 Dec 2026', image: '', link: '' },
+            { id: 'fb-rm-ll', team: 'rm', comp: 'laliga', tag: 'LA LIGA', title: 'Real Madrid sit 2nd in tight La Liga title race', body: 'With 39 points from 16 matches, Real Madrid chase the top spot ahead of their winter break run.', date: '17 Dec 2026', image: '', link: '' },
+            { id: 'fb-tw-rem', team: 'tw', comp: 'nba', tag: 'REMATCH', title: 'Timberwolves prep for Saturday rematch vs LAL', body: 'At 20–8 (.714 PCT), Minnesota look to even the back-to-back series at Target Center on Dec 19 (01:00 GMT).', date: '17 Dec 2026', image: '', link: '' },
+            { id: 'fb-mu-inj', team: 'mu', comp: 'pl', tag: 'INJURY', title: 'Benjamin Šeško & Leny Yoro out until January', body: 'United confirm Šeško (shin) and Yoro (ankle) are targeting a 02/01/2027 return alongside assessments for Martínez and Cunha.', date: '17 Dec 2026', image: '', link: '' },
+            ...CUP_BRIEFING_ITEMS
+        ];
+
         let WIRE_ITEMS = [
             'FINAL: Lakers edge Timberwolves 121–118 at Target Center.',
             'Copa del Rey R32: Real Madrid vs Real Ávila CF tonight at 20:00 GMT.',
             'Supercopa SF: Real Madrid vs Real Sociedad set for Wed, Feb 3 in Istanbul.',
             'UCL Leader: Real Madrid stay perfect (6-0-0, 18 pts) atop 36-club table.',
-            'FA Cup R3: Manchester United Third Round tie scheduled for Jan 2027 (TBC).',
+            'FA Cup R3: Manchester United Third Round tie scheduled for Sun, Jan 10 (16:30 GMT).',
             'Man Utd sit 19th in Premier League & 20th in UEFA Champions League.'
-        ];
-
-        const FALLBACK_NEWS_ITEMS = [
-            { team: 'tw', comp: 'nba', tag: 'FINAL', title: 'Lakers edge Timberwolves 121–118 at Target Center', body: 'Los Angeles held off a furious Minnesota comeback on Dec 17 to win 121–118. Rematch set for Sat, Dec 19 at 01:00 GMT.', date: '17 Dec 2026' },
-            { team: 'rm', comp: 'cdr', tag: 'COPA DEL REY', title: 'Real Madrid travel to Real Ávila CF in R32 tonight', body: 'Rotation expected as Los Blancos open their Copa del Rey campaign on Thu, Dec 17 at 20:00 GMT at Estadio Adolfo Suárez.', date: '17 Dec 2026' },
-            { team: 'rm', comp: 'supercopa', tag: 'SUPERCOPA', title: 'Real Madrid draw Real Sociedad in Supercopa semi-final', body: 'The Supercopa de España semi-final is confirmed for Wed, Feb 3, 2027 at 19:00 GMT at Tüpraş Stadium, Istanbul.', date: '17 Dec 2026' },
-            { team: 'mu', comp: 'facup', tag: 'FA CUP', title: 'Manchester United await FA Cup Third Round opponent', body: 'United enter the 2026/27 FA Cup in the Third Round in January 2027 (opponent and exact kick-off time TBC).', date: '17 Dec 2026' },
-            { team: 'rm', comp: 'ucl', tag: 'UCL LEADER', title: 'Real Madrid stay perfect atop 36-team UCL table', body: 'Six wins from six (18 pts, +12 GD) put Los Blancos three points clear of Barcelona with two January 2027 matchdays left.', date: '17 Dec 2026' },
-            { team: 'mu', comp: 'pl', tag: 'STANDINGS', title: 'Man Utd sit 19th in Premier League & 20th in UCL', body: 'Facing a growing injury list, United head to Arsenal on Sunday needing points to climb out of the relegation zone.', date: '17 Dec 2026' },
-            { team: 'rm', comp: 'laliga', tag: 'LA LIGA', title: 'Real Madrid trail Barcelona in tight title race', body: 'With 39 points from 16 matches, Real Madrid sit 2nd behind Barcelona (42 pts) ahead of their winter break run.', date: '17 Dec 2026' },
-            { team: 'tw', comp: 'nba', tag: 'REMATCH', title: 'Timberwolves prep for Saturday rematch vs LAL', body: 'At 20–8 (.714 PCT), Minnesota look to even the back-to-back series at Target Center on Dec 19 (01:00 GMT).', date: '17 Dec 2026' },
-            { team: 'mu', comp: 'pl', tag: 'INJURY', title: 'Benjamin Šeško & Leny Yoro out until January', body: 'United confirm Šeško (shin) and Yoro (ankle) are targeting a 02/01/2027 return alongside assessments for Martínez and Cunha.', date: '17 Dec 2026' }
         ];
 
         let NEWS_ITEMS = [...FALLBACK_NEWS_ITEMS];
@@ -666,17 +671,12 @@
          * ============================================================================ */
         let activeTab = 'all';
         let activeNewsFilter = 'all';
+        let activeArticleId = null;
         let activeSlideByTeam = { mu: 0, rm: 0, tw: 0 };
         let activeTableModeByTeam = { mu: 'domestic', rm: 'domestic' };
         let alertEnabledByTeam = { mu: true, rm: true, tw: true };
         let standingsExpanded = {
-            epl: false,
-            laliga: false,
-            ucl: false,
-            cdr: false,
-            supercopa: false,
-            facup: false,
-            nba: false
+            epl: false, laliga: false, ucl: false, cdr: false, supercopa: false, facup: false, nba: false
         };
         let wireIndex = 0;
         let wireExpanded = true;
@@ -827,7 +827,7 @@
         }
 
         /* ============================================================================
-         * 10. READ-ONLY ESPN PUBLIC API POLLING VIA CLOUDFLARE WORKER PROXY
+         * 10. LIVE ESPN POLLING (STRICTLY FILTERED TO MUN, RMA & MIN ONLY)
          * ============================================================================ */
         function formatArticleDate(iso) {
             if (!iso) return 'Live';
@@ -837,35 +837,43 @@
         }
 
         async function syncLiveNewsFromAPI() {
-            const fetchedArticles = [];
+            const matchedArticles = [];
             await Promise.all(ESPN_NEWS_ENDPOINTS.map(async src => {
                 try {
                     const res = await fetch(PROXY_BASE + encodeURIComponent(src.url), { cache: 'no-store' });
                     if (!res.ok) return;
                     const json = await res.json();
-                    const articles = (json.articles || []).slice(0, 3);
-                    articles.forEach(a => {
+                    const articles = json.articles || [];
+                    articles.forEach((a, idx) => {
                         if (!a.headline) return;
-                        fetchedArticles.push({
+                        const textToCheck = `${a.headline} ${a.description || ''}`.toLowerCase();
+                        const matchesTeam = src.keywords.some(kw => textToCheck.includes(kw));
+                        if (!matchesTeam) return;
+                        const imgUrl = (a.images && a.images[0] && a.images[0].url) ? a.images[0].url : '';
+                        matchedArticles.push({
+                            id: `live-${src.team}-${idx}-${(a.dataSourceIdentifier || a.headline.slice(0, 12)).replace(/[^a-zA-Z0-9]/g, '')}`,
                             team: src.team,
                             comp: src.comp,
                             tag: src.tag,
                             title: a.headline,
-                            body: a.description || 'Tap through for full coverage on ESPN.',
+                            body: a.description || 'Tap the external link below for full coverage on ESPN.',
                             date: formatArticleDate(a.published),
+                            image: imgUrl,
                             link: (a.links && a.links.web && a.links.web.href) || ''
                         });
                     });
                 } catch (e) {}
             }));
 
-            if (fetchedArticles.length > 0) {
-                NEWS_ITEMS = fetchedArticles;
-                WIRE_ITEMS = fetchedArticles.slice(0, 6).map(a => `${TEAMS[a.team].short}: ${a.title}`);
-                wireIndex = 0;
-                renderWire();
-                renderActiveView();
+            if (matchedArticles.length > 0) {
+                NEWS_ITEMS = [...matchedArticles.slice(0, 12), ...CUP_BRIEFING_ITEMS];
+                WIRE_ITEMS = matchedArticles.slice(0, 6).map(a => `${TEAMS[a.team].short}: ${a.title}`);
+            } else {
+                NEWS_ITEMS = [...FALLBACK_NEWS_ITEMS];
             }
+            wireIndex = 0;
+            renderWire();
+            renderActiveView();
         }
 
         async function syncLiveScoresFromAPI(manual = false) {
@@ -932,18 +940,14 @@
         }
 
         /* ============================================================================
-         * 11. FIXED-LAYOUT ZERO-SCROLL TABLES & CUP INFO CARDS
+         * 11. FIXED-LAYOUT TABLES & CUP CARDS
          * ============================================================================ */
         function renderFixedTableHTML(rows) {
             return `
                 <div class="mp-nested rounded-xl overflow-hidden w-full">
                     <table class="w-full table-fixed border-collapse text-[11px] tabular-nums">
                         <colgroup>
-                            <col style="width: 10%;">
-                            <col style="width: 48%;">
-                            <col style="width: 12%;">
-                            <col style="width: 15%;">
-                            <col style="width: 15%;">
+                            <col style="width: 10%;"><col style="width: 48%;"><col style="width: 12%;"><col style="width: 15%;"><col style="width: 15%;">
                         </colgroup>
                         <thead class="bg-[#161b22] border-b border-[#262c36] text-[10px] uppercase text-[#8b949e]">
                             <tr>
@@ -987,10 +991,7 @@
         function renderUCLTableHTML(highlightKey = '') {
             const zoneCls = (pos) => pos <= 8
                 ? 'border-l-2 border-l-emerald-400'
-                : pos <= 24
-                ? 'border-l-2 border-l-amber-400'
-                : 'border-l-2 border-l-red-500';
-
+                : pos <= 24 ? 'border-l-2 border-l-amber-400' : 'border-l-2 border-l-red-500';
             return `
                 <div class="space-y-2 w-full min-w-0">
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-[#8b949e] px-0.5">
@@ -1002,11 +1003,7 @@
                         <div class="w-full max-h-[380px] overflow-y-auto overflow-x-hidden ucl-scroll">
                             <table class="w-full table-fixed border-collapse text-[11px] tabular-nums">
                                 <colgroup>
-                                    <col style="width: 10%;">
-                                    <col style="width: 48%;">
-                                    <col style="width: 12%;">
-                                    <col style="width: 15%;">
-                                    <col style="width: 15%;">
+                                    <col style="width: 10%;"><col style="width: 48%;"><col style="width: 12%;"><col style="width: 15%;"><col style="width: 15%;">
                                 </colgroup>
                                 <thead class="sticky top-0 z-10 bg-[#161b22] border-b border-[#262c36] text-[10px] uppercase text-[#8b949e]">
                                     <tr>
@@ -1022,17 +1019,11 @@
                                         const isRM = r.key === 'rm';
                                         const isMU = r.key === 'mu';
                                         const hl = isRM || isMU || (highlightKey && r.key === highlightKey);
-                                        const rowBg = isRM
-                                            ? 'bg-amber-500/15 text-white font-extrabold'
-                                            : isMU
-                                            ? 'bg-red-500/15 text-white font-extrabold'
-                                            : 'text-[#c9d1d9]';
+                                        const rowBg = isRM ? 'bg-amber-500/15 text-white font-extrabold' : isMU ? 'bg-red-500/15 text-white font-extrabold' : 'text-[#c9d1d9]';
                                         return `
                                             <tr class="border-b border-[#262c36]/50 last:border-b-0 ${zoneCls(r.pos)} ${rowBg}">
                                                 <td class="text-center font-bold" style="padding: 5px 2px;">${r.pos}</td>
-                                                <td style="padding: 5px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                                    <span class="${hl ? 'font-extrabold text-white' : ''}">${r.club}</span>
-                                                </td>
+                                                <td style="padding: 5px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><span class="${hl ? 'font-extrabold text-white' : ''}">${r.club}</span></td>
                                                 <td class="text-center" style="padding: 5px 2px;">${r.p}</td>
                                                 <td class="text-center" style="padding: 5px 2px;">${r.gd}</td>
                                                 <td class="text-right font-extrabold text-[#f0f6fc]" style="padding: 5px 6px 5px 2px;">${r.pts}</td>
@@ -1048,7 +1039,7 @@
         }
 
         /* ============================================================================
-         * 12. NAVIGATION & VIEW RENDERERS
+         * 12. NAVIGATION, ARTICLE READER & VIEW RENDERERS
          * ============================================================================ */
         function renderNavTabs() {
             const nav = document.getElementById('mainNavTabs');
@@ -1060,7 +1051,7 @@
                 { key: 'tw',  label: 'MIN', crest: getCrestHTML('tw') }
             ];
             nav.innerHTML = tabs.map(t => {
-                const active = activeTab === t.key;
+                const active = activeTab === t.key && !activeArticleId;
                 return `
                     <button onclick="switchTab('${t.key}')" class="flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-xs font-extrabold transition active:scale-95 whitespace-nowrap ${active ? 'bg-[#f0f6fc] text-[#0d1015] border border-white' : 'mp-pill-inactive'}">
                         ${t.crest ? `<span class="w-4 h-4 shrink-0 flex items-center justify-center overflow-hidden rounded-full">${t.crest}</span>` : ''}
@@ -1070,58 +1061,73 @@
             }).join('');
         }
 
+        function openArticleReader(id) {
+            activeArticleId = id;
+            renderNavTabs();
+            renderActiveView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeArticleReader() {
+            activeArticleId = null;
+            renderNavTabs();
+            renderActiveView();
+        }
+
+        function renderArticleReaderView() {
+            const item = NEWS_ITEMS.find(n => n.id === activeArticleId);
+            if (!item) {
+                activeArticleId = null;
+                return renderAllTab();
+            }
+            const t = TEAMS[item.team];
+            return `
+                <article class="mp-card ${t.accentBorder} rounded-2xl p-4 shadow-xl space-y-3.5 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <button onclick="closeArticleReader()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold text-[#f0f6fc] transition active:scale-95">
+                            ← Back to News
+                        </button>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.badgeClass}">${item.tag}</span>
+                    </div>
+
+                    ${item.image ? `
+                        <div class="rounded-xl overflow-hidden border border-[#262c36] bg-[#0d1015]">
+                            <img src="${item.image}" alt="" class="w-full max-h-56 object-cover" onerror="this.parentElement.style.display='none'" />
+                        </div>
+                    ` : ''}
+
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-5 h-5 flex items-center justify-center overflow-hidden rounded-full">${getCrestHTML(item.team)}</span>
+                            <span class="text-xs font-bold ${t.accentText}">${t.name}</span>
+                            <span class="text-[10px] text-[#8b949e]">• ${item.date}</span>
+                        </div>
+                        <h2 class="text-lg font-extrabold text-[#f0f6fc] leading-snug break-words">${item.title}</h2>
+                        <div class="mp-nested rounded-xl p-3.5 text-sm text-[#c9d1d9] leading-relaxed break-words">
+                            ${item.body}
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-[#262c36] gap-2">
+                        <button onclick="switchTab('${item.team}')" class="px-3 py-1.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold ${t.accentText} transition">
+                            Open ${t.short} Hub →
+                        </button>
+                        ${item.link ? `<a href="${item.link}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-bold text-emerald-400 transition">Open on ESPN ↗</a>` : ''}
+                    </div>
+                </article>
+            `;
+        }
+
         function renderCompetitionStandingsCard() {
             const allOpen = Object.values(standingsExpanded).every(Boolean);
             const rows = [
-                {
-                    id: 'epl', dot: 'bg-red-500', title: 'Premier League', sub: 'Man Utd: 19th', inline: true,
-                    body: renderFixedTableHTML(TEAMS.mu.table)
-                },
-                {
-                    id: 'laliga', dot: 'bg-amber-400', title: 'La Liga', sub: 'Real Madrid: 2nd', inline: true,
-                    body: renderFixedTableHTML(TEAMS.rm.table)
-                },
-                {
-                    id: 'ucl', dot: 'bg-slate-200', title: 'UEFA Champions League', sub: 'RM 1st · MU 20th', inline: false,
-                    body: renderUCLTableHTML('')
-                },
-                {
-                    id: 'cdr', dot: 'bg-amber-300', title: 'Copa del Rey', sub: 'Real Madrid: R32 (Tonight)', inline: false,
-                    body: renderCupBracketCard(
-                        'Round of 32',
-                        'Real Ávila CF vs Real Madrid',
-                        'Thu, Dec 17, 2026 • 20:00 GMT',
-                        'Estadio Adolfo Suárez, Ávila',
-                        'Single-leg knockout tie • Real Madrid enter in the Round of 32.',
-                        'border-amber-400/30'
-                    )
-                },
-                {
-                    id: 'supercopa', dot: 'bg-sky-400', title: 'Supercopa de España', sub: 'Real Madrid: Semi-final', inline: false,
-                    body: renderCupBracketCard(
-                        'Semi-final',
-                        'Real Madrid vs Real Sociedad',
-                        'Wed, Feb 3, 2027 • 19:00 GMT',
-                        'Tüpraş Stadium, Istanbul',
-                        'Winner advances to the 2027 Supercopa de España Final.',
-                        'border-sky-400/30'
-                    )
-                },
-                {
-                    id: 'facup', dot: 'bg-rose-500', title: 'FA Cup', sub: 'Man Utd: Third Round (TBC)', inline: false,
-                    body: renderCupBracketCard(
-                        'Third Round Proper',
-                        'Manchester United vs TBC',
-                        'Jan 2027 • Kick-off TBC',
-                        'Venue TBC upon draw confirmation',
-                        'Premier League clubs enter the FA Cup at the Third Round stage.',
-                        'border-rose-500/30'
-                    )
-                },
-                {
-                    id: 'nba', dot: 'bg-blue-500', title: 'NBA Western Conference', sub: 'Timberwolves: 3rd (20–8)', inline: false,
-                    body: renderFixedTableHTML(TEAMS.tw.table)
-                }
+                { id: 'epl', dot: 'bg-red-500', title: 'Premier League', sub: 'Man Utd: 19th', inline: true, body: renderFixedTableHTML(TEAMS.mu.table) },
+                { id: 'laliga', dot: 'bg-amber-400', title: 'La Liga', sub: 'Real Madrid: 2nd', inline: true, body: renderFixedTableHTML(TEAMS.rm.table) },
+                { id: 'ucl', dot: 'bg-slate-200', title: 'UEFA Champions League', sub: 'RM 1st · MU 20th', inline: false, body: renderUCLTableHTML('') },
+                { id: 'cdr', dot: 'bg-amber-300', title: 'Copa del Rey', sub: 'Real Madrid: R32 (Tonight)', inline: false, body: renderCupBracketCard('Round of 32', 'Real Ávila CF vs Real Madrid', 'Thu, Dec 17, 2026 • 20:00 GMT', 'Estadio Adolfo Suárez, Ávila', 'Single-leg knockout tie • Real Madrid enter in the Round of 32.', 'border-amber-400/30') },
+                { id: 'supercopa', dot: 'bg-sky-400', title: 'Supercopa de España', sub: 'Real Madrid: Semi-final', inline: false, body: renderCupBracketCard('Semi-final', 'Real Madrid vs Real Sociedad', 'Wed, Feb 3, 2027 • 19:00 GMT', 'Tüpraş Stadium, Istanbul', 'Winner advances to the 2027 Supercopa de España Final.', 'border-sky-400/30') },
+                { id: 'facup', dot: 'bg-rose-500', title: 'FA Cup', sub: 'Man Utd: Third Round (Jan 10)', inline: false, body: renderCupBracketCard('Third Round Proper', 'Manchester United • Third Round', 'Sun, Jan 10, 2027 • 16:30 GMT', 'Venue confirmed on match sheet', 'Premier League clubs enter the FA Cup at the Third Round stage.', 'border-rose-500/30') },
+                { id: 'nba', dot: 'bg-blue-500', title: 'NBA Western Conference', sub: 'Timberwolves: 3rd (20–8)', inline: false, body: renderFixedTableHTML(TEAMS.tw.table) }
             ];
 
             return `
@@ -1193,6 +1199,10 @@
                 { id: 'mu', label: 'MUN' },
                 { id: 'rm', label: 'RMA' },
                 { id: 'tw', label: 'MIN' },
+                { id: 'pl', label: 'Premier League' },
+                { id: 'laliga', label: 'La Liga' },
+                { id: 'ucl', label: 'UCL' },
+                { id: 'nba', label: 'NBA' },
                 { id: 'cdr', label: 'Copa del Rey' },
                 { id: 'supercopa', label: 'Supercopa' },
                 { id: 'facup', label: 'FA Cup' }
@@ -1211,6 +1221,7 @@
                     <section class="space-y-2.5 min-w-0">
                         <div class="flex items-center justify-between gap-2 px-0.5">
                             <h2 class="text-sm font-extrabold text-[#f0f6fc]">Latest News Feed</h2>
+                            <span class="text-[10px] text-[#8b949e]">MUN · RMA · MIN only</span>
                         </div>
                         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                             ${filterPills.map(p => `
@@ -1218,7 +1229,7 @@
                             `).join('')}
                         </div>
                         <div class="space-y-2.5">
-                            ${filtered.map(item => {
+                            ${filtered.length > 0 ? filtered.map(item => {
                                 const t = TEAMS[item.team];
                                 return `
                                     <article class="mp-card ${t.accentBorder} rounded-2xl p-3.5 shadow-md space-y-2 min-w-0">
@@ -1229,18 +1240,22 @@
                                             </div>
                                             <span class="text-[10px] font-bold uppercase text-[#8b949e]">${item.tag}</span>
                                         </div>
-                                        <h3 class="text-sm font-extrabold text-[#f0f6fc] leading-snug break-words">${item.title}</h3>
+                                        <h3 onclick="openArticleReader('${item.id}')" class="text-sm font-extrabold text-[#f0f6fc] leading-snug break-words cursor-pointer hover:text-emerald-400 transition">${item.title}</h3>
                                         <p class="text-xs text-[#8b949e] leading-relaxed break-words">${item.body}</p>
                                         <div class="flex items-center justify-between pt-2 border-t border-[#262c36] text-[10px] text-[#8b949e]">
                                             <span>${item.date}</span>
                                             <div class="flex items-center gap-3">
-                                                ${item.link ? `<a href="${item.link}" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-400 hover:underline">Read ↗</a>` : ''}
+                                                <button onclick="openArticleReader('${item.id}')" class="font-bold text-emerald-400 hover:underline">Read in app</button>
                                                 <button onclick="switchTab('${item.team}')" class="font-bold ${t.accentText} hover:underline">Open ${t.short} →</button>
                                             </div>
                                         </div>
                                     </article>
                                 `;
-                            }).join('')}
+                            }).join('') : `
+                                <div class="mp-card rounded-2xl p-4 text-center text-xs text-[#8b949e]">
+                                    No live stories matched this filter right now. Tap <strong class="text-[#f0f6fc]">Refresh</strong> to check again.
+                                </div>
+                            `}
                         </div>
                     </section>
                 </div>
@@ -1262,10 +1277,7 @@
             const hasCustomCrest = !!getCustomCrestDataUrl(key);
             const activeCrestMarkup = getCrestHTML(key);
             const alertOn = !!alertEnabledByTeam[key];
-
-            const tableSlide = (t.hasUCL && tableMode === 'ucl')
-                ? renderUCLTableHTML(key)
-                : renderFixedTableHTML(t.table);
+            const tableSlide = (t.hasUCL && tableMode === 'ucl') ? renderUCLTableHTML(key) : renderFixedTableHTML(t.table);
 
             const cupsBlock = (t.cups && t.cups.length > 0) ? `
                 <div class="space-y-1.5">
@@ -1286,7 +1298,6 @@
 
             return `
                 <section class="mp-card ${t.accentBorder} rounded-2xl p-3.5 shadow-lg space-y-3 min-w-0">
-                    <!-- Team Header: Crest Badge, Name & Competition Pills -->
                     <div class="flex items-start gap-3 min-w-0">
                         <div id="teamHeaderCrest-${key}" class="w-14 h-14 p-1.5 rounded-2xl bg-[#0d1015] border border-[#262c36] shrink-0 flex items-center justify-center overflow-hidden shadow-md">
                             ${activeCrestMarkup}
@@ -1299,15 +1310,12 @@
                         </div>
                     </div>
 
-                    <!-- Action Row: Upload Custom Crest, Sparkle Pulse & Optional Reset -->
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <input id="crestUploadInput-${key}" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" onchange="handleCrestFileChange(event, '${key}')" />
-                            <button onclick="triggerCrestUpload('${key}')" title="Upload custom ${t.short} crest (PNG/JPG/WEBP/SVG)" aria-label="Upload custom crest" class="w-9 h-9 rounded-xl bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] flex items-center justify-center text-[#c9d1d9] hover:text-white transition active:scale-95">
+                            <button onclick="triggerCrestUpload('${key}')" title="Upload custom ${t.short} crest" aria-label="Upload custom crest" class="w-9 h-9 rounded-xl bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] flex items-center justify-center text-[#c9d1d9] hover:text-white transition active:scale-95">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="3" width="18" height="18" rx="3" ry="3"/>
-                                    <circle cx="8.5" cy="8.5" r="1.5"/>
-                                    <path d="m21 15-5-5L5 21"/>
+                                    <rect x="3" y="3" width="18" height="18" rx="3" ry="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
                                 </svg>
                             </button>
                             <button onclick="triggerSparklePulse('${key}', event)" title="Goal / Win confetti pulse" aria-label="Trigger Goal or Win pulse" class="w-9 h-9 rounded-xl bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] flex items-center justify-center text-[#c9d1d9] hover:text-emerald-400 transition active:scale-95">
@@ -1315,11 +1323,7 @@
                                     <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>
                                 </svg>
                             </button>
-                            ${hasCustomCrest ? `
-                                <button onclick="resetCustomCrest('${key}')" class="px-2.5 h-9 rounded-xl bg-[#0d1015] hover:bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-[#8b949e] hover:text-[#f0f6fc] transition active:scale-95">
-                                    Reset
-                                </button>
-                            ` : ''}
+                            ${hasCustomCrest ? `<button onclick="resetCustomCrest('${key}')" class="px-2.5 h-9 rounded-xl bg-[#0d1015] hover:bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-[#8b949e] hover:text-[#f0f6fc] transition active:scale-95">Reset</button>` : ''}
                         </div>
                         <span class="text-[10px] text-[#8b949e] font-medium truncate">${hasCustomCrest ? 'Custom crest saved' : 'Tap icon to change crest'}</span>
                     </div>
@@ -1331,12 +1335,8 @@
                         </div>
                     ` : ''}
 
-                    <!-- Next Up / Countdown-to-Kickoff Card with Oversized Semi-Transparent Crest Watermark -->
                     <div class="mp-nested rounded-xl p-3.5 relative overflow-hidden min-w-0">
-                        <div aria-hidden="true" class="crest-watermark pointer-events-none select-none absolute -bottom-7 -right-7 w-40 h-40 opacity-[0.12] z-0">
-                            ${activeCrestMarkup}
-                        </div>
-
+                        <div aria-hidden="true" class="crest-watermark pointer-events-none select-none absolute -bottom-7 -right-7 w-40 h-40 opacity-[0.12] z-0">${activeCrestMarkup}</div>
                         <div class="relative z-10 space-y-1.5">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${t.badgeClass}">${t.nextMatch.comp}</span>
@@ -1356,17 +1356,14 @@
 
                     ${cupsBlock}
 
-                    <!-- Carousel Tab Pills (6 Slides, horizontally scrollable on tiny screens) -->
                     <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
                         ${slideNames.map((n, i) => `
                             <button onclick="setSlide('${key}', ${i})" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold whitespace-nowrap shrink-0 transition ${slideIdx === i ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${n}</button>
                         `).join('')}
                     </div>
 
-                    <!-- Swipeable 6-Slide Carousel -->
                     <div class="overflow-hidden w-full min-w-0" ontouchstart="onTouchStart(event)" ontouchend="onTouchEnd(event, '${key}')">
                         <div class="carousel-track" style="transform: translateX(-${slideIdx * 100}%);">
-                            <!-- Slide 0: Fixtures -->
                             <div class="carousel-slide space-y-2">
                                 ${t.fixtures.map(f => `
                                     <div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2">
@@ -1379,7 +1376,6 @@
                                 `).join('')}
                             </div>
 
-                            <!-- Slide 1: Results -->
                             <div class="carousel-slide space-y-2">
                                 ${t.results.map(r => `
                                     <div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2">
@@ -1392,7 +1388,6 @@
                                 `).join('')}
                             </div>
 
-                            <!-- Slide 2: Detailed Injuries & Expected Return Dates -->
                             <div class="carousel-slide space-y-2">
                                 ${t.injuries.map(inj => `
                                     <div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2">
@@ -1411,7 +1406,6 @@
                                 `).join('')}
                             </div>
 
-                            <!-- Slide 3: Stats -->
                             <div class="carousel-slide grid grid-cols-2 gap-2">
                                 ${t.stats.map(s => `
                                     <div class="mp-nested rounded-xl p-3">
@@ -1421,7 +1415,6 @@
                                 `).join('')}
                             </div>
 
-                            <!-- Slide 4: Table -->
                             <div class="carousel-slide space-y-2">
                                 ${t.hasUCL ? `
                                     <div class="flex items-center gap-1.5">
@@ -1432,7 +1425,6 @@
                                 ${tableSlide}
                             </div>
 
-                            <!-- Slide 5: Transfers -->
                             <div class="carousel-slide space-y-2">
                                 ${t.transfers.map(tr => `
                                     <div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2">
@@ -1456,10 +1448,19 @@
         function renderActiveView() {
             const el = document.getElementById('activeView');
             if (!el) return;
+            if (activeArticleId) {
+                el.innerHTML = renderArticleReaderView();
+                return;
+            }
             el.innerHTML = activeTab === 'all' ? renderAllTab() : renderTeamTab(activeTab);
         }
 
-        function switchTab(key) { activeTab = key; renderNavTabs(); renderActiveView(); }
+        function switchTab(key) {
+            activeArticleId = null;
+            activeTab = key;
+            renderNavTabs();
+            renderActiveView();
+        }
         function setNewsFilter(k) { activeNewsFilter = k; renderActiveView(); }
         function toggleStanding(id) { standingsExpanded[id] = !standingsExpanded[id]; renderActiveView(); }
         function toggleAllStandings() {
@@ -1503,7 +1504,7 @@
                     const clk = document.getElementById('liveGmtClock');
                     if (clk) clk.textContent = formatNowGMT();
                 }
-                if (activeTab !== 'all' && TEAMS[activeTab]) {
+                if (activeTab !== 'all' && !activeArticleId && TEAMS[activeTab]) {
                     const cdEl = document.getElementById('teamCd-' + activeTab);
                     if (cdEl) cdEl.textContent = getCountdownText(TEAMS[activeTab].nextMatch.iso);
                 }
