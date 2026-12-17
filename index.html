@@ -175,12 +175,15 @@
         </footer>
     </div>
 
-    <!-- Interactive Match Center / Box Score Modal -->
+    <!-- Interactive Match Center / Box Score / Lineup / Injuries Modal -->
     <div id="matchModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-2 sm:p-4" onclick="closeMatchModal()">
         <div class="mp-card rounded-2xl w-full max-w-[460px] max-h-[85vh] overflow-y-auto ucl-scroll p-4 space-y-3 shadow-2xl" onclick="event.stopPropagation()">
             <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#262c36]">
                 <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Live Match Center</span>
-                <button onclick="closeMatchModal()" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold text-[#f0f6fc]">Close ✕</button>
+                <div class="flex items-center gap-1.5">
+                    <button id="modalSyncNowBtn" class="px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">↻ Sync Now</button>
+                    <button onclick="closeMatchModal()" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold text-[#f0f6fc]">Close ✕</button>
+                </div>
             </div>
             <div id="matchModalBody" class="space-y-3 text-xs text-[#c9d1d9]"></div>
         </div>
@@ -293,7 +296,7 @@
         }
 
         /* ============================================================================
-         * 3. TEAM DATA (LONGER FIXTURES & CLEAN INJURIES, UPDATED 2026/27 TRANSFERS)
+         * 3. TEAM DATA
          * ============================================================================ */
         let UCL_TABLE = [
             { pos: 1, club: 'Real Madrid', key: 'rm', p: 6, w: 6, d: 0, l: 0, gf: 18, ga: 6, gd: '+12', pts: 18 },
@@ -312,8 +315,8 @@
                 cups: [{ name: 'FA Cup', round: 'Third Round', detail: 'Sun, Jan 10, 2027 • 16:30 GMT', badge: 'bg-red-500/15 text-red-300 border border-red-500/30' }],
                 nextMatch: { id: '', comp: 'Premier League', opp: 'vs Arsenal (Away)', dateLabel: 'Sun, Dec 20 • 16:30 GMT • Emirates Stadium', iso: '2026-12-20T16:30:00Z' },
                 relatedContext: [
-                    { title: 'Arsenal Trip & League Push', detail: 'Follow live updates for Sunday’s trip to the Emirates and the upcoming FA Cup Third Round tie.' },
-                    { title: 'European & Domestic Balance', detail: 'Tracking Premier League form alongside UCL league-phase standing and squad fitness.' }
+                    { title: 'Arsenal Trip & League Push', detail: 'Follow live updates for Sunday’s trip to the Emirates and the upcoming FA Cup Third Round tie.', targetSlide: 0 },
+                    { title: 'Squad Fitness & Injuries', detail: 'Check Leny Yoro, Carlos Baleba, Manuel Ugarte, and fitness tests ahead of Arsenal.', targetSlide: 2 }
                 ],
                 fixtures: [
                     { id: '', comp: 'Premier League', title: 'vs Arsenal (A)', date: 'Sun, Dec 20', iso: '2026-12-20T16:30:00Z' },
@@ -373,8 +376,8 @@
                 ],
                 nextMatch: { id: '', comp: 'Copa del Rey • R32', opp: 'vs Real Ávila CF (Away)', dateLabel: 'Thu, Dec 17 • 20:00 GMT • Estadio Adolfo Suárez', iso: '2026-12-17T20:00:00Z' },
                 relatedContext: [
-                    { title: 'Copa del Rey Tonight vs Real Ávila CF', detail: 'Single-leg Round of 32 tie kicks off at 20:00 GMT today; countdown rolls automatically to the next fixture once finished.' },
-                    { title: 'Supercopa & Champions League Run', detail: 'Semi-final against Real Sociedad on Feb 3 in Istanbul plus UCL league phase.' }
+                    { title: 'Copa del Rey Tonight vs Real Ávila CF', detail: 'Single-leg Round of 32 tie kicks off at 20:00 GMT today; countdown rolls automatically to the next fixture once finished.', targetSlide: 0 },
+                    { title: 'Injury & Fitness Absences', detail: 'View Raúl Asencio, Dean Huijsen, Éder Militão, and current squad fitness statuses.', targetSlide: 2 }
                 ],
                 fixtures: [
                     { id: '', comp: 'Copa del Rey • R32', title: 'vs Real Ávila CF (A)', date: 'Thu, Dec 17 • 20:00', iso: '2026-12-17T20:00:00Z' },
@@ -431,8 +434,8 @@
                 lastFinal: 'FINAL: LAL 121 – 118 MIN (Dec 17)',
                 nextMatch: { id: '', comp: 'NBA Regular Season', opp: 'vs Los Angeles Lakers (H)', dateLabel: 'Sat, Dec 19 • 01:00 GMT • Target Center', iso: '2026-12-19T01:00:00Z' },
                 relatedContext: [
-                    { title: 'Anthony Edwards Recovery', detail: 'Targeting a mid-to-late January return while the Wolves push in the Western Conference.' },
-                    { title: 'Western Conference Push', detail: 'Live schedule, box scores, and standings synced from ESPN.' }
+                    { title: 'Anthony Edwards & Roster Status', detail: 'Targeting a mid-to-late January return while the Wolves push in the Western Conference.', targetSlide: 2 },
+                    { title: 'Upcoming NBA Schedule', detail: 'Check upcoming matchups against the Lakers, Warriors, Mavericks, and Thunder.', targetSlide: 0 }
                 ],
                 fixtures: [
                     { id: '', comp: 'NBA', title: 'vs Los Angeles Lakers (H)', date: 'Sat, Dec 19 • 01:00', iso: '2026-12-19T01:00:00Z' },
@@ -539,7 +542,7 @@
         }
 
         /* ============================================================================
-         * 5. LIVE ESPN SYNC
+         * 5. LIVE ESPN SYNC (FULL 20-CLUB PL & FULL UCL PARSING)
          * ============================================================================ */
         function getStatVal(stats, names, fallback = '0') {
             if (!Array.isArray(stats)) return fallback;
@@ -547,17 +550,37 @@
             return found ? (found.displayValue !== undefined ? found.displayValue : String(found.value)) : fallback;
         }
 
+        function collectStandingsEntries(node, out = []) {
+            if (!node || typeof node !== 'object') return out;
+            if (node.standings && Array.isArray(node.standings.entries)) {
+                out.push(...node.standings.entries);
+            }
+            if (Array.isArray(node.entries)) {
+                out.push(...node.entries);
+            }
+            if (Array.isArray(node.children)) {
+                node.children.forEach(ch => collectStandingsEntries(ch, out));
+            }
+            return out;
+        }
+
         async function syncStandingsForLeague(sport, league, teamKeyToHighlight) {
             try {
                 const url = `https://site.api.espn.com/apis/site/v2/sports/${sport}/${league}/standings`;
                 const data = await espnFetch(url);
-                const entries = (data.children && data.children[0] && data.children[0].standings && data.children[0].standings.entries)
-                    || (data.standings && data.standings.entries) || [];
-                if (!entries.length) return null;
+                const rawEntries = collectStandingsEntries(data, []);
+                if (!rawEntries.length) return null;
 
-                return entries.map((e, idx) => {
+                const seenClubs = new Set();
+                const parsed = [];
+
+                rawEntries.forEach((e, idx) => {
                     const teamName = (e.team && (e.team.shortDisplayName || e.team.displayName)) || 'Club';
                     const teamId = e.team && String(e.team.id);
+                    const dedupKey = `${teamId || ''}|${teamName.toLowerCase()}`;
+                    if (seenClubs.has(dedupKey)) return;
+                    seenClubs.add(dedupKey);
+
                     const isNBA = sport === 'basketball';
                     const w = getStatVal(e.stats, ['wins', 'W'], '0');
                     const d = isNBA ? '—' : getStatVal(e.stats, ['ties', 'draws', 'D'], '0');
@@ -573,8 +596,14 @@
                         : getStatVal(e.stats, ['points', 'P', 'PTS'], '0');
                     const rank = parseInt(getStatVal(e.stats, ['rank', 'playoffSeed'], String(idx + 1)), 10) || (idx + 1);
                     const hl = teamKeyToHighlight ? teamId === ESPN_CONFIG[teamKeyToHighlight].teamId : false;
-                    return { pos: rank, club: teamName, p, w, d, l, gf, ga, gd, pts, isNBA, hl, key: teamId === '86' ? 'rm' : teamId === '360' ? 'mu' : '' };
-                }).sort((a, b) => a.pos - b.pos);
+
+                    parsed.push({
+                        pos: rank, club: teamName, p, w, d, l, gf, ga, gd, pts, isNBA, hl,
+                        key: teamId === '86' ? 'rm' : teamId === '360' ? 'mu' : ''
+                    });
+                });
+
+                return parsed.sort((a, b) => a.pos - b.pos);
             } catch { return null; }
         }
 
@@ -645,6 +674,8 @@
                     if (key !== 'rm') {
                         const first = futureSorted[0];
                         t.nextMatch = { id: first.id, comp: first.comp, opp: first.title, dateLabel: `${first.date} • ${new Date(first.iso).toUTCString().slice(17, 22)} GMT`, iso: first.iso };
+                    } else if (!t.nextMatch.id && futureSorted[0]) {
+                        t.nextMatch.id = futureSorted[0].id;
                     }
                 }
                 if (past.length) {
@@ -765,28 +796,104 @@
         }
 
         /* ============================================================================
-         * 6. MATCH CENTER MODAL
+         * 6. MATCH CENTER MODAL (AUTO-SYNC + LINEUPS/SUBS + INJURIES)
          * ============================================================================ */
-        async function openMatchModal(teamKey, eventId, fallbackTitle = 'Match Details') {
+        async function resolveEventIdIfMissing(teamKey, fallbackTitle = '') {
+            const cfg = ESPN_CONFIG[teamKey];
+            const t = TEAMS[teamKey];
+            try {
+                const sched = await espnFetch(`https://site.api.espn.com/apis/site/v2/sports/${cfg.sport}/${cfg.league}/teams/${cfg.teamId}/schedule`);
+                const events = sched.events || [];
+                const q = fallbackTitle.toLowerCase();
+                const exact = events.find(ev => q && (ev.name || ev.shortName || '').toLowerCase().includes(q.replace(/^vs\s+/i, '').replace(/\s*\([ha]\)$/i, '').trim()));
+                if (exact && exact.id) return exact.id;
+                const upcoming = events.find(ev => {
+                    const st = ev.competitions && ev.competitions[0] && ev.competitions[0].status && ev.competitions[0].status.type && ev.competitions[0].status.type.state;
+                    return st !== 'post';
+                });
+                if (upcoming && upcoming.id) return upcoming.id;
+                if (events[0] && events[0].id) return events[0].id;
+            } catch {}
+            return t.nextMatch.id || '';
+        }
+
+        function extractLineupsFromSummary(sum) {
+            const rosters = sum.rosters || [];
+            const lineups = [];
+            rosters.forEach(r => {
+                const clubName = (r.team && (r.team.shortDisplayName || r.team.displayName || r.team.abbreviation)) || 'Team';
+                const starters = [];
+                const bench = [];
+                (r.roster || []).forEach(p => {
+                    const name = (p.athlete && (p.athlete.shortName || p.athlete.displayName)) || 'Player';
+                    const pos = (p.position && p.position.abbreviation) || '';
+                    const jersey = p.jersey ? `#${p.jersey}` : '';
+                    const entry = `${jersey} ${name}${pos ? ` (${pos})` : ''}`.trim();
+                    if (p.starter) starters.push(entry);
+                    else bench.push(entry);
+                });
+                if (starters.length || bench.length) {
+                    lineups.push({ clubName, starters, bench });
+                }
+            });
+            return lineups;
+        }
+
+        async function openMatchModal(teamKey, eventId, fallbackTitle = 'Match Details', forceSync = false) {
             const modal = document.getElementById('matchModal');
             const body = document.getElementById('matchModalBody');
+            const syncBtn = document.getElementById('modalSyncNowBtn');
             if (!modal || !body) return;
-            modal.classList.remove('hidden'); modal.classList.add('flex');
-            body.innerHTML = `<div class="py-6 text-center text-[#8b949e]">Loading live summary for <strong class="text-[#f0f6fc]">${fallbackTitle}</strong>…</div>`;
 
-            if (!eventId) {
-                body.innerHTML = `<div class="mp-nested rounded-xl p-3 text-center text-[#8b949e]">Fixture preview for <strong class="text-[#f0f6fc]">${fallbackTitle}</strong>. Tap <strong class="text-[#f0f6fc]">Sync All Live</strong> to load ESPN event box scores.</div>`;
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+            body.innerHTML = `<div class="py-6 text-center text-[#8b949e]">Syncing match center for <strong class="text-[#f0f6fc]">${fallbackTitle}</strong>…</div>`;
+
+            let resolvedId = eventId;
+            if (!resolvedId || forceSync) {
+                await syncTeamFullData(teamKey);
+                resolvedId = await resolveEventIdIfMissing(teamKey, fallbackTitle);
+            }
+
+            if (syncBtn) {
+                syncBtn.onclick = () => openMatchModal(teamKey, resolvedId, fallbackTitle, true);
+            }
+
+            const t = TEAMS[teamKey];
+            const injuriesHTML = `
+                <div class="space-y-1.5">
+                    <p class="text-[10px] font-bold uppercase text-[#8b949e]">${t.short} Injuries & Absences</p>
+                    <div class="space-y-1">
+                        ${(t.injuries || []).slice(0, 6).map(inj => `
+                            <div class="mp-nested rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+                                <span class="font-bold text-[#f0f6fc] truncate">${inj.player} <span class="text-[#8b949e] font-normal">• ${inj.issue}</span></span>
+                                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${getBadgeTone(inj.tone)}">${inj.status}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            if (!resolvedId) {
+                body.innerHTML = `
+                    <div class="mp-nested rounded-xl p-3 text-center space-y-1">
+                        <p class="text-xs font-extrabold text-[#f0f6fc]">${fallbackTitle}</p>
+                        <p class="text-[11px] text-[#8b949e]">No ESPN match ID found yet for this tie. Lineups & box score will populate once ESPN publishes the match sheet.</p>
+                    </div>
+                    ${injuriesHTML}
+                `;
                 return;
             }
+
             try {
                 const cfg = ESPN_CONFIG[teamKey];
-                const sum = await espnFetch(`https://site.api.espn.com/apis/site/v2/sports/${cfg.sport}/${cfg.league}/summary?event=${eventId}`);
+                const sum = await espnFetch(`https://site.api.espn.com/apis/site/v2/sports/${cfg.sport}/${cfg.league}/summary?event=${resolvedId}`);
                 const headerComp = sum.header && sum.header.competitions && sum.header.competitions[0];
                 const comps = headerComp ? headerComp.competitors : [];
                 const statusTxt = (headerComp && headerComp.status && headerComp.status.type && headerComp.status.type.detail) || 'Match Summary';
                 const venue = (sum.gameInfo && sum.gameInfo.venue && sum.gameInfo.venue.fullName) || 'Venue TBD';
                 const leaders = sum.leaders || [];
                 const boxTeams = (sum.boxscore && sum.boxscore.teams) || [];
+                const lineups = extractLineupsFromSummary(sum);
 
                 body.innerHTML = `
                     <div class="mp-nested rounded-xl p-3 text-center space-y-2">
@@ -796,6 +903,26 @@
                         </div>
                         <p class="text-[11px] text-[#8b949e]">${venue}</p>
                     </div>
+
+                    ${lineups.length ? `
+                        <div class="space-y-2">
+                            <p class="text-[10px] font-bold uppercase text-emerald-400">Starting XI & Substitutes</p>
+                            ${lineups.map(lu => `
+                                <div class="mp-nested rounded-xl p-2.5 space-y-1.5">
+                                    <p class="text-xs font-extrabold text-[#f0f6fc]">${lu.clubName}</p>
+                                    <p class="text-[10px] font-bold uppercase text-[#8b949e]">Starters (${lu.starters.length})</p>
+                                    <p class="text-[11px] text-[#f0f6fc] leading-relaxed">${lu.starters.length ? lu.starters.join(' · ') : 'Not announced yet'}</p>
+                                    <p class="text-[10px] font-bold uppercase text-[#8b949e] pt-1 border-t border-[#262c36]">Substitutes (${lu.bench.length})</p>
+                                    <p class="text-[11px] text-[#8b949e] leading-relaxed">${lu.bench.length ? lu.bench.join(' · ') : 'None listed'}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : `
+                        <div class="mp-nested rounded-xl p-2.5 text-[11px] text-[#8b949e]">
+                            <strong class="text-[#f0f6fc]">Starting XI / Substitutes:</strong> Not published yet by ESPN for this fixture.
+                        </div>
+                    `}
+
                     ${leaders.length ? `
                         <div class="space-y-1.5">
                             <p class="text-[10px] font-bold uppercase text-[#8b949e]">Top Performers</p>
@@ -807,6 +934,7 @@
                             `).join('')}
                         </div>
                     ` : ''}
+
                     ${boxTeams.length ? `
                         <div class="space-y-1.5">
                             <p class="text-[10px] font-bold uppercase text-[#8b949e]">Team Stats</p>
@@ -820,9 +948,14 @@
                             </div>
                         </div>
                     ` : ''}
+
+                    ${injuriesHTML}
                 `;
             } catch {
-                body.innerHTML = `<div class="mp-nested rounded-xl p-3 text-center text-amber-300">Unable to load live summary for this event right now.</div>`;
+                body.innerHTML = `
+                    <div class="mp-nested rounded-xl p-3 text-center text-amber-300">Unable to load live summary for this event right now.</div>
+                    ${injuriesHTML}
+                `;
             }
         }
         function closeMatchModal() {
@@ -831,7 +964,7 @@
         }
 
         /* ============================================================================
-         * 7. RENDERERS (CHRONOLOGICAL UPCOMING SLIDER, CLICKABLE STANDINGS, READER INSIGHT)
+         * 7. RENDERERS
          * ============================================================================ */
         function getUpcomingGamesList() {
             const items = [];
@@ -854,7 +987,6 @@
                     });
                 });
             });
-            // Sort chronologically across teams so clicking Next steps through upcoming games across teams
             items.sort((a, b) => a.ts - b.ts);
             return items;
         }
@@ -1049,14 +1181,27 @@
                 const entryTitle = `Story Insight: ${art.title}`;
                 const already = (TEAMS[teamKey].relatedContext || []).some(r => r.title === entryTitle);
                 if (!already) {
-                    const insightBody = `${art.body} — Competition: ${art.tag} • Published: ${art.date}. Key angle: monitor squad updates, upcoming fixtures, and standings impact in the ${TEAMS[teamKey].short} hub above.`;
+                    const insightBody = `${art.body} — Competition: ${art.tag} • Published: ${art.date}. Tap this card in the hub to jump straight to fixtures or open the full story.`;
                     TEAMS[teamKey].relatedContext = [
-                        { title: entryTitle, detail: insightBody, isReaderInsight: true },
+                        { title: entryTitle, detail: insightBody, isReaderInsight: true, articleId: art.id, targetSlide: 0 },
                         ...(TEAMS[teamKey].relatedContext || [])
                     ];
                 }
             }
             switchTab(teamKey);
+        }
+        function handleContextCardClick(teamKey, idx) {
+            const ctx = (TEAMS[teamKey].relatedContext || [])[idx];
+            if (!ctx) return;
+            if (ctx.articleId) {
+                openArticleReader(ctx.articleId);
+                return;
+            }
+            if (typeof ctx.targetSlide === 'number') {
+                activeSlideByTeam[teamKey] = ctx.targetSlide;
+                renderActiveView();
+                showToast(`Opened ${['Fixtures', 'Results', 'Injuries', 'Stats', 'Table', 'Transfers'][ctx.targetSlide] || 'Hub'}`, 'emerald');
+            }
         }
         window.addEventListener('popstate', () => { if (activeArticleId) closeArticleReader(true); });
 
@@ -1271,14 +1416,14 @@
                 </div>` : ''}
 
                 ${(t.relatedContext && t.relatedContext.length) ? `<div class="space-y-1.5 pt-2 border-t border-[#262c36]">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-[#8b949e] px-0.5">More Context & Related Updates</p>
-                    ${t.relatedContext.map(rc => `<div class="mp-nested rounded-xl p-2.5 space-y-1 ${rc.isReaderInsight ? 'border-emerald-500/40 bg-[#111917]' : ''}">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-[#8b949e] px-0.5">More Context & Related Updates (Tap to open)</p>
+                    ${t.relatedContext.map((rc, idx) => `<button type="button" onclick="handleContextCardClick('${key}', ${idx})" class="w-full text-left mp-nested rounded-xl p-2.5 space-y-1 hover:border-emerald-400/50 transition cursor-pointer ${rc.isReaderInsight ? 'border-emerald-500/40 bg-[#111917]' : ''}">
                         <div class="flex items-center justify-between gap-2">
                             <p class="text-xs font-bold ${rc.isReaderInsight ? 'text-emerald-300' : 'text-[#f0f6fc]'}">${rc.title}</p>
-                            ${rc.isReaderInsight ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/15 text-emerald-400">READER INSIGHT</span>` : ''}
+                            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0 ${rc.isReaderInsight ? 'bg-emerald-500/15 text-emerald-400' : 'bg-[#1c222b] text-[#8b949e]'}">${rc.articleId ? 'READ →' : 'OPEN →'}</span>
                         </div>
                         <p class="text-[11px] text-[#8b949e] leading-relaxed">${rc.detail}</p>
-                    </div>`).join('')}
+                    </button>`).join('')}
                 </div>` : ''}
             </section>`;
         }
