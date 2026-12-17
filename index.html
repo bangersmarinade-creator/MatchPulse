@@ -674,7 +674,7 @@
         function getCountdownText(iso) {
             if (!iso) return 'TBD';
             const diff = new Date(iso).getTime() - Date.now();
-            if (diff <= 0) return 'Starting / Done';
+            if (diff <= 0) return 'FT • Game Finished';
             const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
             return d > 0 ? `${d}d ${h}h ${m}m ${s}s` : `${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
         }
@@ -870,18 +870,24 @@
             (json.events || []).forEach(ev => {
                 const state = ev.status && ev.status.type ? ev.status.type.state : 'pre';
                 const comp = ev.competitions && ev.competitions[0];
-                if (!comp || !comp.competitors || state !== 'in') return;
+                if (!comp || !comp.competitors) return;
+                const isLive = state === 'in';
+                const isFinishedToday = state === 'post' && isTodayOrActiveISO(ev.date);
+                if (!isLive && !isFinishedToday) return;
+
                 const names = comp.competitors.map(c => `${c.team.abbreviation || ''} ${c.team.displayName || ''} ${c.team.shortDisplayName || ''}`).join(' ').toLowerCase();
                 if (cfg.match.some(m => names.includes(m.toLowerCase()))) {
                     const h = comp.competitors.find(c => c.homeAway === 'home') || comp.competitors[0];
                     const a = comp.competitors.find(c => c.homeAway === 'away') || comp.competitors[1];
                     out.push({
-                        id: ev.id, teamKey: key,
+                        id: ev.id,
+                        teamKey: key,
+                        isFinished: state === 'post',
                         homeShort: h.team.abbreviation || h.team.shortDisplayName || 'HME',
                         awayShort: a.team.abbreviation || a.team.shortDisplayName || 'AWY',
-                        homeScore: parseInt(h.score || '0', 10),
-                        awayScore: parseInt(a.score || '0', 10),
-                        statusLabel: (ev.status.type && ev.status.type.shortDetail) || 'LIVE'
+                        homeScore: parseInt((h.score && (h.score.displayValue ?? h.score)) || '0', 10),
+                        awayScore: parseInt((a.score && (a.score.displayValue ?? a.score)) || '0', 10),
+                        statusLabel: state === 'post' ? 'FT • Game Finished' : ((ev.status.type && ev.status.type.shortDetail) || 'LIVE')
                     });
                 }
             });
@@ -1815,7 +1821,7 @@
         }
 
         /* ============================================================================
-         * 7. RENDERERS (CURRENT MATCHES ON FRONT PAGE + AUTO-HIDE WHEN NONE)
+         * 7. RENDERERS (CURRENT MATCHES ON FRONT PAGE + DEDUPLICATED UPCOMING)
          * ============================================================================ */
         function getCurrentOrTodayMatches() {
             const items = [];
@@ -1823,18 +1829,18 @@
 
             liveGames.forEach(g => {
                 const t = TEAMS[g.teamKey];
-                const k = `live|${g.teamKey}|${g.homeShort}|${g.awayShort}`;
+                const k = `match|${g.teamKey}|${g.homeShort}|${g.awayShort}`;
                 if (seen.has(k)) return;
                 seen.add(k);
                 items.push({
                     teamKey: g.teamKey,
                     short: t ? t.short : g.teamKey.toUpperCase(),
                     badgeClass: t ? t.badgeClass : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
-                    accentText: t ? t.accentText : 'text-emerald-400',
+                    accentText: g.isFinished ? 'text-emerald-400' : (t ? t.accentText : 'text-emerald-400'),
                     id: g.id || '',
-                    comp: 'LIVE NOW',
+                    comp: g.isFinished ? 'FULL TIME' : 'LIVE NOW',
                     title: `${g.homeShort} ${g.homeScore} – ${g.awayScore} ${g.awayShort}`,
-                    sub: g.statusLabel || 'LIVE',
+                    sub: g.statusLabel || (g.isFinished ? 'FT • Game Finished' : 'LIVE'),
                     iso: ''
                 });
             });
@@ -1843,8 +1849,11 @@
                 const t = TEAMS[key];
                 const nm = t.nextMatch;
                 if (nm && nm.iso && isTodayOrActiveISO(nm.iso)) {
-                    const alreadyLive = items.some(it => it.teamKey === key && it.comp === 'LIVE NOW');
-                    if (alreadyLive) return;
+                    const alreadyListed = Array.from(seen).some(s => s.startsWith(`match|${key}|`));
+                    if (alreadyListed) return;
+
+                    const isPast = new Date(nm.iso).getTime() <= Date.now();
+                    const latestResult = !isPast && t.results && t.results[0] ? t.results[0] : null;
                     const k = `today|${key}|${nm.opp}|${nm.iso}`;
                     if (!seen.has(k)) {
                         seen.add(k);
@@ -1853,11 +1862,11 @@
                             short: t.short,
                             badgeClass: t.badgeClass,
                             accentText: t.accentText,
-                            id: nm.id || '',
-                            comp: nm.comp || "Today's Match",
-                            title: nm.opp,
-                            sub: getCountdownText(nm.iso),
-                            iso: nm.iso
+                            id: (isPast && nm.id) ? nm.id : (latestResult && latestResult.id) || nm.id || '',
+                            comp: isPast ? 'FT • Game Finished' : (nm.comp || "Today's Match"),
+                            title: isPast && latestResult ? `${nm.opp} (${latestResult.score})` : nm.opp,
+                            sub: isPast ? 'FT • Game Finished' : getCountdownText(nm.iso),
+                            iso: isPast ? '' : nm.iso
                         });
                     }
                 }
@@ -1903,6 +1912,13 @@
         function getUpcomingGamesList() {
             const items = [];
             const seen = new Set();
+
+            const makeDedupKey = (teamKey, opp, iso) => {
+                const tokens = normalizeTeamTokens(opp).sort().join('-');
+                const dayKey = iso ? new Date(iso).toISOString().slice(0, 10) : 'tbd';
+                return `${teamKey}|${tokens}|${dayKey}`;
+            };
+
             ['rm', 'tw', 'mu'].forEach(key => {
                 const t = TEAMS[key];
                 const candidates = [
@@ -1911,7 +1927,7 @@
                 ];
                 candidates.forEach(c => {
                     if (!isFutureISO(c.iso)) return;
-                    const k = `${key}|${c.comp}|${c.opp}|${c.when}`;
+                    const k = makeDedupKey(key, c.opp, c.iso);
                     if (seen.has(k)) return;
                     seen.add(k);
                     const ts = c.iso ? new Date(c.iso).getTime() : Number.MAX_SAFE_INTEGER;
@@ -1921,6 +1937,7 @@
                     });
                 });
             });
+
             items.sort((a, b) => a.ts - b.ts);
             return items;
         }
@@ -2217,7 +2234,7 @@
                             const t = TEAMS[item.team];
                             return `<article class="mp-card ${t.accentBorder} rounded-2xl p-3.5 space-y-2">
                                 <div class="flex items-center justify-between">
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.badgeClass}">${t.short}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.badgeClass}">${item.short}</span>
                                     <span class="text-[10px] font-bold text-[#8b949e]">${item.tag}</span>
                                 </div>
                                 <h3 onclick="openArticleReader('${item.id}')" class="text-sm font-extrabold leading-snug cursor-pointer hover:text-emerald-400">${item.title}</h3>
