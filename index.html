@@ -178,8 +178,8 @@
             </div>
         </header>
 
-        <!-- Primary Navigation -->
-        <nav aria-label="Team navigation" id="mainNavTabs" class="grid grid-cols-4 gap-1.5 w-full min-w-0"></nav>
+        <!-- Primary Navigation (All, MUN, RMA, MIN, Acca) -->
+        <nav aria-label="Team navigation" id="mainNavTabs" class="grid grid-cols-5 gap-1 w-full min-w-0"></nav>
 
         <!-- Active View -->
         <main id="activeView" class="min-w-0"></main>
@@ -627,6 +627,71 @@
             }
         };
 
+        /* ============================================================================
+         * ACCUMULATOR BET TIPS DATA (SEPARATE TAB)
+         * ============================================================================ */
+        const ACCA_SLIPS = [
+            {
+                id: 'slip-safe',
+                title: '4-Fold Cross-League Banker',
+                tier: 'Safe / Core',
+                tone: 'emerald',
+                legs: [
+                    'Bayern Munich to beat Werder Bremen (Bundesliga • Fri, Dec 18)',
+                    'Inter Milan to beat Lecce (Serie A • Fri, Dec 18)',
+                    'Manchester City to beat Hull City (Premier League • Sat, Dec 19)',
+                    'FC Barcelona to beat Real Sociedad (La Liga • Sat, Dec 19)'
+                ]
+            },
+            {
+                id: 'slip-goals',
+                title: 'Weekend Goals & BTTS Treble',
+                tier: 'Balanced',
+                tone: 'sky',
+                legs: [
+                    'Liverpool vs Tottenham — BTTS Yes (Premier League • Sat, Dec 19)',
+                    'Bayer Leverkusen vs Eintracht Frankfurt — BTTS Yes (Bundesliga • Sat, Dec 19)',
+                    'Atalanta vs Napoli — BTTS Yes (Serie A • Sun, Dec 20)'
+                ]
+            },
+            {
+                id: 'slip-sunday',
+                title: 'Sunday Heavyweight Multi',
+                tier: 'Higher Risk',
+                tone: 'amber',
+                legs: [
+                    'Arsenal vs Man Utd — Arsenal Win or Double Chance + Goals (PL • Sun, Dec 20)',
+                    'Real Madrid to win at Deportivo (La Liga • Sun, Dec 20)',
+                    'RB Leipzig vs Dortmund — Over 2.5 Goals (Bundesliga • Sat, Dec 19)'
+                ]
+            }
+        ];
+
+        const ACCA_MATCH_TIPS = [
+            // Premier League
+            { comp: 'pl', compLabel: 'Premier League', date: 'Sat, Dec 19 • 15:00 GMT', fixture: 'Man City vs Hull City', tip: 'Man City Win & Over 1.5 Goals', risk: 'Low', tone: 'emerald', note: 'Strong home-favorite spot at the Etihad to anchor weekend multis.' },
+            { comp: 'pl', compLabel: 'Premier League', date: 'Sat, Dec 19 • 17:30 GMT', fixture: 'Liverpool vs Tottenham', tip: 'BTTS - Yes / Over 2.5 Goals', risk: 'Medium', tone: 'sky', note: 'High-profile clash at Anfield with attacking quality on both sides.' },
+            { comp: 'pl', compLabel: 'Premier League', date: 'Sun, Dec 20 • 16:30 GMT', fixture: 'Arsenal vs Man Utd', tip: 'Arsenal Win or Double Chance + Goals', risk: 'Medium', tone: 'amber', note: 'Form split favors the hosts at the Emirates; check defensive fitness.' },
+            { comp: 'pl', compLabel: 'Premier League', date: 'Mon, Dec 21 • 20:00 GMT', fixture: 'Chelsea vs Aston Villa', tip: 'BTTS - Yes', risk: 'Medium', tone: 'sky', note: 'Both teams enter off high-scoring outings.' },
+            // La Liga
+            { comp: 'laliga', compLabel: 'La Liga', date: 'Sat, Dec 19 • 20:00 GMT', fixture: 'FC Barcelona vs Real Sociedad', tip: 'Barcelona Win', risk: 'Low', tone: 'emerald', note: 'Popular banker leg after Barcelona’s recent attacking surge.' },
+            { comp: 'laliga', compLabel: 'La Liga', date: 'Sat, Dec 19 • 17:30 GMT', fixture: 'Osasuna vs Villarreal', tip: 'Villarreal Double Chance (X2)', risk: 'Medium', tone: 'sky', note: 'Villarreal have been sharp in recent rounds.' },
+            { comp: 'laliga', compLabel: 'La Liga', date: 'Sun, Dec 20 • 15:15 GMT', fixture: 'Celta Vigo vs Atlético Madrid', tip: 'BTTS - Yes', risk: 'Medium', tone: 'amber', note: 'Atlético have featured in open scorelines recently.' },
+            { comp: 'laliga', compLabel: 'La Liga', date: 'Sun, Dec 20 • 20:00 GMT', fixture: 'Deportivo vs Real Madrid', tip: 'Real Madrid Win', risk: 'Low', tone: 'emerald', note: 'Strong away leg for Sunday La Liga accumulators.' },
+            // Bundesliga
+            { comp: 'bundesliga', compLabel: 'Bundesliga', date: 'Fri, Dec 18 • 19:30 GMT', fixture: 'Bayern Munich vs Werder Bremen', tip: 'Bayern Win & Over 2.5 Goals', risk: 'Low', tone: 'emerald', note: 'Friday night opener at the Allianz Arena.' },
+            { comp: 'bundesliga', compLabel: 'Bundesliga', date: 'Sat, Dec 19 • 14:30 GMT', fixture: 'Leverkusen vs Eintracht Frankfurt', tip: 'BTTS - Yes', risk: 'Medium', tone: 'sky', note: 'Two attacking German sides.' },
+            { comp: 'bundesliga', compLabel: 'Bundesliga', date: 'Sat, Dec 19 • 17:30 GMT', fixture: 'RB Leipzig vs Borussia Dortmund', tip: 'Over 2.5 Goals', risk: 'Medium', tone: 'amber', note: 'Saturday evening clash with high attacking ceiling.' },
+            // Serie A
+            { comp: 'seriea', compLabel: 'Serie A', date: 'Fri, Dec 18 • 19:45 GMT', fixture: 'Lecce vs Inter Milan', tip: 'Inter Milan Win', risk: 'Low', tone: 'emerald', note: 'Key Friday night Serie A leg.' },
+            { comp: 'seriea', compLabel: 'Serie A', date: 'Sat, Dec 19 • 17:00 GMT', fixture: 'AC Milan vs Como 1907', tip: 'AC Milan Win', risk: 'Low', tone: 'emerald', note: 'Milan return to San Siro against promoted opposition.' },
+            { comp: 'seriea', compLabel: 'Serie A', date: 'Sat, Dec 19 • 19:45 GMT', fixture: 'AS Roma vs Juventus', tip: 'Double Chance (Roma or Juve)', risk: 'Medium', tone: 'amber', note: 'Safer than picking a straight winner at the Olimpico.' },
+            { comp: 'seriea', compLabel: 'Serie A', date: 'Sun, Dec 20 • 19:45 GMT', fixture: 'Atalanta vs Napoli', tip: 'BTTS - Yes', risk: 'Medium', tone: 'sky', note: 'Heavyweight Sunday night closer in Bergamo.' },
+            // UCL & World Cup / Global Club
+            { comp: 'ucl', compLabel: 'UEFA Champions League', date: 'Resumes Tue, Jan 19, 2027', fixture: 'Matchday 7 League Phase', tip: 'Monitor Pre-Match Odds & Team News', risk: 'Upcoming', tone: 'sky', note: 'No live UCL fixtures this weekend; MD7 resumes in January.' },
+            { comp: 'world', compLabel: 'World Cup & Club', date: 'Next Cycle', fixture: '2026 FIFA World Cup', tip: 'Concluded Jul 19, 2026', risk: 'Archive', tone: 'amber', note: 'Tournament concluded; track domestic cups and global club friendlies here.' }
+        ];
+
         function mergeAndCapFiveResults(teamKey, newFinishedList = []) {
             const t = TEAMS[teamKey];
             const existing = Array.isArray(t.results) ? t.results : [];
@@ -688,6 +753,7 @@
          * 4. UI STATE
          * ============================================================================ */
         let activeTab = 'all';
+        let activeAccaFilter = 'all';
         let activeNewsFilter = 'all';
         let newsSearchQuery = '';
         let activeArticleId = null;
@@ -2323,10 +2389,86 @@
 
         function renderNavTabs() {
             const nav = document.getElementById('mainNavTabs'); if (!nav) return;
-            const tabs = [{ key: 'all', label: 'All', crest: '' }, { key: 'mu', label: 'MUN', crest: getCrestHTML('mu') }, { key: 'rm', label: 'RMA', crest: getCrestHTML('rm') }, { key: 'tw', label: 'MIN', crest: getCrestHTML('tw') }];
-            nav.innerHTML = tabs.map(t => `<button onclick="switchTab('${t.key}')" class="flex items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-xs font-extrabold transition active:scale-95 whitespace-nowrap ${activeTab === t.key && !activeArticleId ? 'bg-[#f0f6fc] text-[#0d1015] border border-white' : 'mp-pill-inactive'}">
-                ${t.crest ? `<span class="w-4 h-4 shrink-0 flex items-center justify-center overflow-hidden rounded-full">${t.crest}</span>` : ''}<span>${t.label}</span>
+            const tabs = [
+                { key: 'all', label: 'All', crest: '' },
+                { key: 'mu', label: 'MUN', crest: getCrestHTML('mu') },
+                { key: 'rm', label: 'RMA', crest: getCrestHTML('rm') },
+                { key: 'tw', label: 'MIN', crest: getCrestHTML('tw') },
+                { key: 'acca', label: 'Acca', crest: '' }
+            ];
+            nav.innerHTML = tabs.map(t => `<button onclick="switchTab('${t.key}')" class="flex items-center justify-center gap-1 px-1.5 py-2 rounded-xl text-[11px] font-extrabold transition active:scale-95 whitespace-nowrap ${activeTab === t.key && !activeArticleId ? 'bg-[#f0f6fc] text-[#0d1015] border border-white' : 'mp-pill-inactive'}">
+                ${t.crest ? `<span class="w-3.5 h-3.5 shrink-0 flex items-center justify-center overflow-hidden rounded-full">${t.crest}</span>` : ''}<span>${t.label}</span>
             </button>`).join('');
+        }
+
+        function setAccaFilter(f) { activeAccaFilter = f; renderActiveView(); }
+
+        function renderAccaTab() {
+            const filterPills = [
+                { id: 'all', label: 'All' },
+                { id: 'pl', label: 'PL' },
+                { id: 'laliga', label: 'La Liga' },
+                { id: 'bundesliga', label: 'Bundesliga' },
+                { id: 'seriea', label: 'Serie A' },
+                { id: 'ucl', label: 'UCL' },
+                { id: 'world', label: 'World / Club' }
+            ];
+
+            const visibleTips = activeAccaFilter === 'all'
+                ? ACCA_MATCH_TIPS
+                : ACCA_MATCH_TIPS.filter(t => t.comp === activeAccaFilter);
+
+            return `<div class="space-y-3 min-w-0">
+                <section class="mp-card border-t-2 border-t-emerald-400 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-extrabold text-emerald-400">Football Accumulators</h2>
+                            <p class="text-[11px] text-[#8b949e]">Multi-league weekend picks • Dec 18–21, 2026</p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 uppercase">Acca Hub</span>
+                    </div>
+
+                    <div class="space-y-2">
+                        ${ACCA_SLIPS.map(slip => `
+                            <div class="mp-nested rounded-xl p-3 space-y-1.5 border ${slip.tone === 'emerald' ? 'border-emerald-500/30' : slip.tone === 'sky' ? 'border-sky-400/30' : 'border-amber-400/30'}">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-xs font-extrabold text-[#f0f6fc]">${slip.title}</p>
+                                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${getBadgeTone(slip.tone)}">${slip.tier}</span>
+                                </div>
+                                <ul class="space-y-1 text-[11px] text-[#c9d1d9] list-disc pl-4">
+                                    ${slip.legs.map(leg => `<li>${leg}</li>`).join('')}
+                                </ul>
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+
+                <section class="mp-card rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-sm font-extrabold text-[#f0f6fc]">League & Cup Breakdown</h3>
+                        <span class="text-[10px] text-[#8b949e]">${visibleTips.length} selections</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                        ${filterPills.map(p => `<button type="button" onclick="setAccaFilter('${p.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${activeAccaFilter === p.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${p.label}</button>`).join('')}
+                    </div>
+                    <div class="space-y-2">
+                        ${visibleTips.map(item => `
+                            <div class="mp-nested rounded-xl p-3 space-y-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[10px] font-bold uppercase text-[#8b949e] truncate">${item.compLabel} • ${item.date}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase shrink-0 ${getBadgeTone(item.tone)}">${item.risk}</span>
+                                </div>
+                                <p class="text-xs font-extrabold text-[#f0f6fc]">${item.fixture}</p>
+                                <p class="text-xs font-bold text-emerald-300">${item.tip}</p>
+                                <p class="text-[11px] text-[#8b949e] leading-snug">${item.note}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="mp-nested rounded-xl px-3 py-2 text-[10px] text-[#8b949e] leading-snug">
+                        <strong class="text-[#f0f6fc]">Disclaimer:</strong> Informational accumulator ideas only, not financial or betting advice. Always confirm starting XIs and gamble responsibly.
+                    </div>
+                </section>
+            </div>`;
         }
 
         function openArticleReader(id) { activeArticleId = id; window.history.pushState({ mpReader: true }, ''); renderNavTabs(); renderActiveView(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -2698,7 +2840,13 @@
 
         function renderActiveView() {
             const el = document.getElementById('activeView'); if (!el) return;
-            el.innerHTML = activeArticleId ? renderArticleReaderView() : activeTab === 'all' ? renderAllTab() : renderTeamTab(activeTab);
+            el.innerHTML = activeArticleId
+                ? renderArticleReaderView()
+                : activeTab === 'all'
+                    ? renderAllTab()
+                    : activeTab === 'acca'
+                        ? renderAccaTab()
+                        : renderTeamTab(activeTab);
         }
 
         function switchTab(k) { activeArticleId = null; activeTab = k; renderNavTabs(); renderActiveView(); }
@@ -2755,7 +2903,7 @@
                             if (el) el.textContent = getCountdownText(g.iso);
                         }
                     });
-                } else if (activeTab !== 'all' && !activeArticleId && TEAMS[activeTab]) {
+                } else if (activeTab !== 'all' && activeTab !== 'acca' && !activeArticleId && TEAMS[activeTab]) {
                     const cd = document.getElementById('teamCd-' + activeTab);
                     if (cd) cd.textContent = getCountdownText(TEAMS[activeTab].nextMatch.iso);
                 }
