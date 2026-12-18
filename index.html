@@ -697,6 +697,7 @@
         let transferFilterByTeam = { mu: 'all', rm: 'all', tw: 'all' };
         let expandedContextByTeam = { mu: null, rm: null, tw: null };
         let expandedClubRowKey = null;
+        let fullTableExpandedById = {};
         let alertEnabledByTeam = { mu: true, rm: true, tw: true };
         let standingsExpanded = { epl: false, laliga: false, ucl: false, cdr: false, supercopa: false, facup: false, nba: false };
         let wireIndex = 0, wireExpanded = true, isPaused = false, splashDismissed = false;
@@ -834,7 +835,7 @@
 
                     parsed.push({
                         pos: rank, club: teamName, p, w, d, l, gf, ga, gd, pts, isNBA, hl,
-                        key: teamId === '86' ? 'rm' : teamId === '360' ? 'mu' : ''
+                        key: teamId === '86' ? 'rm' : teamId === '360' ? 'mu' : teamId === '16' ? 'tw' : ''
                     });
                 });
 
@@ -2211,11 +2212,56 @@
             renderActiveView();
         }
 
+        function toggleFullTableView(tableId) {
+            fullTableExpandedById[tableId] = !fullTableExpandedById[tableId];
+            renderActiveView();
+        }
+
+        function isHighlightedClubRow(row, preferredKey = '') {
+            if (row && row.hl) return true;
+            if (preferredKey && row && row.key === preferredKey) return true;
+            const clubLow = ((row && row.club) || '').toLowerCase();
+            if (preferredKey === 'mu' && (clubLow.includes('man utd') || clubLow.includes('manchester united'))) return true;
+            if (preferredKey === 'rm' && clubLow.includes('real madrid')) return true;
+            if (preferredKey === 'tw' && clubLow.includes('timberwolves')) return true;
+            if (!preferredKey && row && ['mu', 'rm', 'tw'].includes(row.key)) return true;
+            return false;
+        }
+
+        function getCollapsedTableRows(list, preferredKey = '') {
+            const topFive = list.slice(0, 5);
+            const topFiveSet = new Set(topFive);
+            const hlIndex = list.findIndex(r => isHighlightedClubRow(r, preferredKey));
+            if (hlIndex >= 0 && !topFiveSet.has(list[hlIndex])) {
+                return {
+                    rowsToShow: [...topFive, list[hlIndex]],
+                    hasGapBeforeHl: hlIndex > 5
+                };
+            }
+            return {
+                rowsToShow: topFive,
+                hasGapBeforeHl: false
+            };
+        }
+
         function renderFixedTableHTML(rows, opts = {}) {
-            const { tableId = 'tbl' } = opts;
+            const { tableId = 'tbl', preferredKey = '' } = opts;
             const list = Array.isArray(rows) ? rows : [];
+            const isExpanded = !!fullTableExpandedById[tableId];
+            const canCollapse = list.length > 5;
+            const { rowsToShow, hasGapBeforeHl } = (!canCollapse || isExpanded)
+                ? { rowsToShow: list, hasGapBeforeHl: false }
+                : getCollapsedTableRows(list, preferredKey);
+
             return `
-                <p class="text-[10px] text-[#8b949e] mb-1 px-0.5">Full table (${list.length} clubs) • Tap any club for W/D/L & Goals</p>
+                <div class="flex items-center justify-between gap-2 mb-1 px-0.5">
+                    <p class="text-[10px] text-[#8b949e] truncate">${isExpanded || !canCollapse ? `Full table (${list.length} clubs)` : `Top 5 + team (${list.length} total)`} • Tap club for details</p>
+                    ${canCollapse ? `
+                        <button type="button" onclick="toggleFullTableView('${tableId}')" class="px-2 py-0.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-emerald-300 shrink-0 transition active:scale-95">
+                            ${isExpanded ? 'Collapse ▲' : `Full (${list.length}) ▼`}
+                        </button>
+                    ` : ''}
+                </div>
                 <div class="mp-nested rounded-xl overflow-hidden w-full">
                     <table class="w-full table-fixed border-collapse text-[11px] tabular-nums">
                         <colgroup><col style="width:10%;"><col style="width:46%;"><col style="width:14%;"><col style="width:15%;"><col style="width:15%;"></colgroup>
@@ -2223,12 +2269,19 @@
                             <tr><th class="text-center p-1.5">#</th><th class="text-left p-1.5">Club</th><th class="text-center p-1.5">P/Rec</th><th class="text-center p-1.5">GD</th><th class="text-right p-1.5">Pts</th></tr>
                         </thead>
                         <tbody>
-                            ${list.map((r, i) => {
+                            ${rowsToShow.map((r, i) => {
                                 const rk = `${tableId}-${r.pos}-${i}`;
                                 const isOpen = expandedClubRowKey === rk;
                                 const isBball = !!r.isNBA;
+                                const isHl = isHighlightedClubRow(r, preferredKey);
+                                const showGapRow = hasGapBeforeHl && i === rowsToShow.length - 1;
                                 return `
-                                    <tr onclick="toggleClubRowDetail('${rk}')" class="cursor-pointer border-b border-[#262c36]/60 ${r.hl ? 'bg-[#1f2937] text-white font-extrabold' : 'text-[#c9d1d9] hover:bg-[#161b22]/70'}">
+                                    ${showGapRow ? `
+                                        <tr class="bg-[#0d1015]/80 border-b border-dashed border-[#262c36]">
+                                            <td colspan="5" class="text-center py-1 text-[9px] font-bold uppercase tracking-wider text-[#8b949e]">• • • Position #${r.pos} • • •</td>
+                                        </tr>
+                                    ` : ''}
+                                    <tr onclick="toggleClubRowDetail('${rk}')" class="cursor-pointer border-b border-[#262c36]/60 ${isHl ? 'bg-[#1f2937] text-white font-extrabold' : 'text-[#c9d1d9] hover:bg-[#161b22]/70'}">
                                         <td class="text-center p-1.5 font-bold">${r.pos}</td>
                                         <td class="p-1.5 truncate">${r.club} <span class="text-[9px] text-[#8b949e]">${isOpen ? '▲' : '▾'}</span></td>
                                         <td class="text-center p-1.5">${r.p}</td>
@@ -2315,13 +2368,13 @@
             const currentMatchesSection = renderCurrentMatchesFrontPage();
 
             const standingsRows = [
-                { id: 'epl', dot: 'bg-red-500', title: 'Premier League', sub: 'Full Table', body: renderFixedTableHTML(TEAMS.mu.table, { tableId: 'all-epl' }) },
-                { id: 'laliga', dot: 'bg-amber-400', title: 'La Liga', sub: 'Full Table', body: renderFixedTableHTML(TEAMS.rm.table, { tableId: 'all-laliga' }) },
-                { id: 'ucl', dot: 'bg-slate-200', title: 'UEFA Champions League', sub: 'Full Phase Table', body: renderFixedTableHTML(UCL_TABLE, { tableId: 'all-ucl' }) },
+                { id: 'epl', dot: 'bg-red-500', title: 'Premier League', sub: 'Top 5 + MUN', body: renderFixedTableHTML(TEAMS.mu.table, { tableId: 'all-epl', preferredKey: 'mu' }) },
+                { id: 'laliga', dot: 'bg-amber-400', title: 'La Liga', sub: 'Top 5 + RMA', body: renderFixedTableHTML(TEAMS.rm.table, { tableId: 'all-laliga', preferredKey: 'rm' }) },
+                { id: 'ucl', dot: 'bg-slate-200', title: 'UEFA Champions League', sub: 'Top 5 + Club', body: renderFixedTableHTML(UCL_TABLE, { tableId: 'all-ucl' }) },
                 { id: 'cdr', dot: 'bg-amber-300', title: 'Copa del Rey', sub: 'Real Madrid: R32', body: renderCupBracketCard('Round of 32', 'Real Ávila CF vs Real Madrid', 'Thu, Dec 17, 2026 • 20:00 GMT', 'Estadio Adolfo Suárez, Ávila', 'Single-leg knockout tie.', 'border-amber-400/30') },
                 { id: 'supercopa', dot: 'bg-sky-400', title: 'Supercopa de España', sub: 'Real Madrid: Semi-final', body: renderCupBracketCard('Semi-final', 'Real Madrid vs Real Sociedad', 'Wed, Feb 3, 2027 • 19:00 GMT', 'Tüpraş Stadium, Istanbul', 'Winner advances to the Final.', 'border-sky-400/30') },
                 { id: 'facup', dot: 'bg-rose-500', title: 'FA Cup', sub: 'Man Utd: Third Round', body: renderCupBracketCard('Third Round Proper', 'Manchester United • Third Round', 'Sun, Jan 10, 2027 • 16:30 GMT', 'Match sheet confirmed', 'Third round knockout tie.', 'border-rose-500/30') },
-                { id: 'nba', dot: 'bg-blue-500', title: 'NBA Western Conference', sub: 'Full Conference', body: renderFixedTableHTML(TEAMS.tw.table, { tableId: 'all-nba' }) }
+                { id: 'nba', dot: 'bg-blue-500', title: 'NBA Standings', sub: 'Top 5 + MIN', body: renderFixedTableHTML(TEAMS.tw.table, { tableId: 'all-nba', preferredKey: 'tw' }) }
             ];
 
             const filterPills = [
@@ -2468,8 +2521,8 @@
             const slideNames = ['Fixtures', 'Results', 'Injuries', 'Stats', 'Table', 'Transfers'];
             const filteredTransfers = trFilter === 'all' ? t.transfers : trFilter === 'in' ? t.transfers.filter(x => x.type !== 'Out') : t.transfers.filter(x => x.type === 'Out');
             const tableSlide = (t.hasUCL && tableMode === 'ucl')
-                ? renderFixedTableHTML(UCL_TABLE, { tableId: `team-${key}-ucl` })
-                : renderFixedTableHTML(t.table, { tableId: `team-${key}-dom` });
+                ? renderFixedTableHTML(UCL_TABLE, { tableId: `team-${key}-ucl`, preferredKey: key })
+                : renderFixedTableHTML(t.table, { tableId: `team-${key}-dom`, preferredKey: key });
 
             const futureFixturesOnly = (t.fixtures || []).filter(f => isFutureISO(f.iso));
 
