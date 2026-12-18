@@ -402,8 +402,10 @@
         }
 
         /* ============================================================================
-         * 3. TEAM DATA & SCHEDULE BUCKETING (IN-PLAY / UPCOMING / FINISHED)
+         * 3. TEAM DATA & SCHEDULE BUCKETING (IN-PLAY / UPCOMING / LAST 5 FINISHED)
          * ============================================================================ */
+        const MAX_RECENT_RESULTS = 5;
+
         let UCL_TABLE = [
             { pos: 1, club: 'Real Madrid', key: 'rm', p: 6, w: 6, d: 0, l: 0, gf: 18, ga: 6, gd: '+12', pts: 18 },
             { pos: 2, club: 'Barcelona', key: '', p: 6, w: 5, d: 0, l: 1, gf: 20, ga: 8, gd: '+12', pts: 15 },
@@ -433,10 +435,10 @@
                     },
                     {
                         title: 'Squad Fitness, Injuries & Selection Notes',
-                        detail: 'Key defensive and midfield options remain on fitness watchlists. Check the Injuries slide above for live status updates on Leny Yoro, Carlos Baleba, Manuel Ugarte, and late fitness tests.',
+                        detail: 'Key defensive and midfield options remain on fitness watchlists. Check the Injuries tab above for live status updates on Leny Yoro, Carlos Baleba, Manuel Ugarte, and late fitness tests.',
                         points: [
-                            'Use the Injuries sub-tab directly above for return windows and status tags.',
-                            'Use the Transfers sub-tab to review recent arrivals and departures.'
+                            'Tap Injuries on the tab bar above for return windows and status tags.',
+                            'Tap Transfers to review recent arrivals and departures.'
                         ]
                     }
                 ],
@@ -449,12 +451,11 @@
                     { id: '', comp: 'UCL • MD7', title: 'vs Sporting CP (A)', date: 'Tue, Jan 19', iso: '2027-01-19T20:00:00Z' }
                 ],
                 results: [
-                    { id: '', date: '13 Dec', opp: 'vs Brighton (H)', score: '1 – 2', res: 'L' },
-                    { id: '', date: '09 Dec', opp: 'vs Lille (A) UCL', score: '2 – 2', res: 'D' },
-                    { id: '', date: '05 Dec', opp: 'vs Everton (A)', score: '2 – 0', res: 'W' },
-                    { id: '', date: '01 Dec', opp: 'vs Fulham (H)', score: '1 – 1', res: 'D' },
-                    { id: '', date: '28 Nov', opp: 'vs Bournemouth (A)', score: '0 – 1', res: 'L' },
-                    { id: '', date: '24 Nov', opp: 'vs Galatasaray (H) UCL', score: '3 – 1', res: 'W' }
+                    { id: '', ts: new Date('2026-12-13T17:30:00Z').getTime(), date: '13 Dec', opp: 'vs Brighton (H)', score: '1 – 2', res: 'L' },
+                    { id: '', ts: new Date('2026-12-09T20:00:00Z').getTime(), date: '09 Dec', opp: 'vs Lille (A) UCL', score: '2 – 2', res: 'D' },
+                    { id: '', ts: new Date('2026-12-05T15:00:00Z').getTime(), date: '05 Dec', opp: 'vs Everton (A)', score: '2 – 0', res: 'W' },
+                    { id: '', ts: new Date('2026-12-01T20:00:00Z').getTime(), date: '01 Dec', opp: 'vs Fulham (H)', score: '1 – 1', res: 'D' },
+                    { id: '', ts: new Date('2026-11-28T15:00:00Z').getTime(), date: '28 Nov', opp: 'vs Bournemouth (A)', score: '0 – 1', res: 'L' }
                 ],
                 injuries: [
                     { player: 'Leny Yoro', issue: 'Hamstring / Foot', status: 'Out', ret: 'Jan 2027', tone: 'red' },
@@ -502,15 +503,15 @@
                         title: 'Post-Copa del Rey & Sevilla League Focus',
                         detail: 'Once a fixture finishes, it moves from Fixtures into Results and the main match card advances to the next upcoming game on the calendar, starting with Sevilla at home before Deportivo and the Supercopa semi-final.',
                         points: [
-                            'Finished matches automatically appear in the Results sub-tab above rather than remaining in Fixtures.',
+                            'Finished matches automatically appear in the Results tab above rather than remaining in Fixtures.',
                             'Upcoming matches stay in Fixtures and drive the next-match card.'
                         ]
                     },
                     {
                         title: 'Squad Fitness & Injury Watch',
-                        detail: 'Review current injury statuses, recovery timelines, and fitness doubts for Dean Huijsen, Raúl Asencio, Rodrygo, and Dani Ceballos in the Injuries sub-tab directly above.',
+                        detail: 'Review current injury statuses, recovery timelines, and fitness doubts for Dean Huijsen, Raúl Asencio, Rodrygo, and Dani Ceballos in the Injuries tab directly above.',
                         points: [
-                            'Tap Injuries on the sub-tab bar above to view the full medical list.',
+                            'Tap Injuries on the tab bar above to view the full medical list.',
                             'Tap any completed result in Results to open the match summary modal.'
                         ]
                     }
@@ -523,12 +524,11 @@
                     { id: '', comp: 'Supercopa • SF', title: 'vs Real Sociedad', date: 'Wed, Feb 03 • 19:00', iso: '2027-02-03T19:00:00Z' }
                 ],
                 results: [
-                    { id: '', date: '17 Dec', opp: 'vs Real Ávila CF (A) Copa', score: '3 – 1', res: 'W' },
-                    { id: '', date: '14 Dec', opp: 'vs Valencia (A)', score: '3 – 1', res: 'W' },
-                    { id: '', date: '10 Dec', opp: 'vs Leverkusen (H) UCL', score: '4 – 2', res: 'W' },
-                    { id: '', date: '06 Dec', opp: 'vs Athletic Club (H)', score: '2 – 0', res: 'W' },
-                    { id: '', date: '02 Dec', opp: 'vs Girona (A)', score: '2 – 1', res: 'W' },
-                    { id: '', date: '28 Nov', opp: 'vs Real Sociedad (H)', score: '2 – 0', res: 'W' }
+                    { id: '', ts: new Date('2026-12-17T20:00:00Z').getTime(), date: '17 Dec', opp: 'vs Real Ávila CF (A) Copa', score: '3 – 1', res: 'W' },
+                    { id: '', ts: new Date('2026-12-14T20:00:00Z').getTime(), date: '14 Dec', opp: 'vs Valencia (A)', score: '3 – 1', res: 'W' },
+                    { id: '', ts: new Date('2026-12-10T20:00:00Z').getTime(), date: '10 Dec', opp: 'vs Leverkusen (H) UCL', score: '4 – 2', res: 'W' },
+                    { id: '', ts: new Date('2026-12-06T20:00:00Z').getTime(), date: '06 Dec', opp: 'vs Athletic Club (H)', score: '2 – 0', res: 'W' },
+                    { id: '', ts: new Date('2026-12-02T20:00:00Z').getTime(), date: '02 Dec', opp: 'vs Girona (A)', score: '2 – 1', res: 'W' }
                 ],
                 injuries: [
                     { player: 'Dean Huijsen', issue: 'Right knee LCL sprain', status: 'Out', ret: '03/01/2027', tone: 'red' },
@@ -569,8 +569,8 @@
                         title: 'Anthony Edwards & Western Conference Rotation',
                         detail: 'Minnesota continues pushing in the Western Conference while Anthony Edwards rehabs his right knee with a mid-to-late January target, leaning on secondary scorers and defensive discipline across back-to-back nights.',
                         points: [
-                            'Check the Injuries sub-tab for status updates on Anthony Edwards, Donte DiVincenzo, and questionable players.',
-                            'Completed NBA games are listed in the Results sub-tab with final scores.'
+                            'Check the Injuries tab for status updates on Anthony Edwards, Donte DiVincenzo, and questionable players.',
+                            'Completed NBA games are listed in the Results tab with final scores.'
                         ]
                     },
                     {
@@ -590,12 +590,11 @@
                     { id: '', comp: 'NBA', title: 'vs Phoenix Suns (A)', date: 'Thu, Dec 31 • 02:00', iso: '2026-12-31T02:00:00Z' }
                 ],
                 results: [
-                    { id: '', date: '17 Dec', opp: 'vs Los Angeles Lakers (H)', score: '118 – 121', res: 'L' },
-                    { id: '', date: '14 Dec', opp: 'vs Memphis Grizzlies (A)', score: '114 – 106', res: 'W' },
-                    { id: '', date: '11 Dec', opp: 'vs Utah Jazz (H)', score: '125 – 109', res: 'W' },
-                    { id: '', date: '08 Dec', opp: 'vs San Antonio Spurs (A)', score: '111 – 108', res: 'W' },
-                    { id: '', date: '05 Dec', opp: 'vs Portland Trail Blazers (H)', score: '120 – 104', res: 'W' },
-                    { id: '', date: '02 Dec', opp: 'vs Houston Rockets (A)', score: '107 – 112', res: 'L' }
+                    { id: '', ts: new Date('2026-12-17T03:00:00Z').getTime(), date: '17 Dec', opp: 'vs Los Angeles Lakers (H)', score: '118 – 121', res: 'L' },
+                    { id: '', ts: new Date('2026-12-14T01:00:00Z').getTime(), date: '14 Dec', opp: 'vs Memphis Grizzlies (A)', score: '114 – 106', res: 'W' },
+                    { id: '', ts: new Date('2026-12-11T01:00:00Z').getTime(), date: '11 Dec', opp: 'vs Utah Jazz (H)', score: '125 – 109', res: 'W' },
+                    { id: '', ts: new Date('2026-12-08T01:30:00Z').getTime(), date: '08 Dec', opp: 'vs San Antonio Spurs (A)', score: '111 – 108', res: 'W' },
+                    { id: '', ts: new Date('2026-12-05T01:00:00Z').getTime(), date: '05 Dec', opp: 'vs Portland Trail Blazers (H)', score: '120 – 104', res: 'W' }
                 ],
                 injuries: [
                     { player: 'Anthony Edwards', issue: 'Right knee recovery', status: 'Out', ret: 'Mid–Late Jan', tone: 'red' },
@@ -627,6 +626,32 @@
                 ]
             }
         };
+
+        function mergeAndCapFiveResults(teamKey, newFinishedList = []) {
+            const t = TEAMS[teamKey];
+            const existing = Array.isArray(t.results) ? t.results : [];
+            const combined = [...newFinishedList, ...existing];
+            const seen = new Set();
+            const deduped = [];
+
+            combined.forEach(item => {
+                if (!item) return;
+                const ts = item.ts || (item.iso ? new Date(item.iso).getTime() : 0) || 0;
+                const oppNorm = (item.opp || '').toLowerCase().replace(/\s+/g, ' ').trim();
+                const dateNorm = (item.date || '').toLowerCase().replace(/\s+/g, ' ').trim();
+                const dayKey = ts > 0 ? new Date(ts).toISOString().slice(0, 10) : dateNorm;
+                const key = `${dayKey}|${oppNorm}`;
+                if (seen.has(key)) return;
+                seen.add(key);
+                deduped.push({ ...item, ts });
+            });
+
+            deduped.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+            t.results = deduped.slice(0, MAX_RECENT_RESULTS);
+            if (teamKey === 'tw' && t.results.length) {
+                t.lastFinal = `FINAL: ${t.results[0].opp} • ${t.results[0].score}`;
+            }
+        }
 
         const INITIAL_EDITORIAL_STORIES = [
             {
@@ -671,7 +696,6 @@
         let activeTableModeByTeam = { mu: 'domestic', rm: 'domestic' };
         let transferFilterByTeam = { mu: 'all', rm: 'all', tw: 'all' };
         let expandedContextByTeam = { mu: null, rm: null, tw: null };
-        let laLigaTopBottomOnly = false;
         let expandedClubRowKey = null;
         let alertEnabledByTeam = { mu: true, rm: true, tw: true };
         let standingsExpanded = { epl: false, laliga: false, ucl: false, cdr: false, supercopa: false, facup: false, nba: false };
@@ -742,7 +766,7 @@
         }
 
         /* ============================================================================
-         * 5. LIVE ESPN SYNC (SCORES, SCHEDULES, TABLES, INJURIES)
+         * 5. LIVE ESPN SYNC (SCORES, SCHEDULES, FULL TABLES, LAST 5 RESULTS, INJURIES)
          * ============================================================================ */
         function getStatVal(stats, names, fallback = '0') {
             if (!Array.isArray(stats)) return fallback;
@@ -752,6 +776,10 @@
 
         function collectStandingsEntries(node, out = []) {
             if (!node || typeof node !== 'object') return out;
+            if (Array.isArray(node)) {
+                node.forEach(item => collectStandingsEntries(item, out));
+                return out;
+            }
             if (node.standings && Array.isArray(node.standings.entries)) {
                 out.push(...node.standings.entries);
             }
@@ -761,12 +789,18 @@
             if (Array.isArray(node.children)) {
                 node.children.forEach(ch => collectStandingsEntries(ch, out));
             }
+            if (Array.isArray(node.groups)) {
+                node.groups.forEach(gr => collectStandingsEntries(gr, out));
+            }
+            if (node.content && typeof node.content === 'object') {
+                collectStandingsEntries(node.content, out);
+            }
             return out;
         }
 
         async function syncStandingsForLeague(sport, league, teamKeyToHighlight) {
             try {
-                const url = `https://site.api.espn.com/apis/site/v2/sports/${sport}/${league}/standings`;
+                const url = `https://site.api.espn.com/apis/v2/sports/${sport}/${league}/standings`;
                 const data = await espnFetch(url);
                 const rawEntries = collectStandingsEntries(data, []);
                 if (!rawEntries.length) return null;
@@ -775,9 +809,10 @@
                 const parsed = [];
 
                 rawEntries.forEach((e, idx) => {
-                    const teamName = (e.team && (e.team.shortDisplayName || e.team.displayName)) || 'Club';
-                    const teamId = e.team && String(e.team.id);
-                    const dedupKey = `${teamId || ''}|${teamName.toLowerCase()}`;
+                    const teamObj = e.team || {};
+                    const teamName = teamObj.shortDisplayName || teamObj.displayName || teamObj.name || 'Club';
+                    const teamId = teamObj.id ? String(teamObj.id) : '';
+                    const dedupKey = `${teamId}|${teamName.toLowerCase()}`;
                     if (seenClubs.has(dedupKey)) return;
                     seenClubs.add(dedupKey);
 
@@ -864,15 +899,15 @@
                         const myScore = (me && me.score && (me.score.displayValue ?? me.score)) || '0';
                         const opScore = (opp && opp.score && (opp.score.displayValue ?? opp.score)) || '0';
                         const res = me && me.winner === true ? 'W' : opp && opp.winner === true ? 'L' : 'D';
-                        past.push({ id: ev.id, ts: evTime || 0, date: dStr, opp: `vs ${oppName} ${ha}`, score: `${myScore} – ${opScore}`, res });
+                        past.push({ id: ev.id, ts: evTime || 0, iso: ev.date, date: dStr, opp: `vs ${oppName} ${ha}`, score: `${myScore} – ${opScore}`, res });
                     } else if (!isNaN(evTime) && evTime > now) {
                         upcoming.push({ id: ev.id, ts: evTime, comp: (ev.seasonType && ev.seasonType.name) || t.domesticLabel, title: `vs ${oppName} ${ha}`, date: dStr, iso: ev.date });
                     }
                 });
 
                 const futureSorted = upcoming.filter(u => isFutureISO(u.iso)).sort((a, b) => a.ts - b.ts);
-                t.fixtures = futureSorted.slice(0, 8);
                 if (futureSorted.length) {
+                    t.fixtures = futureSorted.slice(0, 8);
                     const first = futureSorted[0];
                     t.nextMatch = {
                         id: first.id,
@@ -883,15 +918,7 @@
                     };
                 }
                 if (past.length) {
-                    const sortedPast = past.sort((a, b) => b.ts - a.ts);
-                    const existingIds = new Set(sortedPast.map(p => `${p.id}|${p.date}|${p.opp}`));
-                    const mergedPast = [
-                        ...sortedPast,
-                        ...(t.results || []).filter(r => !existingIds.has(`${r.id}|${r.date}|${r.opp}`))
-                    ];
-                    t.results = mergedPast.slice(0, 10);
-                    const latest = sortedPast[0];
-                    if (key === 'tw') t.lastFinal = `FINAL: ${latest.opp} • ${latest.score}`;
+                    mergeAndCapFiveResults(key, past);
                 }
                 updated = true;
             } catch {}
@@ -924,31 +951,63 @@
             t.liveSource = updated;
         }
 
-        function parseLiveEventsFromScoreboard(json, key, cfg) {
-            const out = [];
+        function parseScoreboardEvents(json, key, cfg) {
+            const liveOut = [];
+            const finishedOut = [];
+            const t = TEAMS[key];
+
             (json.events || []).forEach(ev => {
                 const state = ev.status && ev.status.type ? ev.status.type.state : 'pre';
+                const completedFlag = !!(ev.status && ev.status.type && ev.status.type.completed);
                 const comp = ev.competitions && ev.competitions[0];
                 if (!comp || !comp.competitors) return;
-                if (state !== 'in') return;
 
                 const names = comp.competitors.map(c => `${c.team.abbreviation || ''} ${c.team.displayName || ''} ${c.team.shortDisplayName || ''}`).join(' ').toLowerCase();
-                if (cfg.match.some(m => names.includes(m.toLowerCase()))) {
-                    const h = comp.competitors.find(c => c.homeAway === 'home') || comp.competitors[0];
-                    const a = comp.competitors.find(c => c.homeAway === 'away') || comp.competitors[1];
-                    out.push({
+                if (!cfg.match.some(m => names.includes(m.toLowerCase()))) return;
+
+                const h = comp.competitors.find(c => c.homeAway === 'home') || comp.competitors[0];
+                const a = comp.competitors.find(c => c.homeAway === 'away') || comp.competitors[1];
+                const hScoreStr = String((h.score && (h.score.displayValue ?? h.score)) ?? '0');
+                const aScoreStr = String((a.score && (a.score.displayValue ?? a.score)) ?? '0');
+
+                if (state === 'in') {
+                    liveOut.push({
                         id: ev.id,
                         teamKey: key,
                         isFinished: false,
                         homeShort: h.team.abbreviation || h.team.shortDisplayName || 'HME',
                         awayShort: a.team.abbreviation || a.team.shortDisplayName || 'AWY',
-                        homeScore: parseInt((h.score && (h.score.displayValue ?? h.score)) || '0', 10),
-                        awayScore: parseInt((a.score && (a.score.displayValue ?? a.score)) || '0', 10),
+                        homeScore: parseInt(hScoreStr, 10) || 0,
+                        awayScore: parseInt(aScoreStr, 10) || 0,
                         statusLabel: (ev.status.type && ev.status.type.shortDetail) || 'LIVE'
+                    });
+                } else if (state === 'post' || completedFlag) {
+                    const me = comp.competitors.find(c => String(c.id) === cfg.teamId || (c.team && String(c.team.id) === cfg.teamId));
+                    const opp = comp.competitors.find(c => c !== me) || comp.competitors[1];
+                    const oppName = opp && opp.team ? (opp.team.shortDisplayName || opp.team.displayName || 'Opponent') : 'Opponent';
+                    const ha = me && me.homeAway === 'home' ? '(H)' : '(A)';
+                    const evTime = ev.date ? new Date(ev.date).getTime() : Date.now();
+                    const dStr = new Date(isNaN(evTime) ? Date.now() : evTime).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+                    const myScore = (me && me.score && (me.score.displayValue ?? me.score)) || '0';
+                    const opScore = (opp && opp.score && (opp.score.displayValue ?? opp.score)) || '0';
+                    const res = me && me.winner === true ? 'W' : opp && opp.winner === true ? 'L' : 'D';
+
+                    finishedOut.push({
+                        id: ev.id,
+                        ts: isNaN(evTime) ? Date.now() : evTime,
+                        iso: ev.date || '',
+                        date: dStr,
+                        opp: `vs ${oppName} ${ha}`,
+                        score: `${myScore} – ${opScore}`,
+                        res
                     });
                 }
             });
-            return out;
+
+            if (finishedOut.length) {
+                mergeAndCapFiveResults(key, finishedOut);
+            }
+            return liveOut;
         }
 
         async function syncLiveScoresFromAPI() {
@@ -956,14 +1015,14 @@
             for (const [key, cfg] of Object.entries(ESPN_CONFIG)) {
                 try {
                     const json = await espnFetch(`https://site.api.espn.com/apis/site/v2/sports/${cfg.sport}/${cfg.league}/scoreboard`);
-                    fetched.push(...parseLiveEventsFromScoreboard(json, key, cfg));
+                    fetched.push(...parseScoreboardEvents(json, key, cfg));
                 } catch {}
 
                 const cupUrls = CUP_SCOREBOARD_FEEDS[key] || [];
                 for (const cupUrl of cupUrls) {
                     try {
                         const cupJson = await espnFetch(cupUrl);
-                        fetched.push(...parseLiveEventsFromScoreboard(cupJson, key, cfg));
+                        fetched.push(...parseScoreboardEvents(cupJson, key, cfg));
                     } catch {}
                 }
             }
@@ -1095,6 +1154,7 @@
                     syncTeamFullData('tw'),
                     syncStandingsForLeague('soccer', 'uefa.champions', '').then(rows => { if (rows && rows.length) UCL_TABLE = rows; })
                 ]);
+                ['mu', 'rm', 'tw'].forEach(k => mergeAndCapFiveResults(k));
                 apiMode = 'live';
                 lastSyncTimeStr = formatNowGMT();
                 checkFiveMinuteAlerts();
@@ -2152,31 +2212,18 @@
         }
 
         function renderFixedTableHTML(rows, opts = {}) {
-            const { isLaLiga = false, tableId = 'tbl' } = opts;
-            let displayRows = rows;
-            if (isLaLiga && laLigaTopBottomOnly && rows.length > 13) {
-                displayRows = [...rows.slice(0, 10), { divider: true }, ...rows.slice(-3)];
-            }
+            const { tableId = 'tbl' } = opts;
+            const list = Array.isArray(rows) ? rows : [];
             return `
-                ${isLaLiga && rows.length > 10 ? `
-                    <div class="flex items-center justify-between mb-1.5 px-0.5">
-                        <span class="text-[10px] text-[#8b949e]">${laLigaTopBottomOnly ? 'Top 10 + Bottom 3' : `Full Table (${rows.length} clubs)`} • Tap club for W/D/L & Goals</span>
-                        <button onclick="toggleLaLigaView()" class="px-2 py-0.5 rounded-md bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-[#f0f6fc]">
-                            ${laLigaTopBottomOnly ? 'Full Table' : 'Top 10 & Bot 3'}
-                        </button>
-                    </div>
-                ` : `<p class="text-[10px] text-[#8b949e] mb-1 px-0.5">Full table (${rows.length}) • Tap any club for W/D/L & Goals</p>`}
-                <div class="mp-nested rounded-xl overflow-hidden w-full max-h-[420px] overflow-y-auto ucl-scroll">
+                <p class="text-[10px] text-[#8b949e] mb-1 px-0.5">Full table (${list.length} clubs) • Tap any club for W/D/L & Goals</p>
+                <div class="mp-nested rounded-xl overflow-hidden w-full">
                     <table class="w-full table-fixed border-collapse text-[11px] tabular-nums">
                         <colgroup><col style="width:10%;"><col style="width:46%;"><col style="width:14%;"><col style="width:15%;"><col style="width:15%;"></colgroup>
-                        <thead class="sticky top-0 bg-[#161b22] border-b border-[#262c36] text-[10px] uppercase text-[#8b949e]">
+                        <thead class="bg-[#161b22] border-b border-[#262c36] text-[10px] uppercase text-[#8b949e]">
                             <tr><th class="text-center p-1.5">#</th><th class="text-left p-1.5">Club</th><th class="text-center p-1.5">P/Rec</th><th class="text-center p-1.5">GD</th><th class="text-right p-1.5">Pts</th></tr>
                         </thead>
                         <tbody>
-                            ${displayRows.map((r, i) => {
-                                if (r.divider) {
-                                    return `<tr class="bg-[#161b22]/80 text-[#8b949e] text-[9px] uppercase"><td colspan="5" class="text-center py-1 tracking-wider">••• Bottom 3 •••</td></tr>`;
-                                }
+                            ${list.map((r, i) => {
                                 const rk = `${tableId}-${r.pos}-${i}`;
                                 const isOpen = expandedClubRowKey === rk;
                                 const isBball = !!r.isNBA;
@@ -2268,13 +2315,13 @@
             const currentMatchesSection = renderCurrentMatchesFrontPage();
 
             const standingsRows = [
-                { id: 'epl', dot: 'bg-red-500', title: 'Premier League', sub: 'Full Table', body: renderFixedTableHTML(TEAMS.mu.table, { isLaLiga: false, tableId: 'all-epl' }) },
-                { id: 'laliga', dot: 'bg-amber-400', title: 'La Liga', sub: laLigaTopBottomOnly ? 'Top 10 + Bot 3' : 'Full Table', body: renderFixedTableHTML(TEAMS.rm.table, { isLaLiga: true, tableId: 'all-laliga' }) },
-                { id: 'ucl', dot: 'bg-slate-200', title: 'UEFA Champions League', sub: 'Full Phase Table', body: renderFixedTableHTML(UCL_TABLE, { isLaLiga: false, tableId: 'all-ucl' }) },
+                { id: 'epl', dot: 'bg-red-500', title: 'Premier League', sub: 'Full Table', body: renderFixedTableHTML(TEAMS.mu.table, { tableId: 'all-epl' }) },
+                { id: 'laliga', dot: 'bg-amber-400', title: 'La Liga', sub: 'Full Table', body: renderFixedTableHTML(TEAMS.rm.table, { tableId: 'all-laliga' }) },
+                { id: 'ucl', dot: 'bg-slate-200', title: 'UEFA Champions League', sub: 'Full Phase Table', body: renderFixedTableHTML(UCL_TABLE, { tableId: 'all-ucl' }) },
                 { id: 'cdr', dot: 'bg-amber-300', title: 'Copa del Rey', sub: 'Real Madrid: R32', body: renderCupBracketCard('Round of 32', 'Real Ávila CF vs Real Madrid', 'Thu, Dec 17, 2026 • 20:00 GMT', 'Estadio Adolfo Suárez, Ávila', 'Single-leg knockout tie.', 'border-amber-400/30') },
                 { id: 'supercopa', dot: 'bg-sky-400', title: 'Supercopa de España', sub: 'Real Madrid: Semi-final', body: renderCupBracketCard('Semi-final', 'Real Madrid vs Real Sociedad', 'Wed, Feb 3, 2027 • 19:00 GMT', 'Tüpraş Stadium, Istanbul', 'Winner advances to the Final.', 'border-sky-400/30') },
                 { id: 'facup', dot: 'bg-rose-500', title: 'FA Cup', sub: 'Man Utd: Third Round', body: renderCupBracketCard('Third Round Proper', 'Manchester United • Third Round', 'Sun, Jan 10, 2027 • 16:30 GMT', 'Match sheet confirmed', 'Third round knockout tie.', 'border-rose-500/30') },
-                { id: 'nba', dot: 'bg-blue-500', title: 'NBA Western Conference', sub: 'Full Conference', body: renderFixedTableHTML(TEAMS.tw.table, { isLaLiga: false, tableId: 'all-nba' }) }
+                { id: 'nba', dot: 'bg-blue-500', title: 'NBA Western Conference', sub: 'Full Conference', body: renderFixedTableHTML(TEAMS.tw.table, { tableId: 'all-nba' }) }
             ];
 
             const filterPills = [
@@ -2346,6 +2393,71 @@
                 : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
         }
 
+        function renderTeamTabPanel(key, slideIdx, futureFixturesOnly, tableSlide, filteredTransfers) {
+            const t = TEAMS[key];
+            const tableMode = activeTableModeByTeam[key] || 'domestic';
+            const trFilter = transferFilterByTeam[key] || 'all';
+            const lastFiveResults = (t.results || []).slice(0, MAX_RECENT_RESULTS);
+
+            if (slideIdx === 0) {
+                return `<div class="w-full space-y-2">
+                    ${futureFixturesOnly.length ? futureFixturesOnly.map(f => `<button onclick="openMatchModal('${key}', '${f.id || ''}', '${f.title}')" class="w-full text-left mp-nested rounded-xl p-2.5 flex items-center justify-between hover:border-emerald-400/40 transition">
+                        <div class="min-w-0"><p class="text-[10px] text-[#8b949e] uppercase font-bold truncate">${f.comp}</p><p class="text-xs font-bold truncate">${f.title}</p></div>
+                        <span class="text-[10px] text-[#8b949e] whitespace-nowrap">${f.date}</span>
+                    </button>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No upcoming fixtures scheduled yet.</div>`}
+                </div>`;
+            }
+
+            if (slideIdx === 1) {
+                return `<div class="w-full space-y-2">
+                    <p class="text-[10px] text-[#8b949e] px-0.5">Last ${lastFiveResults.length} finished matches</p>
+                    ${lastFiveResults.length ? lastFiveResults.map(r => `<button onclick="openMatchModal('${key}', '${r.id || ''}', '${r.opp}')" class="w-full text-left mp-nested rounded-xl p-2.5 flex items-center justify-between hover:border-emerald-400/40 transition">
+                        <div class="min-w-0"><p class="text-[10px] text-[#8b949e]">${r.date}</p><p class="text-xs font-bold truncate">${r.opp}</p></div>
+                        <span class="px-2 py-0.5 rounded-lg text-xs font-extrabold tabular-nums ${r.res === 'W' ? 'bg-emerald-500/20 text-emerald-300' : r.res === 'D' ? 'bg-slate-500/20 text-slate-200' : 'bg-red-500/20 text-red-300'}">${r.score}</span>
+                    </button>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No finished results available yet.</div>`}
+                </div>`;
+            }
+
+            if (slideIdx === 2) {
+                return `<div class="w-full space-y-2">
+                    ${t.injuries.map(inj => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0"><div class="flex items-center gap-1.5"><p class="text-xs font-bold truncate">${inj.player}</p><span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase ${getBadgeTone(inj.tone)}">${inj.status}</span></div><p class="text-[11px] text-[#8b949e] truncate">${inj.issue}</p></div>
+                        <span class="text-[11px] font-bold tabular-nums whitespace-nowrap">${inj.ret}</span>
+                    </div>`).join('')}
+                </div>`;
+            }
+
+            if (slideIdx === 3) {
+                return `<div class="w-full grid grid-cols-2 gap-2">
+                    ${t.stats.map(s => `<div class="mp-nested rounded-xl p-3"><p class="text-[10px] font-bold uppercase text-[#8b949e]">${s.label}</p><p class="text-sm font-extrabold mt-0.5">${s.value}</p></div>`).join('')}
+                </div>`;
+            }
+
+            if (slideIdx === 4) {
+                return `<div class="w-full space-y-2">
+                    ${t.hasUCL ? `<div class="flex gap-1.5">
+                        <button onclick="setTableMode('${key}', 'domestic')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${tableMode === 'domestic' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${t.domesticLabel}</button>
+                        <button onclick="setTableMode('${key}', 'ucl')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${tableMode === 'ucl' ? 'bg-blue-500 text-white' : 'mp-pill-inactive'}">UCL</button>
+                    </div>` : ''}
+                    ${tableSlide}
+                </div>`;
+            }
+
+            if (slideIdx === 5) {
+                return `<div class="w-full space-y-2">
+                    <div class="flex gap-1.5">
+                        ${['all', 'in', 'out'].map(f => `<button onclick="setTransferFilter('${key}', '${f}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase ${trFilter === f ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${f}</button>`).join('')}
+                    </div>
+                    ${filteredTransfers.map(tr => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0"><div class="flex items-center gap-1.5"><p class="text-xs font-bold truncate">${tr.player}</p><span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase ${getBadgeTone(tr.tone)}">${tr.type}</span></div><p class="text-[11px] text-[#8b949e] truncate">${tr.move}</p></div>
+                        <span class="text-[11px] font-bold whitespace-nowrap">${tr.fee}</span>
+                    </div>`).join('')}
+                </div>`;
+            }
+
+            return '';
+        }
+
         function renderTeamTab(key) {
             const t = TEAMS[key];
             const slideIdx = activeSlideByTeam[key] !== undefined ? activeSlideByTeam[key] : 0;
@@ -2356,8 +2468,8 @@
             const slideNames = ['Fixtures', 'Results', 'Injuries', 'Stats', 'Table', 'Transfers'];
             const filteredTransfers = trFilter === 'all' ? t.transfers : trFilter === 'in' ? t.transfers.filter(x => x.type !== 'Out') : t.transfers.filter(x => x.type === 'Out');
             const tableSlide = (t.hasUCL && tableMode === 'ucl')
-                ? renderFixedTableHTML(UCL_TABLE, { isLaLiga: false, tableId: `team-${key}-ucl` })
-                : renderFixedTableHTML(t.table, { isLaLiga: key === 'rm', tableId: `team-${key}-dom` });
+                ? renderFixedTableHTML(UCL_TABLE, { tableId: `team-${key}-ucl` })
+                : renderFixedTableHTML(t.table, { tableId: `team-${key}-dom` });
 
             const futureFixturesOnly = (t.fixtures || []).filter(f => isFutureISO(f.iso));
 
@@ -2406,51 +2518,11 @@
                     </div>`).join('')}
                 </div>` : ''}
 
-                <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
-                    ${slideNames.map((n, i) => `<button onclick="setSlide('${key}', ${i})" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold whitespace-nowrap ${slideIdx === i ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${n}</button>`).join('')}
+                <div class="grid grid-cols-3 gap-1.5 w-full">
+                    ${slideNames.map((n, i) => `<button type="button" onclick="setSlide('${key}', ${i})" class="w-full px-2 py-1.5 rounded-lg text-[10px] font-bold text-center truncate transition active:scale-[0.98] ${slideIdx === i ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${n}</button>`).join('')}
                 </div>
 
-                ${slideIdx >= 0 ? `<div class="overflow-hidden w-full" ontouchstart="onTouchStart(event)" ontouchend="onTouchEnd(event, '${key}')">
-                    <div class="carousel-track" style="transform: translateX(-${slideIdx * 100}%);">
-                        <div class="carousel-slide space-y-2">
-                            ${futureFixturesOnly.length ? futureFixturesOnly.map(f => `<button onclick="openMatchModal('${key}', '${f.id || ''}', '${f.title}')" class="w-full text-left mp-nested rounded-xl p-2.5 flex items-center justify-between hover:border-emerald-400/40 transition">
-                                <div class="min-w-0"><p class="text-[10px] text-[#8b949e] uppercase font-bold truncate">${f.comp}</p><p class="text-xs font-bold truncate">${f.title}</p></div>
-                                <span class="text-[10px] text-[#8b949e] whitespace-nowrap">${f.date}</span>
-                            </button>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No upcoming fixtures scheduled yet.</div>`}
-                        </div>
-                        <div class="carousel-slide space-y-2">
-                            ${t.results.map(r => `<button onclick="openMatchModal('${key}', '${r.id || ''}', '${r.opp}')" class="w-full text-left mp-nested rounded-xl p-2.5 flex items-center justify-between hover:border-emerald-400/40 transition">
-                                <div class="min-w-0"><p class="text-[10px] text-[#8b949e]">${r.date}</p><p class="text-xs font-bold truncate">${r.opp}</p></div>
-                                <span class="px-2 py-0.5 rounded-lg text-xs font-extrabold tabular-nums ${r.res === 'W' ? 'bg-emerald-500/20 text-emerald-300' : r.res === 'D' ? 'bg-slate-500/20 text-slate-200' : 'bg-red-500/20 text-red-300'}">${r.score}</span>
-                            </button>`).join('')}
-                        </div>
-                        <div class="carousel-slide space-y-2">
-                            ${t.injuries.map(inj => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2">
-                                <div class="min-w-0"><div class="flex items-center gap-1.5"><p class="text-xs font-bold truncate">${inj.player}</p><span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase ${getBadgeTone(inj.tone)}">${inj.status}</span></div><p class="text-[11px] text-[#8b949e] truncate">${inj.issue}</p></div>
-                                <span class="text-[11px] font-bold tabular-nums whitespace-nowrap">${inj.ret}</span>
-                            </div>`).join('')}
-                        </div>
-                        <div class="carousel-slide grid grid-cols-2 gap-2">
-                            ${t.stats.map(s => `<div class="mp-nested rounded-xl p-3"><p class="text-[10px] font-bold uppercase text-[#8b949e]">${s.label}</p><p class="text-sm font-extrabold mt-0.5">${s.value}</p></div>`).join('')}
-                        </div>
-                        <div class="carousel-slide space-y-2">
-                            ${t.hasUCL ? `<div class="flex gap-1.5">
-                                <button onclick="setTableMode('${key}', 'domestic')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${tableMode === 'domestic' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${t.domesticLabel}</button>
-                                <button onclick="setTableMode('${key}', 'ucl')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${tableMode === 'ucl' ? 'bg-blue-500 text-white' : 'mp-pill-inactive'}">UCL</button>
-                            </div>` : ''}
-                            ${tableSlide}
-                        </div>
-                        <div class="carousel-slide space-y-2">
-                            <div class="flex gap-1.5">
-                                ${['all', 'in', 'out'].map(f => `<button onclick="setTransferFilter('${key}', '${f}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase ${trFilter === f ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${f}</button>`).join('')}
-                            </div>
-                            ${filteredTransfers.map(tr => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2">
-                                <div class="min-w-0"><div class="flex items-center gap-1.5"><p class="text-xs font-bold truncate">${tr.player}</p><span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase ${getBadgeTone(tr.tone)}">${tr.type}</span></div><p class="text-[11px] text-[#8b949e] truncate">${tr.move}</p></div>
-                                <span class="text-[11px] font-bold whitespace-nowrap">${tr.fee}</span>
-                            </div>`).join('')}
-                        </div>
-                    </div>
-                </div>` : ''}
+                ${slideIdx >= 0 ? renderTeamTabPanel(key, slideIdx, futureFixturesOnly, tableSlide, filteredTransfers) : ''}
 
                 ${(t.relatedContext && t.relatedContext.length) ? `<div class="space-y-1.5 pt-2 border-t border-[#262c36]">
                     <p class="text-[10px] font-bold uppercase tracking-wider text-[#8b949e] px-0.5">More Context</p>
@@ -2485,7 +2557,6 @@
         function switchTab(k) { activeArticleId = null; activeTab = k; renderNavTabs(); renderActiveView(); }
         function setNewsFilter(k) { activeNewsFilter = k; renderActiveView(); }
         function setNewsSearch(v) { newsSearchQuery = v; renderActiveView(); }
-        function toggleLaLigaView() { laLigaTopBottomOnly = !laLigaTopBottomOnly; renderActiveView(); }
         function toggleStanding(id) { standingsExpanded[id] = !standingsExpanded[id]; renderActiveView(); }
         function toggleAllStandings() { const open = !Object.values(standingsExpanded).every(Boolean); Object.keys(standingsExpanded).forEach(k => standingsExpanded[k] = open); renderActiveView(); }
         function setSlide(k, i) { activeSlideByTeam[k] = activeSlideByTeam[k] === i ? -1 : Math.max(0, Math.min(5, i)); renderActiveView(); }
@@ -2499,20 +2570,12 @@
             if (alertEnabledByTeam[k]) checkFiveMinuteAlerts();
         }
 
-        let touchX = 0;
-        function onTouchStart(e) { touchX = e.changedTouches[0].screenX; }
-        function onTouchEnd(e, k) {
-            const dx = e.changedTouches[0].screenX - touchX; if (Math.abs(dx) < 40) return;
-            const cur = activeSlideByTeam[k]; if (cur < 0) return;
-            if (dx < 0 && cur < 5) setSlide(k, cur + 1);
-            if (dx > 0 && cur > 0) setSlide(k, cur - 1);
-        }
-
         /* ============================================================================
          * 9. BOOT & AUTOMATIC SIMULTANEOUS REFRESH
          * ============================================================================ */
         window.addEventListener('DOMContentLoaded', () => {
             ['mu', 'rm', 'tw'].forEach(k => { const s = document.getElementById('splashCrest-' + k); if (s) s.innerHTML = getCrestHTML(k); });
+            ['mu', 'rm', 'tw'].forEach(k => mergeAndCapFiveResults(k));
             renderHeaderApiStatus(); renderNavTabs(); renderWire(); renderActiveView(); renderModalAutoButton();
 
             setInterval(() => {
