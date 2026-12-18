@@ -2446,6 +2446,96 @@
                 : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
         }
 
+        function buildDynamicBetTips(key) {
+            const t = TEAMS[key];
+            const recent = (t.results || []).slice(0, MAX_RECENT_RESULTS);
+            const formSeq = recent.map(r => r.res).filter(Boolean);
+            const wins = formSeq.filter(x => x === 'W').length;
+            const outNames = (t.injuries || [])
+                .filter(i => /out/i.test(i.status || ''))
+                .map(i => i.player)
+                .slice(0, 3);
+            const nextOpp = (t.nextMatch && t.nextMatch.opp) || 'Next Fixture';
+            const nextComp = (t.nextMatch && t.nextMatch.comp) || t.domesticLabel;
+            const hlRow = (t.table || []).find(r => isHighlightedClubRow(r, key));
+            const posLabel = hlRow ? `#${hlRow.pos} (${hlRow.pts})` : t.domesticLabel;
+
+            if (key === 'tw') {
+                return [
+                    {
+                        market: 'Total Points / Game Pace Angle',
+                        lean: 'Watch Team & Game Total Lines',
+                        conf: 'Data Angle',
+                        tone: 'sky',
+                        rationale: `Minnesota ${nextOpp} (${nextComp}) enters at ${posLabel} with a ${formSeq.join('-') || 'recent'} run (${wins}/${recent.length || 5} W). Check late NBA injury tags (${outNames.join(', ') || 'rotation watch'}) before locking totals.`
+                    },
+                    {
+                        market: 'Moneyline / Spread Check',
+                        lean: wins >= 3 ? 'Backing Recent Form Trend' : 'Fade Heavy Favorites Until Lineups',
+                        conf: wins >= 3 ? 'Form Lean' : 'Caution',
+                        tone: wins >= 3 ? 'emerald' : 'amber',
+                        rationale: `Recent results show ${recent.map(r => `${r.res} ${r.score}`).slice(0, 3).join(' • ') || 'recent slate'}. Confirm starting five and probable/questionable statuses close to tip-off.`
+                    },
+                    {
+                        market: 'Player Prop & Rotation Angle',
+                        lean: 'Target Secondary Creators & Bigs',
+                        conf: 'Injury Note',
+                        tone: 'amber',
+                        rationale: `Absences like ${outNames.join(', ') || 'key starters'} shift usage and rebound/assist roles—compare alt lines rather than standard baselines.`
+                    }
+                ];
+            }
+
+            const isHeavyWinner = wins >= 4;
+            return [
+                {
+                    market: 'Match Result / Double Chance',
+                    lean: isHeavyWinner ? `${t.short} Win or Draw / DNB` : 'Double Chance / Draw No Bet',
+                    conf: isHeavyWinner ? 'Form Lean' : 'Value Angle',
+                    tone: isHeavyWinner ? 'emerald' : 'sky',
+                    rationale: `Heading into ${nextOpp} (${nextComp}) from ${posLabel}, ${t.short} has ${formSeq.join('-') || 'recent form'} across its last ${recent.length || 5} matches.`
+                },
+                {
+                    market: 'Both Teams to Score (BTTS) & Goals',
+                    lean: 'Check Recent Scorelines & Backline News',
+                    conf: 'Stat Angle',
+                    tone: 'amber',
+                    rationale: `Last results: ${recent.slice(0, 3).map(r => `${r.opp.replace(/^vs\s+/i, '')} (${r.score})`).join(' • ') || 'n/a'}. Review defensive fitness notes (${outNames.join(', ') || 'none listed'}) before backing clean sheets or BTTS.`
+                },
+                {
+                    market: 'Pre-Kickoff Line Check',
+                    lean: 'Wait for Confirmed Starting XI',
+                    conf: 'Discipline',
+                    tone: 'sky',
+                    rationale: `Team news and late fitness tests around kickoff frequently move team totals and corners—compare odds across books rather than chasing short prices.`
+                }
+            ];
+        }
+
+        function renderBetTipsPanel(key) {
+            const t = TEAMS[key];
+            const tips = buildDynamicBetTips(key);
+            return `<div class="w-full space-y-2">
+                <div class="flex items-center justify-between gap-2 px-0.5">
+                    <p class="text-[10px] text-[#8b949e] truncate">${t.short} • ${t.nextMatch ? t.nextMatch.opp : 'Upcoming'}</p>
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">Data Angles</span>
+                </div>
+                ${tips.map(tip => `
+                    <div class="mp-nested rounded-xl p-3 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-[#8b949e] truncate">${tip.market}</p>
+                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase shrink-0 ${getBadgeTone(tip.tone)}">${tip.conf}</span>
+                        </div>
+                        <p class="text-xs font-extrabold text-[#f0f6fc]">${tip.lean}</p>
+                        <p class="text-[11px] text-[#c9d1d9] leading-relaxed">${tip.rationale}</p>
+                    </div>
+                `).join('')}
+                <div class="mp-nested rounded-xl px-3 py-2 text-[10px] text-[#8b949e] leading-snug">
+                    <strong class="text-[#f0f6fc]">Note:</strong> Informational analysis only, not financial or betting advice. Only wager what you can afford to lose.
+                </div>
+            </div>`;
+        }
+
         function renderTeamTabPanel(key, slideIdx, futureFixturesOnly, tableSlide, filteredTransfers) {
             const t = TEAMS[key];
             const tableMode = activeTableModeByTeam[key] || 'domestic';
@@ -2508,6 +2598,10 @@
                 </div>`;
             }
 
+            if (slideIdx === 6) {
+                return renderBetTipsPanel(key);
+            }
+
             return '';
         }
 
@@ -2518,7 +2612,7 @@
             const trFilter = transferFilterByTeam[key] || 'all';
             const alertOn = !!alertEnabledByTeam[key];
             const expandedCtxIdx = expandedContextByTeam[key];
-            const slideNames = ['Fixtures', 'Results', 'Injuries', 'Stats', 'Table', 'Transfers'];
+            const slideNames = ['Fixtures', 'Results', 'Injuries', 'Stats', 'Table', 'Transfers', 'Bet Tips'];
             const filteredTransfers = trFilter === 'all' ? t.transfers : trFilter === 'in' ? t.transfers.filter(x => x.type !== 'Out') : t.transfers.filter(x => x.type === 'Out');
             const tableSlide = (t.hasUCL && tableMode === 'ucl')
                 ? renderFixedTableHTML(UCL_TABLE, { tableId: `team-${key}-ucl`, preferredKey: key })
@@ -2612,7 +2706,7 @@
         function setNewsSearch(v) { newsSearchQuery = v; renderActiveView(); }
         function toggleStanding(id) { standingsExpanded[id] = !standingsExpanded[id]; renderActiveView(); }
         function toggleAllStandings() { const open = !Object.values(standingsExpanded).every(Boolean); Object.keys(standingsExpanded).forEach(k => standingsExpanded[k] = open); renderActiveView(); }
-        function setSlide(k, i) { activeSlideByTeam[k] = activeSlideByTeam[k] === i ? -1 : Math.max(0, Math.min(5, i)); renderActiveView(); }
+        function setSlide(k, i) { activeSlideByTeam[k] = activeSlideByTeam[k] === i ? -1 : Math.max(0, Math.min(6, i)); renderActiveView(); }
         function setTableMode(k, m) { activeTableModeByTeam[k] = m; renderActiveView(); }
         function setTransferFilter(k, f) { transferFilterByTeam[k] = f; renderActiveView(); }
         function toggleMatchAlert(k) {
