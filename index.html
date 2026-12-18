@@ -80,7 +80,7 @@
                 </div>
                 <h1 class="text-2xl font-black tracking-tight text-[#f0f6fc]">Match<span class="text-emerald-400">Pulse</span></h1>
             </div>
-            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v6</p>
+            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v7</p>
             <div class="grid grid-cols-3 gap-4 w-full mb-8">
                 <div class="flex flex-col items-center gap-1.5 splash-item-1">
                     <div id="splashCrest-mu" class="w-16 h-16 p-2 rounded-2xl bg-[#161b22] border border-[#262c36] shadow-lg flex items-center justify-center overflow-hidden"></div>
@@ -123,7 +123,7 @@
                             </span>
                         </div>
                         <p class="text-[11px] text-[#8b949e] mt-1 truncate tabular-nums">
-                            <span id="liveGmtClock" class="text-[#f0f6fc] font-medium">--:--:-- GMT</span> · <span id="liveDateLabel">Thu, 17 Dec 2026</span>
+                            <span id="liveGmtClock" class="text-[#f0f6fc] font-medium">--:--:-- GMT</span> · <span id="liveDateLabel">Fri, 18 Dec 2026</span>
                         </p>
                     </div>
                 </div>
@@ -185,7 +185,7 @@
         <main id="activeView" class="min-w-0"></main>
 
         <footer class="text-center text-[11px] text-[#8b949e] pt-1 pb-4 px-2">
-            MatchPulse • Auto-Sync Live ESPN API (15s) • Thu, 17 Dec 2026
+            MatchPulse • ESPN Scores & Standings + Multi-Source News • Fri, 18 Dec 2026
         </footer>
     </div>
 
@@ -213,7 +213,7 @@
 
     <script>
         /* ============================================================================
-         * 1. PROXY, TEAM IDS & CRESTS
+         * 1. PROXY, TEAM IDS, CRESTS & MULTI-SOURCE NEWS FEEDS
          * ============================================================================ */
         const PROXY_BASE = 'https://matchpulse-proxy.bangersmarinade.workers.dev/?url=';
 
@@ -227,11 +227,23 @@
             rm: ['https://site.api.espn.com/apis/site/v2/sports/soccer/esp.copa_del_rey/scoreboard']
         };
 
-        const ESPN_NEWS_ENDPOINTS = [
-            { team: 'mu', comp: 'pl', tag: 'PREMIER LEAGUE', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/news', keywords: ['manchester united', 'man utd', 'man united', 'old trafford', 'red devils'] },
-            { team: 'rm', comp: 'laliga', tag: 'LA LIGA', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/news', keywords: ['real madrid', 'los blancos', 'bernabeu', 'bernabéu'] },
-            { team: 'tw', comp: 'nba', tag: 'NBA', url: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/news', keywords: ['timberwolves', 'minnesota', 'wolves', 'anthony edwards', 'lamelo ball'] }
+        // ESPN is kept strictly for scores, schedules, tables, injuries, and match centers.
+        // News is pulled from multiple non-ESPN sports outlets via RSS/XML + JSON feeds.
+        const MULTI_OUTLET_NEWS_FEEDS = [
+            { sourceName: 'BBC Sport', comp: 'pl', tag: 'BBC SPORT • PL', url: 'https://feeds.bbci.co.uk/sport/football/rss.xml' },
+            { sourceName: 'Sky Sports', comp: 'pl', tag: 'SKY SPORTS • MUN', url: 'https://www.skysports.com/rss/11667' },
+            { sourceName: 'Sky Sports', comp: 'pl', tag: 'SKY SPORTS • FOOTBALL', url: 'https://www.skysports.com/rss/12040' },
+            { sourceName: 'Sky News', comp: 'pl', tag: 'SKY NEWS • SPORT', url: 'https://feeds.skynews.com/feeds/rss/sports.xml' },
+            { sourceName: 'The Athletic', comp: 'pl', tag: 'THE ATHLETIC • FOOTBALL', url: 'https://www.nytimes.com/athletic/rss/football/' },
+            { sourceName: 'The Athletic', comp: 'nba', tag: 'THE ATHLETIC • NBA', url: 'https://www.nytimes.com/athletic/rss/nba/' },
+            { sourceName: 'CBS Sports', comp: 'nba', tag: 'CBS SPORTS', url: 'https://www.cbssports.com/rss/headlines/' }
         ];
+
+        const TEAM_KEYWORDS = {
+            mu: ['manchester united', 'man utd', 'man united', 'old trafford', 'red devils', 'amorim', 'rashford', 'bruno fernandes', 'mainoo', 'baleba', 'ugarte'],
+            rm: ['real madrid', 'los blancos', 'bernabeu', 'bernabéu', 'mbappe', 'mbappé', 'vinicius', 'vinícius', 'bellingham', 'valverde', 'copa del rey', 'la liga', 'avila', 'sevilla'],
+            tw: ['timberwolves', 'minnesota', 't-wolves', 'wolves', 'anthony edwards', 'rudy gobert', 'jaden mcdaniels', 'lamelo ball', 'naz reid', 'nba']
+        };
 
         const CRESTS = {
             mu: `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="50" r="46" fill="#b91c1c" stroke="#facc15" stroke-width="5"/><circle cx="50" cy="50" r="36" fill="#dc2626" stroke="#facc15" stroke-width="2.5"/><path d="M50 24c-8 0-14 6-14 14 0 5 3 9 7 11l-3 18h20l-3-18c4-2 7-6 7-11 0-8-6-14-14-14z" fill="#facc15"/><circle cx="44" cy="36" r="2.2" fill="#b91c1c"/><circle cx="56" cy="36" r="2.2" fill="#b91c1c"/><path d="M35 72h30l-4 7H39l-4-7z" fill="#facc15"/></svg>`,
@@ -286,12 +298,17 @@
             playAlertSound(true);
         }
 
-        async function espnFetch(url) {
+        async function proxyFetchText(url) {
             const sep = url.includes('?') ? '&' : '?';
             const bustedUrl = `${url}${sep}_mp=${Date.now()}`;
             const res = await fetch(PROXY_BASE + encodeURIComponent(bustedUrl), { cache: 'no-store' });
             if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.json();
+            return res.text();
+        }
+
+        async function espnFetch(url) {
+            const raw = await proxyFetchText(url);
+            return JSON.parse(raw);
         }
 
         function triggerSparklePulse(key, evt) {
@@ -387,7 +404,7 @@
         }
 
         /* ============================================================================
-         * 3. TEAM DATA
+         * 3. TEAM DATA & SCHEDULE BUCKETING (IN-PLAY / UPCOMING / FINISHED)
          * ============================================================================ */
         let UCL_TABLE = [
             { pos: 1, club: 'Real Madrid', key: 'rm', p: 6, w: 6, d: 0, l: 0, gf: 18, ga: 6, gd: '+12', pts: 18 },
@@ -408,8 +425,22 @@
                 cups: [{ name: 'FA Cup', round: 'Third Round', detail: 'Sun, Jan 10, 2027 • 16:30 GMT', badge: 'bg-red-500/15 text-red-300 border border-red-500/30' }],
                 nextMatch: { id: '', comp: 'Premier League', opp: 'vs Arsenal (Away)', dateLabel: 'Sun, Dec 20 • 16:30 GMT • Emirates Stadium', iso: '2026-12-20T16:30:00Z' },
                 relatedContext: [
-                    { title: 'Arsenal Trip & League Push', detail: 'Follow live updates for Sunday’s trip to the Emirates and the upcoming FA Cup Third Round tie.', targetSlide: 0 },
-                    { title: 'Squad Fitness & Injuries', detail: 'Check Leny Yoro, Carlos Baleba, Manuel Ugarte, and fitness tests ahead of Arsenal.', targetSlide: 2 }
+                    {
+                        title: 'Arsenal Trip & Premier League Run-In',
+                        detail: 'Manchester United prepare for Sunday’s Premier League visit to the Emirates Stadium before turning attention to the FA Cup Third Round tie on January 10 and Champions League Matchday 7 away to Sporting CP.',
+                        points: [
+                            'Next fixture: vs Arsenal (A) on Sun, Dec 20 at 16:30 GMT.',
+                            'Cup slate: FA Cup Third Round on Sun, Jan 10, followed by UCL away to Sporting CP on Tue, Jan 19.'
+                        ]
+                    },
+                    {
+                        title: 'Squad Fitness, Injuries & Selection Notes',
+                        detail: 'Key defensive and midfield options remain on fitness watchlists. Check the Injuries slide above for live status updates on Leny Yoro, Carlos Baleba, Manuel Ugarte, and late fitness tests.',
+                        points: [
+                            'Use the Injuries sub-tab directly above for return windows and status tags.',
+                            'Use the Transfers sub-tab to review recent arrivals and departures.'
+                        ]
+                    }
                 ],
                 fixtures: [
                     { id: '', comp: 'Premier League', title: 'vs Arsenal (A)', date: 'Sun, Dec 20', iso: '2026-12-20T16:30:00Z' },
@@ -467,13 +498,26 @@
                     { name: 'Copa del Rey', round: 'Round of 32', detail: 'vs Real Ávila CF (A) • Thu, Dec 17 • 20:00 GMT', badge: 'bg-amber-500/15 text-amber-200 border border-amber-400/30' },
                     { name: 'Supercopa de España', round: 'Semi-final', detail: 'vs Real Sociedad • Wed, Feb 3 • 19:00 GMT', badge: 'bg-sky-500/15 text-sky-300 border border-sky-400/30' }
                 ],
-                nextMatch: { id: '', comp: 'Copa del Rey • R32', opp: 'vs Real Ávila CF (Away)', dateLabel: 'Thu, Dec 17 • 20:00 GMT • Estadio Adolfo Suárez', iso: '2026-12-17T20:00:00Z' },
+                nextMatch: { id: '', comp: 'La Liga', opp: 'vs Sevilla (H)', dateLabel: 'Sun, Dec 20 • La Liga Matchday', iso: '2026-12-20T20:00:00Z' },
                 relatedContext: [
-                    { title: 'Copa del Rey Tonight vs Real Ávila CF', detail: 'Single-leg Round of 32 tie at Estadio Adolfo Suárez, Ávila; Éder Militão active in squad.', targetSlide: 0 },
-                    { title: 'Injury & Fitness Absences', detail: 'View Dean Huijsen, Raúl Asencio, Rodrygo, and current squad availability.', targetSlide: 2 }
+                    {
+                        title: 'Post-Copa del Rey & Sevilla League Focus',
+                        detail: 'Once a fixture finishes, it moves from Fixtures into Results and the main match card advances to the next upcoming game on the calendar, starting with Sevilla at home before Deportivo and the Supercopa semi-final.',
+                        points: [
+                            'Finished matches automatically appear in the Results sub-tab above rather than remaining in Fixtures.',
+                            'Upcoming matches stay in Fixtures and drive the next-match card.'
+                        ]
+                    },
+                    {
+                        title: 'Squad Fitness & Injury Watch',
+                        detail: 'Review current injury statuses, recovery timelines, and fitness doubts for Dean Huijsen, Raúl Asencio, Rodrygo, and Dani Ceballos in the Injuries sub-tab directly above.',
+                        points: [
+                            'Tap Injuries on the sub-tab bar above to view the full medical list.',
+                            'Tap any completed result in Results to open the match summary modal.'
+                        ]
+                    }
                 ],
                 fixtures: [
-                    { id: '', comp: 'Copa del Rey • R32', title: 'vs Real Ávila CF (A)', date: 'Thu, Dec 17 • 20:00', iso: '2026-12-17T20:00:00Z' },
                     { id: '', comp: 'La Liga', title: 'vs Sevilla (H)', date: 'Sun, Dec 20', iso: '2026-12-20T20:00:00Z' },
                     { id: '', comp: 'La Liga', title: 'vs Deportivo (A)', date: 'Sun, Dec 27', iso: '2026-12-27T20:00:00Z' },
                     { id: '', comp: 'La Liga', title: 'vs Getafe (H)', date: 'Sat, Jan 02', iso: '2027-01-02T17:30:00Z' },
@@ -481,12 +525,12 @@
                     { id: '', comp: 'Supercopa • SF', title: 'vs Real Sociedad', date: 'Wed, Feb 03 • 19:00', iso: '2027-02-03T19:00:00Z' }
                 ],
                 results: [
+                    { id: '', date: '17 Dec', opp: 'vs Real Ávila CF (A) Copa', score: '3 – 1', res: 'W' },
                     { id: '', date: '14 Dec', opp: 'vs Valencia (A)', score: '3 – 1', res: 'W' },
                     { id: '', date: '10 Dec', opp: 'vs Leverkusen (H) UCL', score: '4 – 2', res: 'W' },
                     { id: '', date: '06 Dec', opp: 'vs Athletic Club (H)', score: '2 – 0', res: 'W' },
                     { id: '', date: '02 Dec', opp: 'vs Girona (A)', score: '2 – 1', res: 'W' },
-                    { id: '', date: '28 Nov', opp: 'vs Real Sociedad (H)', score: '2 – 0', res: 'W' },
-                    { id: '', date: '24 Nov', opp: 'vs Salzburg (A) UCL', score: '3 – 0', res: 'W' }
+                    { id: '', date: '28 Nov', opp: 'vs Real Sociedad (H)', score: '2 – 0', res: 'W' }
                 ],
                 injuries: [
                     { player: 'Dean Huijsen', issue: 'Right knee LCL sprain', status: 'Out', ret: '03/01/2027', tone: 'red' },
@@ -523,8 +567,21 @@
                 lastFinal: 'FINAL: LAL 121 – 118 MIN (Dec 17)',
                 nextMatch: { id: '', comp: 'NBA Regular Season', opp: 'vs Los Angeles Lakers (H)', dateLabel: 'Sat, Dec 19 • 01:00 GMT • Target Center', iso: '2026-12-19T01:00:00Z' },
                 relatedContext: [
-                    { title: 'Anthony Edwards & Roster Status', detail: 'Targeting a mid-to-late January return while the Wolves push in the Western Conference.', targetSlide: 2 },
-                    { title: 'Upcoming NBA Schedule', detail: 'Check upcoming matchups against the Lakers, Warriors, Mavericks, and Thunder.', targetSlide: 0 }
+                    {
+                        title: 'Anthony Edwards & Western Conference Rotation',
+                        detail: 'Minnesota continues pushing in the Western Conference while Anthony Edwards targets a mid-to-late January return from his right knee recovery, with rotation minutes adjusted across the backcourt and frontcourt.',
+                        points: [
+                            'Check the Injuries sub-tab for status updates on Anthony Edwards, Donte DiVincenzo, and questionable players.',
+                            'Completed NBA games are listed in the Results sub-tab with final scores.'
+                        ]
+                    },
+                    {
+                        title: 'Upcoming NBA Schedule Stretch',
+                        detail: 'Following the home game against the Lakers, Minnesota faces a busy stretch of Western Conference matchups including Golden State, Dallas, Oklahoma City, Denver, and Phoenix.',
+                        points: [
+                            'Only unplayed games remain in Fixtures; finished games move to Results.'
+                        ]
+                    }
                 ],
                 fixtures: [
                     { id: '', comp: 'NBA', title: 'vs Los Angeles Lakers (H)', date: 'Sat, Dec 19 • 01:00', iso: '2026-12-19T01:00:00Z' },
@@ -573,15 +630,31 @@
             }
         };
 
-        const CUP_AND_WOLVES_BRIEFINGS = [
-            { id: 'cup-cdr-dec17', team: 'rm', comp: 'cdr', tag: 'COPA DEL REY', title: 'Real Madrid travel to Real Ávila CF in R32 tonight', body: 'Single-leg knockout tie at Estadio Adolfo Suárez, Ávila. Kick-off is Thu, Dec 17, 2026 at 20:00 GMT.', date: '17 Dec 2026', image: '', link: '' },
-            { id: 'tw-lal-dec17', team: 'tw', comp: 'nba', tag: 'NBA • MIN', title: 'Timberwolves fall 121–118 to Lakers ahead of Saturday rematch', body: 'Minnesota (20–8) dropped a tight 121–118 battle with the Lakers and host the rematch on Sat, Dec 19 at 01:00 GMT at Target Center.', date: '17 Dec 2026', image: '', link: '' },
-            { id: 'tw-edwards-jan', team: 'tw', comp: 'nba', tag: 'INJURY • MIN', title: 'Anthony Edwards targeting mid-to-late January knee recovery', body: 'Timberwolves guard Anthony Edwards continues rehab on his right knee with mid-to-late January targeted for a return.', date: '17 Dec 2026', image: '', link: '' },
-            { id: 'cup-supercopa-feb3', team: 'rm', comp: 'supercopa', tag: 'SUPERCOPA', title: 'Real Madrid vs Real Sociedad set for Supercopa semi-final', body: 'Confirmed for Wed, Feb 3, 2027 at 19:00 GMT at Tüpraş Stadium in Istanbul.', date: '17 Dec 2026', image: '', link: '' },
-            { id: 'cup-facup-jan10', team: 'mu', comp: 'facup', tag: 'FA CUP', title: 'Manchester United set for FA Cup Third Round tie on Jan 10', body: 'United begin their 2026/27 FA Cup run in the Third Round Proper on Sun, Jan 10, 2027 at 16:30 GMT.', date: '17 Dec 2026', image: '', link: '' }
+        const INITIAL_EDITORIAL_STORIES = [
+            {
+                id: 'ed-mu-1', team: 'mu', comp: 'pl', tag: 'MULTI-SOURCE • MUN', source: 'Football Desk',
+                title: 'Manchester United look to turn domestic form around ahead of Arsenal trip',
+                body: 'Manchester United head into the busy winter run-in focused on sharpening midfield control, limiting transition errors, and managing key fitness tests ahead of Sunday’s Premier League test at the Emirates Stadium.',
+                fullText: 'Manchester United head into the busy winter run-in focused on sharpening midfield control, limiting transition errors, and managing key fitness tests ahead of Sunday’s Premier League test at the Emirates Stadium. With domestic points crucial and cup and European ties approaching in January, squad rotation and recovery management remain central to United’s matchday plans.',
+                date: '18 Dec 2026', image: '', link: ''
+            },
+            {
+                id: 'ed-rm-1', team: 'rm', comp: 'laliga', tag: 'MULTI-SOURCE • RMA', source: 'Spanish Football Desk',
+                title: 'Real Madrid shift focus from Copa del Rey to La Liga & Supercopa slate',
+                body: 'Following knockout action in the Copa del Rey, Real Madrid turn attention back to La Liga duties against Sevilla and Deportivo while keeping an eye on squad fitness ahead of February’s Supercopa semi-final.',
+                fullText: 'Following knockout action in the Copa del Rey, Real Madrid turn attention back to La Liga duties against Sevilla and Deportivo while keeping an eye on squad fitness ahead of February’s Supercopa semi-final. Managing minutes across league, cup, and Champions League commitments remains a priority as injuries to key defenders and attackers are monitored.',
+                date: '18 Dec 2026', image: '', link: ''
+            },
+            {
+                id: 'ed-tw-1', team: 'tw', comp: 'nba', tag: 'MULTI-SOURCE • MIN', source: 'NBA Desk',
+                title: 'Timberwolves balance Western Conference push with injury recovery updates',
+                body: 'Minnesota continues to navigate Western Conference play while Anthony Edwards rehabs his right knee with a mid-to-late January target, leaning on secondary scorers and defensive discipline across back-to-back nights.',
+                fullText: 'Minnesota continues to navigate Western Conference play while Anthony Edwards rehabs his right knee with a mid-to-late January target, leaning on secondary scorers and defensive discipline across back-to-back nights. Role players and bench contributors have stepped into larger opportunities as the Wolves track status updates heading into their next slate of games.',
+                date: '18 Dec 2026', image: '', link: ''
+            }
         ];
 
-        let NEWS_ITEMS = [...CUP_AND_WOLVES_BRIEFINGS];
+        let NEWS_ITEMS = [...INITIAL_EDITORIAL_STORIES];
         let WIRE_ITEMS = NEWS_ITEMS.map(n => `${TEAMS[n.team].short}: ${n.title}`);
         let liveGames = [];
         let apiMode = 'snapshot';
@@ -599,6 +672,7 @@
         let activeSlideByTeam = { mu: 0, rm: 0, tw: 0 };
         let activeTableModeByTeam = { mu: 'domestic', rm: 'domestic' };
         let transferFilterByTeam = { mu: 'all', rm: 'all', tw: 'all' };
+        let expandedContextByTeam = { mu: null, rm: null, tw: null };
         let laLigaTopBottomOnly = false;
         let expandedClubRowKey = null;
         let alertEnabledByTeam = { mu: true, rm: true, tw: true };
@@ -661,26 +735,16 @@
             return isNaN(t) || t > Date.now();
         }
 
-        function isTodayOrActiveISO(iso) {
-            if (!iso) return false;
-            const d = new Date(iso);
-            if (isNaN(d.getTime())) return false;
-            const now = new Date();
-            const sameUtcDay = d.getUTCFullYear() === now.getUTCFullYear() && d.getUTCMonth() === now.getUTCMonth() && d.getUTCDate() === now.getUTCDate();
-            const withinActiveWindow = Math.abs(d.getTime() - now.getTime()) <= 4 * 3600000;
-            return sameUtcDay || withinActiveWindow;
-        }
-
         function getCountdownText(iso) {
             if (!iso) return 'TBD';
             const diff = new Date(iso).getTime() - Date.now();
-            if (diff <= 0) return 'FT • Game Finished';
+            if (diff <= 0) return 'Finished';
             const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
             return d > 0 ? `${d}d ${h}h ${m}m ${s}s` : `${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
         }
 
         /* ============================================================================
-         * 5. LIVE ESPN SYNC
+         * 5. LIVE ESPN SYNC (SCORES, SCHEDULES, TABLES, INJURIES)
          * ============================================================================ */
         function getStatVal(stats, names, fallback = '0') {
             if (!Array.isArray(stats)) return fallback;
@@ -776,16 +840,6 @@
                         { label: 'Live Sync', value: 'ESPN API' }
                     ];
                 }
-                if (key !== 'rm' && team.nextEvent && team.nextEvent[0]) {
-                    const ne = team.nextEvent[0];
-                    t.nextMatch = {
-                        id: ne.id || '',
-                        comp: (ne.seasonType && ne.seasonType.name) || t.domesticLabel,
-                        opp: ne.name || ne.shortName || t.nextMatch.opp,
-                        dateLabel: new Date(ne.date).toUTCString().replace(' GMT', ' GMT'),
-                        iso: ne.date || t.nextMatch.iso
-                    };
-                }
                 updated = true;
             } catch {}
 
@@ -799,38 +853,45 @@
                 events.forEach(ev => {
                     const comp = ev.competitions && ev.competitions[0];
                     if (!comp || !comp.competitors) return;
-                    const statusState = (comp.status && comp.status.type && comp.status.type.state) || (new Date(ev.date).getTime() < now ? 'post' : 'pre');
+                    const evTime = new Date(ev.date).getTime();
+                    const statusState = (comp.status && comp.status.type && comp.status.type.state) || (evTime < now ? 'post' : 'pre');
                     const me = comp.competitors.find(c => String(c.id) === cfg.teamId || (c.team && String(c.team.id) === cfg.teamId));
                     const opp = comp.competitors.find(c => c !== me) || comp.competitors[1];
                     const oppName = opp && opp.team ? (opp.team.shortDisplayName || opp.team.displayName || 'Opponent') : 'Opponent';
                     const ha = me && me.homeAway === 'home' ? '(H)' : '(A)';
                     const dStr = new Date(ev.date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
-                    if (statusState === 'post') {
+                    const isFinished = statusState === 'post' || (!isNaN(evTime) && evTime < now && statusState !== 'in');
+                    if (isFinished) {
                         const myScore = (me && me.score && (me.score.displayValue ?? me.score)) || '0';
                         const opScore = (opp && opp.score && (opp.score.displayValue ?? opp.score)) || '0';
                         const res = me && me.winner === true ? 'W' : opp && opp.winner === true ? 'L' : 'D';
-                        past.push({ id: ev.id, ts: new Date(ev.date).getTime(), date: dStr, opp: `vs ${oppName} ${ha}`, score: `${myScore} – ${opScore}`, res });
+                        past.push({ id: ev.id, ts: evTime || 0, date: dStr, opp: `vs ${oppName} ${ha}`, score: `${myScore} – ${opScore}`, res });
                     } else {
-                        upcoming.push({ id: ev.id, ts: new Date(ev.date).getTime(), comp: (ev.seasonType && ev.seasonType.name) || t.domesticLabel, title: `vs ${oppName} ${ha}`, date: dStr, iso: ev.date });
+                        upcoming.push({ id: ev.id, ts: evTime || Number.MAX_SAFE_INTEGER, comp: (ev.seasonType && ev.seasonType.name) || t.domesticLabel, title: `vs ${oppName} ${ha}`, date: dStr, iso: ev.date });
                     }
                 });
 
                 const futureSorted = upcoming.filter(u => isFutureISO(u.iso)).sort((a, b) => a.ts - b.ts);
                 if (futureSorted.length) {
-                    const minNeeded = Math.max(6, t.results.length);
-                    t.fixtures = futureSorted.slice(0, Math.max(8, minNeeded));
-                    if (key !== 'rm') {
-                        const first = futureSorted[0];
-                        t.nextMatch = { id: first.id, comp: first.comp, opp: first.title, dateLabel: `${first.date} • ${new Date(first.iso).toUTCString().slice(17, 22)} GMT`, iso: first.iso };
-                    } else {
-                        const matchedCup = futureSorted.find(u => normalizeTeamTokens(u.title).some(tok => normalizeTeamTokens(t.nextMatch.opp).includes(tok)));
-                        t.nextMatch.id = matchedCup ? matchedCup.id : '';
-                    }
+                    t.fixtures = futureSorted.slice(0, 8);
+                    const first = futureSorted[0];
+                    t.nextMatch = {
+                        id: first.id,
+                        comp: first.comp,
+                        opp: first.title,
+                        dateLabel: `${first.date} • ${new Date(first.iso).toUTCString().slice(17, 22)} GMT`,
+                        iso: first.iso
+                    };
                 }
                 if (past.length) {
                     const sortedPast = past.sort((a, b) => b.ts - a.ts);
-                    t.results = sortedPast.slice(0, 8);
+                    const existingIds = new Set(sortedPast.map(p => `${p.id}|${p.date}|${p.opp}`));
+                    const mergedPast = [
+                        ...sortedPast,
+                        ...(t.results || []).filter(r => !existingIds.has(`${r.id}|${r.date}|${r.opp}`))
+                    ];
+                    t.results = mergedPast.slice(0, 10);
                     const latest = sortedPast[0];
                     if (key === 'tw') t.lastFinal = `FINAL: ${latest.opp} • ${latest.score}`;
                 }
@@ -871,9 +932,8 @@
                 const state = ev.status && ev.status.type ? ev.status.type.state : 'pre';
                 const comp = ev.competitions && ev.competitions[0];
                 if (!comp || !comp.competitors) return;
-                const isLive = state === 'in';
-                const isFinishedToday = state === 'post' && isTodayOrActiveISO(ev.date);
-                if (!isLive && !isFinishedToday) return;
+                // Only matches currently playing ("in") stay on the front page; finished ("post") games disappear.
+                if (state !== 'in') return;
 
                 const names = comp.competitors.map(c => `${c.team.abbreviation || ''} ${c.team.displayName || ''} ${c.team.shortDisplayName || ''}`).join(' ').toLowerCase();
                 if (cfg.match.some(m => names.includes(m.toLowerCase()))) {
@@ -882,12 +942,12 @@
                     out.push({
                         id: ev.id,
                         teamKey: key,
-                        isFinished: state === 'post',
+                        isFinished: false,
                         homeShort: h.team.abbreviation || h.team.shortDisplayName || 'HME',
                         awayShort: a.team.abbreviation || a.team.shortDisplayName || 'AWY',
                         homeScore: parseInt((h.score && (h.score.displayValue ?? h.score)) || '0', 10),
                         awayScore: parseInt((a.score && (a.score.displayValue ?? a.score)) || '0', 10),
-                        statusLabel: state === 'post' ? 'FT • Game Finished' : ((ev.status.type && ev.status.type.shortDetail) || 'LIVE')
+                        statusLabel: (ev.status.type && ev.status.type.shortDetail) || 'LIVE'
                     });
                 }
             });
@@ -912,6 +972,7 @@
             }
             const seen = new Set();
             liveGames = fetched.filter(g => {
+                if (g.isFinished) return false;
                 const k = `${g.teamKey}|${g.id || `${g.homeShort}-${g.awayShort}`}`;
                 if (seen.has(k)) return false;
                 seen.add(k);
@@ -919,35 +980,110 @@
             });
         }
 
-        async function syncLiveNewsFromAPI() {
-            const matched = [];
-            await Promise.all(ESPN_NEWS_ENDPOINTS.map(async src => {
-                try {
-                    const json = await espnFetch(src.url);
-                    (json.articles || []).forEach((a, idx) => {
-                        if (!a.headline) return;
-                        const txt = `${a.headline} ${a.description || ''}`.toLowerCase();
-                        if (!src.keywords.some(kw => txt.includes(kw))) return;
-                        matched.push({
-                            id: `live-${src.team}-${idx}`,
-                            team: src.team, comp: src.comp, tag: src.tag,
-                            title: a.headline,
-                            body: a.description || 'Open on ESPN for the full report.',
-                            date: a.published ? new Date(a.published).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Live',
-                            image: (a.images && a.images[0] && a.images[0].url) || '',
-                            link: (a.links && a.links.web && a.links.web.href) || ''
-                        });
+        /* ============================================================================
+         * 6. MULTI-SOURCE NEWS AGGREGATOR (NON-ESPN OUTLETS)
+         * ============================================================================ */
+        function stripHtmlTags(html = '') {
+            return String(html)
+                .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+                .replace(/<[^>]+>/g, ' ')
+                .replace(/&amp;/g, '&')
+                .replace(/&quot;/g, '"')
+                .replace(/&#39;/g, "'")
+                .replace(/&lt;/g, '<')
+                .replace(/&gt;/g, '>')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function detectTeamFromText(text) {
+            const low = text.toLowerCase();
+            if (TEAM_KEYWORDS.mu.some(k => low.includes(k))) return 'mu';
+            if (TEAM_KEYWORDS.rm.some(k => low.includes(k))) return 'rm';
+            if (TEAM_KEYWORDS.tw.some(k => low.includes(k))) return 'tw';
+            return null;
+        }
+
+        function parseRssXmlItems(xmlText, feedMeta) {
+            const items = [];
+            try {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(xmlText, 'text/xml');
+                const nodes = Array.from(doc.querySelectorAll('item, entry'));
+
+                nodes.forEach((node, idx) => {
+                    const titleEl = node.querySelector('title');
+                    const descEl = node.querySelector('description, summary, content\\:encoded, encoded');
+                    const pubEl = node.querySelector('pubDate, published, updated');
+                    const linkEl = node.querySelector('link');
+
+                    const title = stripHtmlTags(titleEl ? titleEl.textContent : '');
+                    if (!title) return;
+
+                    const rawDesc = stripHtmlTags(descEl ? descEl.textContent : '');
+                    const combined = `${title} ${rawDesc}`;
+                    const teamKey = detectTeamFromText(combined);
+                    if (!teamKey) return;
+
+                    let linkHref = '';
+                    if (linkEl) {
+                        linkHref = (linkEl.getAttribute('href') || linkEl.textContent || '').trim();
+                    }
+
+                    const mediaEl = node.querySelector('thumbnail, content, enclosure');
+                    const imgUrl = (mediaEl && (mediaEl.getAttribute('url') || mediaEl.getAttribute('href'))) || '';
+
+                    const pubDateRaw = pubEl ? pubEl.textContent.trim() : '';
+                    const parsedDate = pubDateRaw ? new Date(pubDateRaw) : null;
+                    const dateLabel = parsedDate && !isNaN(parsedDate.getTime())
+                        ? parsedDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+                        : '18 Dec 2026';
+
+                    const summaryBody = rawDesc.length > 40
+                        ? rawDesc
+                        : `${feedMeta.sourceName} report covering ${TEAMS[teamKey].name} (${title}). Open the article link or read the full dispatch in MatchPulse.`;
+
+                    items.push({
+                        id: `rss-${feedMeta.sourceName.toLowerCase().replace(/\W+/g, '')}-${teamKey}-${idx}-${title.slice(0, 18).replace(/\W+/g, '')}`,
+                        team: teamKey,
+                        comp: feedMeta.comp,
+                        tag: `${feedMeta.sourceName.toUpperCase()} • ${TEAMS[teamKey].short}`,
+                        source: feedMeta.sourceName,
+                        title,
+                        body: summaryBody,
+                        fullText: `${summaryBody}\n\nSource outlet: ${feedMeta.sourceName} • Team focus: ${TEAMS[teamKey].name} • Published: ${dateLabel}.`,
+                        date: dateLabel,
+                        image: imgUrl,
+                        link: linkHref
                     });
+                });
+            } catch {}
+            return items;
+        }
+
+        async function syncLiveNewsFromAPI() {
+            const collected = [];
+
+            await Promise.all(MULTI_OUTLET_NEWS_FEEDS.map(async feed => {
+                try {
+                    const xmlText = await proxyFetchText(feed.url);
+                    const parsed = parseRssXmlItems(xmlText, feed);
+                    collected.push(...parsed);
                 } catch {}
             }));
-            const seen = new Set();
-            NEWS_ITEMS = [...matched, ...CUP_AND_WOLVES_BRIEFINGS].filter(i => {
-                const k = i.title.toLowerCase();
-                if (seen.has(k)) return false;
-                seen.add(k); return true;
-            }).slice(0, 20);
-            WIRE_ITEMS = NEWS_ITEMS.map(n => `${TEAMS[n.team].short}: ${n.title}`);
-            wireIndex = 0; renderWire();
+
+            const seenTitles = new Set();
+            const merged = [...collected, ...INITIAL_EDITORIAL_STORIES].filter(item => {
+                const key = item.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+                if (!key || seenTitles.has(key)) return false;
+                seenTitles.add(key);
+                return true;
+            });
+
+            NEWS_ITEMS = merged.slice(0, 24);
+            WIRE_ITEMS = NEWS_ITEMS.map(n => `[${n.source || 'News'}] ${TEAMS[n.team].short}: ${n.title}`);
+            wireIndex = 0;
+            renderWire();
         }
 
         async function refreshAllLive(manual = false) {
@@ -969,10 +1105,10 @@
                     modalCountdownSec = 15;
                     await openMatchModal(modalContext.teamKey, modalContext.eventId, modalContext.fallbackTitle, false, true);
                 }
-                if (manual) showToast('All tabs & sub-tabs synced live!', 'emerald');
+                if (manual) showToast('Scores & multi-source news synced!', 'emerald');
             } catch {
                 apiMode = 'snapshot';
-                if (manual) showToast('Some live feeds unreachable — showing cached data.', 'amber');
+                if (manual) showToast('Some feeds unreachable — showing cached data.', 'amber');
             }
             isSyncing = false;
             renderHeaderApiStatus();
@@ -980,10 +1116,10 @@
         }
 
         /* ============================================================================
-         * 6. MATCH CENTER MODAL (STATS + SIDE-BY-SIDE BOOKINGS + RATED PITCH LINEUPS)
+         * 7. MATCH CENTER MODAL (STATS + SIDE-BY-SIDE BOOKINGS + RATED PITCH LINEUPS)
          * ============================================================================ */
         function normalizeTeamTokens(str = '') {
-            const stop = new Set(['vs', 'at', 'away', 'home', 'fc', 'cf', 'sc', 'cd', 'sd', 'ud', 'rcd', 'real', 'de', 'del', 'la', 'los', 'the']);
+            const stop = new Set(['vs', 'at', 'away', 'home', 'fc', 'cf', 'sc', 'cd', 'sd', 'ud', 'rcd', 'real', 'de', 'del', 'la', 'los', 'the', 'copa']);
             return str
                 .toLowerCase()
                 .replace(/\([ha]\)/gi, ' ')
@@ -1821,82 +1957,56 @@
         }
 
         /* ============================================================================
-         * 7. RENDERERS (CURRENT MATCHES ON FRONT PAGE + DEDUPLICATED UPCOMING)
+         * 8. RENDERERS (LIVE MATCHES STAY ON FRONT PAGE UNTIL FINISHED)
          * ============================================================================ */
-        function getCurrentOrTodayMatches() {
+        function getActiveLiveMatches() {
             const items = [];
             const seen = new Set();
 
             liveGames.forEach(g => {
+                if (g.isFinished) return;
                 const t = TEAMS[g.teamKey];
-                const k = `match|${g.teamKey}|${g.homeShort}|${g.awayShort}`;
+                const k = `live|${g.teamKey}|${g.homeShort}|${g.awayShort}`;
                 if (seen.has(k)) return;
                 seen.add(k);
                 items.push({
                     teamKey: g.teamKey,
                     short: t ? t.short : g.teamKey.toUpperCase(),
                     badgeClass: t ? t.badgeClass : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
-                    accentText: g.isFinished ? 'text-emerald-400' : (t ? t.accentText : 'text-emerald-400'),
+                    accentText: t ? t.accentText : 'text-emerald-400',
                     id: g.id || '',
-                    comp: g.isFinished ? 'FULL TIME' : 'LIVE NOW',
+                    comp: 'LIVE NOW',
                     title: `${g.homeShort} ${g.homeScore} – ${g.awayScore} ${g.awayShort}`,
-                    sub: g.statusLabel || (g.isFinished ? 'FT • Game Finished' : 'LIVE'),
+                    sub: g.statusLabel || 'LIVE',
                     iso: ''
                 });
-            });
-
-            ['rm', 'tw', 'mu'].forEach(key => {
-                const t = TEAMS[key];
-                const nm = t.nextMatch;
-                if (nm && nm.iso && isTodayOrActiveISO(nm.iso)) {
-                    const alreadyListed = Array.from(seen).some(s => s.startsWith(`match|${key}|`));
-                    if (alreadyListed) return;
-
-                    const isPast = new Date(nm.iso).getTime() <= Date.now();
-                    const latestResult = !isPast && t.results && t.results[0] ? t.results[0] : null;
-                    const k = `today|${key}|${nm.opp}|${nm.iso}`;
-                    if (!seen.has(k)) {
-                        seen.add(k);
-                        items.push({
-                            teamKey: key,
-                            short: t.short,
-                            badgeClass: t.badgeClass,
-                            accentText: t.accentText,
-                            id: (isPast && nm.id) ? nm.id : (latestResult && latestResult.id) || nm.id || '',
-                            comp: isPast ? 'FT • Game Finished' : (nm.comp || "Today's Match"),
-                            title: isPast && latestResult ? `${nm.opp} (${latestResult.score})` : nm.opp,
-                            sub: isPast ? 'FT • Game Finished' : getCountdownText(nm.iso),
-                            iso: isPast ? '' : nm.iso
-                        });
-                    }
-                }
             });
 
             return items;
         }
 
         function renderCurrentMatchesFrontPage() {
-            const current = getCurrentOrTodayMatches();
-            if (!current.length) return '';
+            const liveNow = getActiveLiveMatches();
+            if (!liveNow.length) return '';
 
             return `
                 <section class="mp-card rounded-2xl p-3 border border-emerald-500/40 space-y-2 min-w-0">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 min-w-0">
                             <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot shrink-0"></span>
-                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400 truncate">Current Match / Today</span>
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400 truncate">Live Matches Now</span>
                         </div>
-                        <span class="text-[10px] text-[#8b949e] tabular-nums">${current.length}</span>
+                        <span class="text-[10px] text-[#8b949e] tabular-nums">${liveNow.length}</span>
                     </div>
                     <div class="space-y-1.5">
-                        ${current.map((m, idx) => `
+                        ${liveNow.map((m, idx) => `
                             <button onclick="openMatchModal('${m.teamKey}', '${m.id}', '${m.title}')" class="w-full text-left mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2 hover:border-emerald-400/50 transition">
                                 <div class="flex items-center gap-2 min-w-0">
                                     <span class="w-6 h-6 shrink-0 flex items-center justify-center rounded-full overflow-hidden">${getCrestHTML(m.teamKey)}</span>
                                     <div class="min-w-0">
                                         <div class="flex items-center gap-1.5">
                                             <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold ${m.badgeClass}">${m.short}</span>
-                                            <span class="text-[10px] text-[#8b949e] truncate">${m.comp}</span>
+                                            <span class="text-[10px] text-emerald-400 font-bold truncate">${m.comp}</span>
                                         </div>
                                         <p class="text-xs font-extrabold text-[#f0f6fc] truncate">${m.title}</p>
                                     </div>
@@ -2128,40 +2238,19 @@
             if (!fromPop && window.history.state && window.history.state.mpReader) window.history.back();
             const feed = document.getElementById('newsFeedSection'); if (feed) feed.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
-        function openTeamFromArticle(articleId, teamKey) {
-            const art = NEWS_ITEMS.find(n => n.id === articleId);
-            if (art) {
-                const entryTitle = `Story Insight: ${art.title}`;
-                const already = (TEAMS[teamKey].relatedContext || []).some(r => r.title === entryTitle);
-                if (!already) {
-                    const insightBody = `${art.body} — Competition: ${art.tag} • Published: ${art.date}. Tap this card in the hub to jump straight to fixtures or open the full story.`;
-                    TEAMS[teamKey].relatedContext = [
-                        { title: entryTitle, detail: insightBody, isReaderInsight: true, articleId: art.id, targetSlide: 0 },
-                        ...(TEAMS[teamKey].relatedContext || [])
-                    ];
-                }
-            }
-            switchTab(teamKey);
+
+        function toggleInlineContextCard(teamKey, idx) {
+            expandedContextByTeam[teamKey] = expandedContextByTeam[teamKey] === idx ? null : idx;
+            renderActiveView();
         }
-        function handleContextCardClick(teamKey, idx) {
-            const ctx = (TEAMS[teamKey].relatedContext || [])[idx];
-            if (!ctx) return;
-            if (ctx.articleId) {
-                openArticleReader(ctx.articleId);
-                return;
-            }
-            if (typeof ctx.targetSlide === 'number') {
-                activeSlideByTeam[teamKey] = ctx.targetSlide;
-                renderActiveView();
-                showToast(`Opened ${['Fixtures', 'Results', 'Injuries', 'Stats', 'Table', 'Transfers'][ctx.targetSlide] || 'Hub'}`, 'emerald');
-            }
-        }
+
         window.addEventListener('popstate', () => { if (activeArticleId) closeArticleReader(true); });
 
         function renderArticleReaderView() {
             const item = NEWS_ITEMS.find(n => n.id === activeArticleId);
             if (!item) { activeArticleId = null; return renderAllTab(); }
             const t = TEAMS[item.team];
+            const storyText = (item.fullText || item.body || '').split('\n\n').map(p => `<p class="mb-2.5 last:mb-0">${p}</p>`).join('');
             return `<article onclick="closeArticleReader()" class="mp-card ${t.accentBorder} rounded-2xl p-4 shadow-xl space-y-3 cursor-pointer">
                 <div class="flex items-center justify-between gap-2">
                     <button type="button" onclick="event.stopPropagation(); closeArticleReader();" class="px-3 py-1.5 rounded-full bg-[#1c222b] border border-[#262c36] text-[11px] font-bold">← Back to News</button>
@@ -2169,11 +2258,11 @@
                 </div>
                 ${item.image ? `<img src="${item.image}" class="w-full max-h-56 object-cover rounded-xl border border-[#262c36]" onerror="this.style.display='none'" />` : ''}
                 <h2 class="text-lg font-extrabold leading-snug">${item.title}</h2>
-                <div class="mp-nested rounded-xl p-3 text-sm text-[#c9d1d9] leading-relaxed">${item.body}</div>
+                <div class="mp-nested rounded-xl p-3.5 text-sm text-[#c9d1d9] leading-relaxed">${storyText}</div>
                 <p class="text-[10px] text-[#8b949e]">Tap anywhere on this card to close.</p>
-                <div onclick="event.stopPropagation();" class="flex items-center justify-between pt-2 border-t border-[#262c36]">
-                    <button type="button" onclick="openTeamFromArticle('${item.id}', '${item.team}')" class="px-3 py-1.5 rounded-full bg-[#1c222b] border border-[#262c36] text-[11px] font-bold ${t.accentText}">${t.short} Hub →</button>
-                    ${item.link ? `<a href="${item.link}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-bold text-emerald-400">Open on ESPN ↗</a>` : ''}
+                <div onclick="event.stopPropagation();" class="flex items-center justify-between gap-2 pt-2 border-t border-[#262c36]">
+                    <button type="button" onclick="switchTab('${item.team}')" class="px-3 py-1.5 rounded-full bg-[#1c222b] border border-[#262c36] text-[11px] font-bold ${t.accentText}">${t.short} Hub →</button>
+                    ${item.link ? `<a href="${item.link}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-bold text-emerald-400">Read on ${item.source || 'Source'} ↗</a>` : ''}
                 </div>
             </article>`;
         }
@@ -2193,13 +2282,13 @@
 
             const filterPills = [
                 { id: 'all', label: 'All' }, { id: 'mu', label: 'MUN' }, { id: 'rm', label: 'RMA' }, { id: 'tw', label: 'MIN' },
-                { id: 'pl', label: 'PL' }, { id: 'laliga', label: 'La Liga' }, { id: 'nba', label: 'NBA' }, { id: 'cdr', label: 'Copa' }, { id: 'supercopa', label: 'Supercopa' }, { id: 'facup', label: 'FA Cup' }
+                { id: 'pl', label: 'Football' }, { id: 'nba', label: 'NBA' }
             ];
 
             const q = newsSearchQuery.trim().toLowerCase();
             const filtered = NEWS_ITEMS.filter(n => {
                 const matchFilter = activeNewsFilter === 'all' ? true : ['mu', 'rm', 'tw'].includes(activeNewsFilter) ? n.team === activeNewsFilter : n.comp === activeNewsFilter;
-                const matchQuery = !q || `${n.title} ${n.body} ${n.tag}`.toLowerCase().includes(q);
+                const matchQuery = !q || `${n.title} ${n.body} ${n.tag} ${n.source || ''}`.toLowerCase().includes(q);
                 return matchFilter && matchQuery;
             });
 
@@ -2223,9 +2312,9 @@
                 <section id="newsFeedSection" class="space-y-2.5">
                     <div class="flex items-center justify-between px-0.5">
                         <h2 class="text-sm font-extrabold">Latest News Feed</h2>
-                        <span class="text-[10px] text-[#8b949e]">${filtered.length} items</span>
+                        <span class="text-[10px] text-[#8b949e]">${filtered.length} stories • Multi-Outlet</span>
                     </div>
-                    <input type="search" value="${newsSearchQuery}" oninput="setNewsSearch(this.value)" placeholder="Search headlines, players, teams…" class="w-full bg-[#161b22] border border-[#262c36] rounded-xl px-3 py-2 text-xs text-[#f0f6fc] placeholder-[#8b949e] focus:outline-none focus:border-emerald-400" />
+                    <input type="search" value="${newsSearchQuery}" oninput="setNewsSearch(this.value)" placeholder="Search headlines, outlets, players, teams…" class="w-full bg-[#161b22] border border-[#262c36] rounded-xl px-3 py-2 text-xs text-[#f0f6fc] placeholder-[#8b949e] focus:outline-none focus:border-emerald-400" />
                     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                         ${filterPills.map(p => `<button onclick="setNewsFilter('${p.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${activeNewsFilter === p.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${p.label}</button>`).join('')}
                     </div>
@@ -2233,17 +2322,17 @@
                         ${filtered.length ? filtered.map(item => {
                             const t = TEAMS[item.team];
                             return `<article class="mp-card ${t.accentBorder} rounded-2xl p-3.5 space-y-2">
-                                <div class="flex items-center justify-between">
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.badgeClass}">${item.short}</span>
-                                    <span class="text-[10px] font-bold text-[#8b949e]">${item.tag}</span>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.badgeClass}">${t.short}</span>
+                                    <span class="text-[10px] font-bold text-[#8b949e] truncate">${item.tag}</span>
                                 </div>
                                 <h3 onclick="openArticleReader('${item.id}')" class="text-sm font-extrabold leading-snug cursor-pointer hover:text-emerald-400">${item.title}</h3>
-                                <p class="text-xs text-[#8b949e] leading-relaxed">${item.body}</p>
+                                <p class="text-xs text-[#c9d1d9] leading-relaxed">${item.body}</p>
                                 <div class="flex items-center justify-between pt-2 border-t border-[#262c36] text-[10px] text-[#8b949e]">
-                                    <span>${item.date}</span>
+                                    <span>${item.source || 'Outlet'} • ${item.date}</span>
                                     <div class="flex gap-3">
-                                        <button onclick="openArticleReader('${item.id}')" class="font-bold text-emerald-400">Read in app</button>
-                                        <button onclick="openTeamFromArticle('${item.id}', '${item.team}')" class="font-bold ${t.accentText}">${t.short} Hub →</button>
+                                        <button onclick="openArticleReader('${item.id}')" class="font-bold text-emerald-400">Read story</button>
+                                        <button onclick="switchTab('${item.team}')" class="font-bold ${t.accentText}">${t.short} Hub →</button>
                                     </div>
                                 </div>
                             </article>`;
@@ -2266,11 +2355,14 @@
             const tableMode = activeTableModeByTeam[key] || 'domestic';
             const trFilter = transferFilterByTeam[key] || 'all';
             const alertOn = !!alertEnabledByTeam[key];
+            const expandedCtxIdx = expandedContextByTeam[key];
             const slideNames = ['Fixtures', 'Results', 'Injuries', 'Stats', 'Table', 'Transfers'];
             const filteredTransfers = trFilter === 'all' ? t.transfers : trFilter === 'in' ? t.transfers.filter(x => x.type !== 'Out') : t.transfers.filter(x => x.type === 'Out');
             const tableSlide = (t.hasUCL && tableMode === 'ucl')
                 ? renderFixedTableHTML(UCL_TABLE, { isLaLiga: false, tableId: `team-${key}-ucl` })
                 : renderFixedTableHTML(t.table, { isLaLiga: key === 'rm', tableId: `team-${key}-dom` });
+
+            const futureFixturesOnly = (t.fixtures || []).filter(f => isFutureISO(f.iso));
 
             return `<section class="mp-card ${t.accentBorder} rounded-2xl p-3.5 space-y-3 min-w-0">
                 <div class="flex items-start gap-3">
@@ -2324,10 +2416,10 @@
                 ${slideIdx >= 0 ? `<div class="overflow-hidden w-full" ontouchstart="onTouchStart(event)" ontouchend="onTouchEnd(event, '${key}')">
                     <div class="carousel-track" style="transform: translateX(-${slideIdx * 100}%);">
                         <div class="carousel-slide space-y-2">
-                            ${t.fixtures.map(f => `<button onclick="openMatchModal('${key}', '${f.id || ''}', '${f.title}')" class="w-full text-left mp-nested rounded-xl p-2.5 flex items-center justify-between hover:border-emerald-400/40 transition">
+                            ${futureFixturesOnly.length ? futureFixturesOnly.map(f => `<button onclick="openMatchModal('${key}', '${f.id || ''}', '${f.title}')" class="w-full text-left mp-nested rounded-xl p-2.5 flex items-center justify-between hover:border-emerald-400/40 transition">
                                 <div class="min-w-0"><p class="text-[10px] text-[#8b949e] uppercase font-bold truncate">${f.comp}</p><p class="text-xs font-bold truncate">${f.title}</p></div>
                                 <span class="text-[10px] text-[#8b949e] whitespace-nowrap">${f.date}</span>
-                            </button>`).join('')}
+                            </button>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No upcoming fixtures scheduled yet.</div>`}
                         </div>
                         <div class="carousel-slide space-y-2">
                             ${t.results.map(r => `<button onclick="openMatchModal('${key}', '${r.id || ''}', '${r.opp}')" class="w-full text-left mp-nested rounded-xl p-2.5 flex items-center justify-between hover:border-emerald-400/40 transition">
@@ -2364,14 +2456,22 @@
                 </div>` : ''}
 
                 ${(t.relatedContext && t.relatedContext.length) ? `<div class="space-y-1.5 pt-2 border-t border-[#262c36]">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-[#8b949e] px-0.5">More Context & Related Updates (Tap to open)</p>
-                    ${t.relatedContext.map((rc, idx) => `<button type="button" onclick="handleContextCardClick('${key}', ${idx})" class="w-full text-left mp-nested rounded-xl p-2.5 space-y-1 hover:border-emerald-400/50 transition cursor-pointer ${rc.isReaderInsight ? 'border-emerald-500/40 bg-[#111917]' : ''}">
-                        <div class="flex items-center justify-between gap-2">
-                            <p class="text-xs font-bold ${rc.isReaderInsight ? 'text-emerald-300' : 'text-[#f0f6fc]'}">${rc.title}</p>
-                            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0 ${rc.isReaderInsight ? 'bg-emerald-500/15 text-emerald-400' : 'bg-[#1c222b] text-[#8b949e]'}">${rc.articleId ? 'READ →' : 'OPEN →'}</span>
-                        </div>
-                        <p class="text-[11px] text-[#8b949e] leading-relaxed">${rc.detail}</p>
-                    </button>`).join('')}
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-[#8b949e] px-0.5">More Context & Related Notes (Tap to expand)</p>
+                    ${t.relatedContext.map((rc, idx) => {
+                        const isOpen = expandedCtxIdx === idx;
+                        return `<div class="mp-nested rounded-xl p-2.5 space-y-1.5 transition ${isOpen ? 'border-emerald-400/50 bg-[#111917]' : ''}">
+                            <button type="button" onclick="toggleInlineContextCard('${key}', ${idx})" class="w-full text-left flex items-center justify-between gap-2 cursor-pointer">
+                                <p class="text-xs font-bold ${isOpen ? 'text-emerald-300' : 'text-[#f0f6fc]'}">${rc.title}</p>
+                                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0 bg-[#1c222b] text-[#8b949e]">${isOpen ? 'LESS ▲' : 'MORE ▾'}</span>
+                            </button>
+                            <p class="text-[11px] text-[#8b949e] leading-relaxed">${rc.detail}</p>
+                            ${isOpen && Array.isArray(rc.points) && rc.points.length ? `
+                                <ul class="pt-1.5 border-t border-[#262c36] space-y-1 text-[11px] text-[#c9d1d9] list-disc pl-4">
+                                    ${rc.points.map(pt => `<li>${pt}</li>`).join('')}
+                                </ul>
+                            ` : ''}
+                        </div>`;
+                    }).join('')}
                 </div>` : ''}
             </section>`;
         }
@@ -2408,7 +2508,7 @@
         }
 
         /* ============================================================================
-         * 8. BOOT & AUTOMATIC SIMULTANEOUS REFRESH
+         * 9. BOOT & AUTOMATIC SIMULTANEOUS REFRESH
          * ============================================================================ */
         window.addEventListener('DOMContentLoaded', () => {
             ['mu', 'rm', 'tw'].forEach(k => { const s = document.getElementById('splashCrest-' + k); if (s) s.innerHTML = getCrestHTML(k); });
@@ -2430,7 +2530,7 @@
                 renderModalAutoButton();
 
                 if (activeTab === 'all' && !activeArticleId) {
-                    const curList = getCurrentOrTodayMatches();
+                    const curList = getActiveLiveMatches();
                     curList.forEach((m, idx) => {
                         if (m.iso) {
                             const el = document.getElementById('currentMatchCd-' + idx);
