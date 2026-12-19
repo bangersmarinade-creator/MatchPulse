@@ -225,17 +225,26 @@
 
         const DAY_COMPETITION_FEEDS = [
             { id: 'epl', label: 'Premier League', region: 'England', sport: 'soccer', league: 'eng.1', dot: 'bg-red-500' },
-            { id: 'efl_champ', label: 'Championship', region: 'England', sport: 'soccer', league: 'eng.2', dot: 'bg-emerald-400' },
-            { id: 'efl_l1', label: 'League One', region: 'England', sport: 'soccer', league: 'eng.3', dot: 'bg-sky-400' },
-            { id: 'efl_l2', label: 'League Two', region: 'England', sport: 'soccer', league: 'eng.4', dot: 'bg-amber-400' },
             { id: 'laliga', label: 'La Liga', region: 'Spain', sport: 'soccer', league: 'esp.1', dot: 'bg-amber-300' },
             { id: 'bundesliga', label: 'Bundesliga', region: 'Germany', sport: 'soccer', league: 'ger.1', dot: 'bg-rose-400' },
             { id: 'seriea', label: 'Serie A', region: 'Italy', sport: 'soccer', league: 'ita.1', dot: 'bg-blue-400' },
+            { id: 'ligue1', label: 'Ligue 1', region: 'France', sport: 'soccer', league: 'fra.1', dot: 'bg-cyan-400' },
+            { id: 'ucl', label: 'Champions League', region: 'Europe', sport: 'soccer', league: 'uefa.champions', dot: 'bg-slate-200' },
+            { id: 'cdr', label: 'Copa del Rey', region: 'Spain', sport: 'soccer', league: 'esp.copa_del_rey', dot: 'bg-amber-400' },
+            { id: 'supercopa', label: 'Supercopa de España', region: 'Spain', sport: 'soccer', league: 'esp.super_cup', dot: 'bg-sky-400' },
+            { id: 'facup', label: 'FA Cup', region: 'England', sport: 'soccer', league: 'eng.fa', dot: 'bg-red-400' },
             { id: 'nba', label: 'NBA', region: 'Basketball', sport: 'basketball', league: 'nba', dot: 'bg-indigo-400' }
         ];
 
         const CUP_SCOREBOARD_FEEDS = {
-            rm: ['https://site.api.espn.com/apis/site/v2/sports/soccer/esp.copa_del_rey/scoreboard']
+            rm: [
+                'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.copa_del_rey/scoreboard',
+                'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/scoreboard'
+            ],
+            mu: [
+                'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.fa/scoreboard',
+                'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard'
+            ]
         };
 
         const MULTI_OUTLET_NEWS_FEEDS = [
@@ -762,6 +771,8 @@
         let activeTab = 'all';
         let activeLiveDayFilter = 'all';
         let liveDayStatusFilter = 'all';
+        let collapsedDayComps = {};
+        let liveNowCollapsed = false;
         let activeAccaFilter = 'all';
         let activeNewsFilter = 'all';
         let newsSearchQuery = '';
@@ -1016,9 +1027,7 @@
                 } catch {}
             }));
 
-            if (Object.keys(nextMap).length) {
-                dayFixturesByComp = { ...dayFixturesByComp, ...nextMap };
-            }
+            dayFixturesByComp = nextMap;
         }
 
         function sanitizeInjuriesForTeam(key, list) {
@@ -2227,36 +2236,44 @@
             return items;
         }
 
+        function toggleLiveNowCollapsed() {
+            liveNowCollapsed = !liveNowCollapsed;
+            renderActiveView();
+        }
+
         function renderCurrentMatchesFrontPage() {
             const liveNow = getActiveLiveMatches();
             if (!liveNow.length) return '';
 
             return `
                 <section class="mp-card rounded-2xl p-3 border border-emerald-500/40 space-y-2 min-w-0">
-                    <div class="flex items-center justify-between gap-2">
+                    <button type="button" onclick="toggleLiveNowCollapsed()" class="w-full flex items-center justify-between gap-2 text-left">
                         <div class="flex items-center gap-1.5 min-w-0">
                             <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot shrink-0"></span>
                             <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400 truncate">Live Matches Now</span>
+                            <span class="text-[10px] text-[#8b949e] tabular-nums">(${liveNow.length})</span>
                         </div>
-                        <span class="text-[10px] text-[#8b949e] tabular-nums">${liveNow.length}</span>
-                    </div>
-                    <div class="space-y-1.5">
-                        ${liveNow.map((m, idx) => `
-                            <button onclick="openMatchModal('${m.teamKey}', '${m.id}', '${m.title}')" class="w-full text-left mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2 hover:border-emerald-400/50 transition">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <span class="w-6 h-6 shrink-0 flex items-center justify-center rounded-full overflow-hidden">${getCrestHTML(m.teamKey)}</span>
-                                    <div class="min-w-0">
-                                        <div class="flex items-center gap-1.5">
-                                            <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold ${m.badgeClass}">${m.short}</span>
-                                            <span class="text-[10px] text-emerald-400 font-bold truncate">${m.comp}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-[#c9d1d9] shrink-0">${liveNowCollapsed ? 'Expand ▼' : 'Collapse ▲'}</span>
+                    </button>
+                    ${liveNowCollapsed ? '' : `
+                        <div class="space-y-1.5">
+                            ${liveNow.map((m, idx) => `
+                                <button onclick="openMatchModal('${m.teamKey}', '${m.id}', '${m.title}')" class="w-full text-left mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2 hover:border-emerald-400/50 transition">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span class="w-6 h-6 shrink-0 flex items-center justify-center rounded-full overflow-hidden">${getCrestHTML(m.teamKey)}</span>
+                                        <div class="min-w-0">
+                                            <div class="flex items-center gap-1.5">
+                                                <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold ${m.badgeClass}">${m.short}</span>
+                                                <span class="text-[10px] text-emerald-400 font-bold truncate">${m.comp}</span>
+                                            </div>
+                                            <p class="text-xs font-extrabold text-[#f0f6fc] truncate">${m.title}</p>
                                         </div>
-                                        <p class="text-xs font-extrabold text-[#f0f6fc] truncate">${m.title}</p>
                                     </div>
-                                </div>
-                                <span id="currentMatchCd-${idx}" class="text-[11px] font-extrabold tabular-nums whitespace-nowrap ${m.accentText}">${m.sub}</span>
-                            </button>
-                        `).join('')}
-                    </div>
+                                    <span id="currentMatchCd-${idx}" class="text-[11px] font-extrabold tabular-nums whitespace-nowrap ${m.accentText}">${m.sub}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    `}
                 </section>
             `;
         }
@@ -2521,10 +2538,19 @@
         }
 
         /* ============================================================================
-         * LIVE DAY TAB (ALL TODAY'S FIXTURES ACROSS COMPETITIONS IN CARD STYLE)
+         * LIVE DAY TAB (COLLAPSIBLE COMPETITION SECTIONS, NO LOWER ENGLISH LEAGUES)
          * ============================================================================ */
         function setLiveDayFilter(compId) { activeLiveDayFilter = compId; renderActiveView(); }
         function setLiveDayStatusFilter(st) { liveDayStatusFilter = st; renderActiveView(); }
+        function toggleDayCompCollapse(compId) {
+            collapsedDayComps[compId] = !collapsedDayComps[compId];
+            renderActiveView();
+        }
+        function toggleAllDayComps(compsToRender) {
+            const allCollapsed = compsToRender.every(c => !!collapsedDayComps[c.id]);
+            compsToRender.forEach(c => { collapsedDayComps[c.id] = !allCollapsed; });
+            renderActiveView();
+        }
 
         function renderLiveDayTab() {
             const dateStr = formatTodayDateLabel();
@@ -2544,6 +2570,7 @@
                 : DAY_COMPETITION_FEEDS.filter(c => c.id === activeLiveDayFilter);
 
             let totalShown = 0;
+            const anyCollapsed = compsToRender.some(c => !!collapsedDayComps[c.id]);
 
             const sectionsHtml = compsToRender.map(compMeta => {
                 const rawList = Array.isArray(dayFixturesByComp[compMeta.id]) ? dayFixturesByComp[compMeta.id] : [];
@@ -2551,19 +2578,23 @@
                     ? rawList
                     : rawList.filter(m => m.bucket === liveDayStatusFilter);
                 totalShown += filteredList.length;
+                const isCollapsed = !!collapsedDayComps[compMeta.id];
 
                 return `
                     <section class="mp-card rounded-2xl p-3.5 space-y-2.5 min-w-0">
-                        <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[#262c36]">
+                        <button type="button" onclick="toggleDayCompCollapse('${compMeta.id}')" class="w-full flex items-center justify-between gap-2 text-left ${isCollapsed ? '' : 'pb-1.5 border-b border-[#262c36]'}">
                             <div class="flex items-center gap-2 min-w-0">
                                 <span class="w-2.5 h-2.5 rounded-full ${compMeta.dot} shrink-0"></span>
                                 <span class="text-xs font-extrabold text-[#f0f6fc] truncate">${compMeta.label}</span>
                                 <span class="text-[10px] text-[#8b949e] truncate">${compMeta.region}</span>
                             </div>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1c222b] border border-[#262c36] text-[#c9d1d9] tabular-nums shrink-0">${filteredList.length}</span>
-                        </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1c222b] border border-[#262c36] text-[#c9d1d9] tabular-nums">${filteredList.length}</span>
+                                <span class="px-2 py-0.5 rounded-full bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-emerald-300">${isCollapsed ? 'Open ▼' : 'Close ▲'}</span>
+                            </div>
+                        </button>
 
-                        ${filteredList.length ? `
+                        ${isCollapsed ? '' : (filteredList.length ? `
                             <div class="space-y-2">
                                 ${filteredList.map(m => {
                                     const badgeCls = m.bucket === 'live'
@@ -2607,7 +2638,7 @@
                             </div>
                         ` : `
                             <p class="text-[11px] text-[#8b949e] py-1">No ${liveDayStatusFilter === 'all' ? '' : liveDayStatusFilter + ' '}fixtures in ${compMeta.label} for ${dateStr}.</p>
-                        `}
+                        `)}
                     </section>
                 `;
             }).join('');
@@ -2617,9 +2648,12 @@
                     <div class="flex items-center justify-between gap-2">
                         <div>
                             <h2 class="text-base font-extrabold text-sky-300">Live Day Fixtures</h2>
-                            <p class="text-[11px] text-[#8b949e]">${dateStr} • ${totalShown} games shown • Tap any match</p>
+                            <p class="text-[11px] text-[#8b949e]">${dateStr} • ${totalShown} games • Tap comp header to collapse</p>
                         </div>
-                        <button type="button" onclick="refreshAllLive(true)" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-emerald-300 shrink-0">↻ Sync Day</button>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="toggleAllDayComps(DAY_COMPETITION_FEEDS)" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-[#c9d1d9]">${anyCollapsed ? 'Expand All' : 'Collapse All'}</button>
+                            <button type="button" onclick="refreshAllLive(true)" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-emerald-300">↻ Sync</button>
+                        </div>
                     </div>
 
                     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
