@@ -48,7 +48,7 @@
         .splash-item-1 { animation: splashFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
         .splash-item-2 { animation: splashFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both; }
         .splash-item-3 { animation: splashFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both; }
-        .splash-progress-bar { animation: splashProgress 2.2s linear forwards; }
+        .splash-progress-bar { animation: splashProgress 1.8s linear forwards; }
         @keyframes livePulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.25); } }
         .live-dot { animation: livePulseDot 1.3s ease-in-out infinite; }
         @keyframes spinOnce { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -65,7 +65,7 @@
 <body class="bg-[#0d1015] text-[#f0f6fc] min-h-screen antialiased">
 
     <!-- Splash Screen -->
-    <div id="splashOverlay" onclick="dismissSplash()" class="fixed inset-0 z-50 bg-[#0d1015] flex flex-col items-center justify-center px-6 cursor-pointer transition-opacity duration-500">
+    <div id="splashOverlay" onclick="dismissSplash()" class="fixed inset-0 z-50 bg-[#0d1015] flex flex-col items-center justify-center px-6 cursor-pointer transition-opacity duration-300">
         <div class="pointer-events-none fixed inset-0 overflow-hidden">
             <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-red-600/20 blur-3xl"></div>
             <div class="absolute top-1/3 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-slate-200/10 blur-3xl"></div>
@@ -178,7 +178,7 @@
             </div>
         </header>
 
-        <!-- Primary Navigation (All, MUN, RMA, MIN, Live Day, Acca) -->
+        <!-- Primary Navigation -->
         <nav aria-label="Team and live navigation" id="mainNavTabs" class="grid grid-cols-3 gap-1.5 w-full min-w-0"></nav>
 
         <!-- Active View -->
@@ -761,7 +761,7 @@
          * ============================================================================ */
         let activeTab = 'all';
         let activeLiveDayFilter = 'all';
-        let liveDayStatusFilter = 'all'; // 'all' | 'live' | 'upcoming' | 'ft'
+        let liveDayStatusFilter = 'all';
         let activeAccaFilter = 'all';
         let activeNewsFilter = 'all';
         let newsSearchQuery = '';
@@ -817,9 +817,13 @@
         }
 
         function dismissSplash() {
-            if (splashDismissed) return; splashDismissed = true;
-            const el = document.getElementById('splashOverlay'); if (!el) return;
-            el.style.opacity = '0'; el.style.pointerEvents = 'none'; setTimeout(() => el.remove(), 450);
+            if (splashDismissed) return;
+            splashDismissed = true;
+            const el = document.getElementById('splashOverlay');
+            if (!el) return;
+            el.style.opacity = '0';
+            el.style.pointerEvents = 'none';
+            setTimeout(() => { if (el && el.parentNode) el.remove(); }, 300);
         }
 
         function formatNowGMT() {
@@ -881,7 +885,7 @@
 
         async function syncStandingsForLeague(sport, league, teamKeyToHighlight) {
             try {
-                const url = `https://site.api.espn.com/apis/v2/sports/${sport}/${league}/standings`;
+                const url = `https://site.api.espn.com/apis/site/v2/sports/${sport}/${league}/standings`;
                 const data = await espnFetch(url);
                 const rawEntries = collectStandingsEntries(data, []);
                 if (!rawEntries.length) return null;
@@ -1244,7 +1248,7 @@
 
                 nodes.forEach((node, idx) => {
                     const titleEl = node.querySelector('title');
-                    const descEl = node.querySelector('description, summary, content\:encoded, encoded');
+                    const descEl = node.querySelector('description, summary, content\\:encoded, encoded');
                     const pubEl = node.querySelector('pubDate, published, updated');
                     const linkEl = node.querySelector('link');
 
@@ -1282,9 +1286,7 @@
                         source: feedMeta.sourceName,
                         title,
                         body: summaryBody,
-                        fullText: `${summaryBody}
-
-Source outlet: ${feedMeta.sourceName} • Team focus: ${TEAMS[teamKey].name} • Published: ${dateLabel}.`,
+                        fullText: `${summaryBody}\n\nSource outlet: ${feedMeta.sourceName} • Team focus: ${TEAMS[teamKey].name} • Published: ${dateLabel}.`,
                         date: dateLabel,
                         image: imgUrl,
                         link: linkHref
@@ -1323,7 +1325,7 @@ Source outlet: ${feedMeta.sourceName} • Team focus: ${TEAMS[teamKey].name} •
             if (isSyncing) return;
             isSyncing = true; renderHeaderApiStatus();
             try {
-                await Promise.all([
+                await Promise.allSettled([
                     syncLiveScoresFromAPI(),
                     syncDayFixturesAcrossCompetitions(),
                     syncLiveNewsFromAPI(),
@@ -2721,9 +2723,7 @@ Source outlet: ${feedMeta.sourceName} • Team focus: ${TEAMS[teamKey].name} •
             const item = NEWS_ITEMS.find(n => n.id === activeArticleId);
             if (!item) { activeArticleId = null; return renderAllTab(); }
             const t = TEAMS[item.team];
-            const storyText = (item.fullText || item.body || '').split('
-
-').map(p => `<p class="mb-2.5 last:mb-0">${p}</p>`).join('');
+            const storyText = (item.fullText || item.body || '').split('\n\n').map(p => `<p class="mb-2.5 last:mb-0">${p}</p>`).join('');
             return `<article onclick="closeArticleReader()" class="mp-card ${t.accentBorder} rounded-2xl p-4 shadow-xl space-y-3 cursor-pointer">
                 <div class="flex items-center justify-between gap-2">
                     <button type="button" onclick="event.stopPropagation(); closeArticleReader();" class="px-3 py-1.5 rounded-full bg-[#1c222b] border border-[#262c36] text-[11px] font-bold">← Back to News</button>
@@ -3108,12 +3108,30 @@ Source outlet: ${feedMeta.sourceName} • Team focus: ${TEAMS[teamKey].name} •
         /* ============================================================================
          * 9. BOOT & AUTOMATIC SIMULTANEOUS REFRESH
          * ============================================================================ */
+        setTimeout(dismissSplash, 1800);
+
         window.addEventListener('DOMContentLoaded', () => {
-            ['mu', 'rm', 'tw'].forEach(k => { const s = document.getElementById('splashCrest-' + k); if (s) s.innerHTML = getCrestHTML(k); });
-            ['mu', 'rm', 'tw'].forEach(k => mergeAndCapFiveResults(k));
-            const dateLbl = document.getElementById('liveDateLabel');
-            if (dateLbl) dateLbl.textContent = formatTodayDateLabel();
-            renderHeaderApiStatus(); renderNavTabs(); renderWire(); renderActiveView(); renderModalAutoButton();
+            try {
+                ['mu', 'rm', 'tw'].forEach(k => {
+                    const s = document.getElementById('splashCrest-' + k);
+                    if (s) s.innerHTML = getCrestHTML(k);
+                });
+                ['mu', 'rm', 'tw'].forEach(k => mergeAndCapFiveResults(k));
+                const clk = document.getElementById('liveGmtClock');
+                if (clk) clk.textContent = formatNowGMT();
+                const dateLbl = document.getElementById('liveDateLabel');
+                if (dateLbl) dateLbl.textContent = formatTodayDateLabel();
+                renderHeaderApiStatus();
+                renderNavTabs();
+                renderWire();
+                renderActiveView();
+                renderModalAutoButton();
+            } catch (e) {
+                console.error('Boot render error:', e);
+                dismissSplash();
+            }
+
+            setTimeout(dismissSplash, 1800);
 
             setInterval(() => {
                 if (!isPaused) {
@@ -3155,7 +3173,6 @@ Source outlet: ${feedMeta.sourceName} • Team focus: ${TEAMS[teamKey].name} •
             }, 1000);
 
             setInterval(() => { if (!isPaused) nextWireItem(); }, 8000);
-            setTimeout(dismissSplash, 2200);
 
             refreshAllLive(false);
             setInterval(() => { if (!isPaused) refreshAllLive(false); }, 15000);
