@@ -80,7 +80,7 @@
                 </div>
                 <h1 class="text-2xl font-black tracking-tight text-[#f0f6fc]">Match<span class="text-emerald-400">Pulse</span></h1>
             </div>
-            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v8</p>
+            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v9</p>
             <div class="grid grid-cols-3 gap-4 w-full mb-8">
                 <div class="flex flex-col items-center gap-1.5 splash-item-1">
                     <div id="splashCrest-mu" class="w-16 h-16 p-2 rounded-2xl bg-[#161b22] border border-[#262c36] shadow-lg flex items-center justify-center overflow-hidden"></div>
@@ -116,14 +116,14 @@
                     </div>
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5 flex-wrap">
-                            <h1 class="text-lg font-extrabold tracking-tight leading-none text-[#f0f6fc]">MatchPulse</h1>
+                            <h1 class="text-lg font-extrabold tracking-tight leading-none text-[#f0f6fc]">Match<span class="text-emerald-400">Pulse</span></h1>
                             <span id="oledLiveBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 whitespace-nowrap">
                                 <span id="oledLiveDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>
                                 <span id="oledLiveText">OLED live</span>
                             </span>
                         </div>
                         <p class="text-[11px] text-[#8b949e] mt-1 truncate tabular-nums">
-                            <span id="liveGmtClock" class="text-[#f0f6fc] font-medium">--:--:-- GMT</span> · <span id="liveDateLabel">Sat, 19 Dec 2026</span>
+                            <span id="liveGmtClock" class="text-[#f0f6fc] font-medium">--:--:-- GMT</span> · <span id="liveDateLabel">Sun, 20 Dec 2026</span>
                         </p>
                     </div>
                 </div>
@@ -184,8 +184,8 @@
         <!-- Active View -->
         <main id="activeView" class="min-w-0"></main>
 
-        <footer class="text-center text-[11px] text-[#8b949e] pt-1 pb-4 px-2">
-            MatchPulse • ESPN Scores & Standings + Multi-Source News • Sat, 19 Dec 2026
+        <footer id="mpFooter" class="text-center text-[11px] text-[#8b949e] pt-1 pb-4 px-2">
+            MatchPulse • ESPN Scores & Standings + Multi-Source News • <span id="footerDateLabel">Sun, 20 Dec 2026</span>
         </footer>
     </div>
 
@@ -259,7 +259,7 @@
 
         const TEAM_KEYWORDS = {
             mu: ['manchester united', 'man utd', 'man united', 'old trafford', 'red devils', 'amorim', 'rashford', 'bruno fernandes', 'mainoo', 'baleba', 'ugarte'],
-            rm: ['real madrid', 'los blancos', 'bernabeu', 'bernabéu', 'mbappe', 'mbappé', 'vinicius', 'vinícius', 'bellingham', 'valverde', 'copa del rey', 'la liga', 'avila', 'sevilla'],
+            rm: ['real madrid', 'los blancos', 'bernabeu', 'bernabéu', 'mbappe', 'mbappé', 'vinicius', 'vinícius', 'bellingham', 'valverde', 'copa del rey', 'la liga', 'avila', 'sevilla', 'deportivo'],
             tw: ['timberwolves', 'minnesota', 't-wolves', 'wolves', 'anthony edwards', 'rudy gobert', 'jaden mcdaniels', 'lamelo ball', 'naz reid', 'nba']
         };
 
@@ -517,11 +517,11 @@
                     { name: 'Copa del Rey', round: 'Round of 32', detail: 'vs Real Ávila CF (A) • Thu, Dec 17 • 20:00 GMT', badge: 'bg-amber-500/15 text-amber-200 border border-amber-400/30' },
                     { name: 'Supercopa de España', round: 'Semi-final', detail: 'vs Real Sociedad • Wed, Feb 3 • 19:00 GMT', badge: 'bg-sky-500/15 text-sky-300 border border-sky-400/30' }
                 ],
-                nextMatch: { id: '', comp: 'La Liga', opp: 'vs Sevilla (H)', dateLabel: 'Sun, Dec 20 • La Liga Matchday', iso: '2026-12-20T20:00:00Z' },
+                nextMatch: { id: '', comp: 'La Liga', opp: 'vs Deportivo (A)', dateLabel: 'Sun, Dec 20 • 20:00 GMT • Riazor Stadium', iso: '2026-12-20T20:00:00Z' },
                 relatedContext: [
                     {
-                        title: 'Post-Copa del Rey & Sevilla League Focus',
-                        detail: 'Once a fixture finishes, it moves from Fixtures into Results and the main match card advances to the next upcoming game on the calendar, starting with Sevilla at home before Deportivo and the Supercopa semi-final.',
+                        title: 'Post-Copa del Rey & La Liga Focus',
+                        detail: 'Once a fixture finishes, it moves from Fixtures into Results and the main match card advances to the next upcoming game on the calendar, starting with Deportivo away before Getafe and the Supercopa semi-final.',
                         points: [
                             'Finished matches automatically appear in the Results tab above rather than remaining in Fixtures.',
                             'Upcoming matches stay in Fixtures and drive the next-match card.'
@@ -537,8 +537,7 @@
                     }
                 ],
                 fixtures: [
-                    { id: '', comp: 'La Liga', title: 'vs Sevilla (H)', date: 'Sun, Dec 20', iso: '2026-12-20T20:00:00Z' },
-                    { id: '', comp: 'La Liga', title: 'vs Deportivo (A)', date: 'Sun, Dec 27', iso: '2026-12-27T20:00:00Z' },
+                    { id: '', comp: 'La Liga', title: 'vs Deportivo (A)', date: 'Sun, Dec 20 • 20:00', iso: '2026-12-20T20:00:00Z' },
                     { id: '', comp: 'La Liga', title: 'vs Getafe (H)', date: 'Sat, Jan 02', iso: '2027-01-02T17:30:00Z' },
                     { id: '', comp: 'UCL • MD7', title: 'vs Inter Milan (H)', date: 'Wed, Jan 20', iso: '2027-01-20T20:00:00Z' },
                     { id: '', comp: 'Supercopa • SF', title: 'vs Real Sociedad', date: 'Wed, Feb 03 • 19:00', iso: '2027-02-03T19:00:00Z' }
@@ -583,7 +582,7 @@
                 domesticLabel: 'NBA West', hasUCL: false, liveSource: false,
                 cups: [],
                 lastFinal: 'FINAL: LAL 121 – 118 MIN (Dec 17)',
-                nextMatch: { id: '', comp: 'NBA Regular Season', opp: 'vs Los Angeles Lakers (H)', dateLabel: 'Sat, Dec 19 • 01:00 GMT • Target Center', iso: '2026-12-19T01:00:00Z' },
+                nextMatch: { id: '', comp: 'NBA Regular Season', opp: 'vs Golden State Warriors (A)', dateLabel: 'Mon, Dec 21 • 02:00 GMT', iso: '2026-12-21T02:00:00Z' },
                 relatedContext: [
                     {
                         title: 'Anthony Edwards & Western Conference Rotation',
@@ -595,14 +594,13 @@
                     },
                     {
                         title: 'Upcoming NBA Schedule Stretch',
-                        detail: 'Following the home game against the Lakers, Minnesota faces a busy stretch of Western Conference matchups including Golden State, Dallas, Oklahoma City, Denver, and Phoenix.',
+                        detail: 'Minnesota faces a busy stretch of Western Conference matchups including Golden State, Dallas, Oklahoma City, Denver, and Phoenix.',
                         points: [
                             'Only unplayed games remain in Fixtures; finished games move to Results.'
                         ]
                     }
                 ],
                 fixtures: [
-                    { id: '', comp: 'NBA', title: 'vs Los Angeles Lakers (H)', date: 'Sat, Dec 19 • 01:00', iso: '2026-12-19T01:00:00Z' },
                     { id: '', comp: 'NBA', title: 'vs Golden State Warriors (A)', date: 'Mon, Dec 21 • 02:00', iso: '2026-12-21T02:00:00Z' },
                     { id: '', comp: 'NBA', title: 'vs Dallas Mavericks (H)', date: 'Fri, Dec 25 • 19:30', iso: '2026-12-25T19:30:00Z' },
                     { id: '', comp: 'NBA', title: 'vs Oklahoma City Thunder (A)', date: 'Sun, Dec 27 • 01:00', iso: '2026-12-27T01:00:00Z' },
@@ -619,12 +617,12 @@
                 injuries: [
                     { player: 'Anthony Edwards', issue: 'Right knee recovery', status: 'Out', ret: 'Mid–Late Jan', tone: 'red' },
                     { player: 'Donte DiVincenzo', issue: 'Right Achilles tendon', status: 'Out', ret: 'TBD', tone: 'red' },
-                    { player: 'Terrence Shannon Jr.', issue: 'Left wrist contusion', status: 'Out', ret: '19/12/2026', tone: 'red' },
+                    { player: 'Terrence Shannon Jr.', issue: 'Left wrist contusion', status: 'Out', ret: '20/12/2026', tone: 'red' },
                     { player: 'Joan Beringer', issue: 'Left knee sprain', status: 'Out', ret: '7–10d eval', tone: 'red' },
-                    { player: 'Jaylen Clark', issue: 'Right hamstring strain', status: 'Questionable', ret: '19/12/2026', tone: 'amber' },
-                    { player: 'Rudy Gobert', issue: 'Lower back tightness', status: 'Probable', ret: '19/12/2026', tone: 'sky' },
-                    { player: 'Jaden McDaniels', issue: 'Ankle soreness', status: 'Probable', ret: '19/12/2026', tone: 'sky' },
-                    { player: 'LaMelo Ball', issue: 'Wrist maintenance', status: 'Probable', ret: '19/12/2026', tone: 'sky' }
+                    { player: 'Jaylen Clark', issue: 'Right hamstring strain', status: 'Questionable', ret: '20/12/2026', tone: 'amber' },
+                    { player: 'Rudy Gobert', issue: 'Lower back tightness', status: 'Probable', ret: '20/12/2026', tone: 'sky' },
+                    { player: 'Jaden McDaniels', issue: 'Ankle soreness', status: 'Probable', ret: '20/12/2026', tone: 'sky' },
+                    { player: 'LaMelo Ball', issue: 'Wrist maintenance', status: 'Probable', ret: '20/12/2026', tone: 'sky' }
                 ],
                 transfers: [
                     { player: 'LaMelo Ball', move: 'In • Trade acquisition', fee: 'Trade', type: 'Trade', tone: 'emerald' },
@@ -648,64 +646,310 @@
         };
 
         /* ============================================================================
-         * ACCUMULATOR BET TIPS DATA (SEPARATE TAB)
+         * DYNAMIC PENDING-ONLY ACCUMULATORS & REMINDERS-STYLE READ NEWS STATE
          * ============================================================================ */
-        const ACCA_SLIPS = [
-            {
-                id: 'slip-safe',
-                title: '4-Fold Cross-League Banker',
-                tier: 'Safe / Core',
-                tone: 'emerald',
-                legs: [
-                    'Bayern Munich to beat Werder Bremen (Bundesliga • Fri, Dec 18)',
-                    'Inter Milan to beat Lecce (Serie A • Fri, Dec 18)',
-                    'Manchester City to beat Hull City (Premier League • Sat, Dec 19)',
-                    'FC Barcelona to beat Real Sociedad (La Liga • Sat, Dec 19)'
-                ]
-            },
-            {
-                id: 'slip-goals',
-                title: 'Weekend Goals & BTTS Treble',
-                tier: 'Balanced',
-                tone: 'sky',
-                legs: [
-                    'Liverpool vs Tottenham — BTTS Yes (Premier League • Sat, Dec 19)',
-                    'Bayer Leverkusen vs Eintracht Frankfurt — BTTS Yes (Bundesliga • Sat, Dec 19)',
-                    'Atalanta vs Napoli — BTTS Yes (Serie A • Sun, Dec 20)'
-                ]
-            },
-            {
-                id: 'slip-sunday',
-                title: 'Sunday Heavyweight Multi',
-                tier: 'Higher Risk',
-                tone: 'amber',
-                legs: [
-                    'Arsenal vs Man Utd — Arsenal Win or Double Chance + Goals (PL • Sun, Dec 20)',
-                    'Real Madrid to win at Deportivo (La Liga • Sun, Dec 20)',
-                    'RB Leipzig vs Dortmund — Over 2.5 Goals (Bundesliga • Sat, Dec 19)'
-                ]
-            }
-        ];
+        const READ_NEWS_STORAGE_KEY = 'mp_read_news_ids_v1';
+        let readNewsIds = new Set();
+        let showReadNews = false;
+        let lastCompletedStorySnapshot = null;
 
-        const ACCA_MATCH_TIPS = [
-            { comp: 'pl', compLabel: 'Premier League', date: 'Sat, Dec 19 • 15:00 GMT', fixture: 'Man City vs Hull City', tip: 'Man City Win & Over 1.5 Goals', risk: 'Low', tone: 'emerald', note: 'Strong home-favorite spot at the Etihad to anchor weekend multis.' },
-            { comp: 'pl', compLabel: 'Premier League', date: 'Sat, Dec 19 • 17:30 GMT', fixture: 'Liverpool vs Tottenham', tip: 'BTTS - Yes / Over 2.5 Goals', risk: 'Medium', tone: 'sky', note: 'High-profile clash at Anfield with attacking quality on both sides.' },
-            { comp: 'pl', compLabel: 'Premier League', date: 'Sun, Dec 20 • 16:30 GMT', fixture: 'Arsenal vs Man Utd', tip: 'Arsenal Win or Double Chance + Goals', risk: 'Medium', tone: 'amber', note: 'Form split favors the hosts at the Emirates; check defensive fitness.' },
-            { comp: 'pl', compLabel: 'Premier League', date: 'Mon, Dec 21 • 20:00 GMT', fixture: 'Chelsea vs Aston Villa', tip: 'BTTS - Yes', risk: 'Medium', tone: 'sky', note: 'Both teams enter off high-scoring outings.' },
-            { comp: 'laliga', compLabel: 'La Liga', date: 'Sat, Dec 19 • 20:00 GMT', fixture: 'FC Barcelona vs Real Sociedad', tip: 'Barcelona Win', risk: 'Low', tone: 'emerald', note: 'Popular banker leg after Barcelona’s recent attacking surge.' },
-            { comp: 'laliga', compLabel: 'La Liga', date: 'Sat, Dec 19 • 17:30 GMT', fixture: 'Osasuna vs Villarreal', tip: 'Villarreal Double Chance (X2)', risk: 'Medium', tone: 'sky', note: 'Villarreal have been sharp in recent rounds.' },
-            { comp: 'laliga', compLabel: 'La Liga', date: 'Sun, Dec 20 • 15:15 GMT', fixture: 'Celta Vigo vs Atlético Madrid', tip: 'BTTS - Yes', risk: 'Medium', tone: 'amber', note: 'Atlético have featured in open scorelines recently.' },
-            { comp: 'laliga', compLabel: 'La Liga', date: 'Sun, Dec 20 • 20:00 GMT', fixture: 'Deportivo vs Real Madrid', tip: 'Real Madrid Win', risk: 'Low', tone: 'emerald', note: 'Strong away leg for Sunday La Liga accumulators.' },
-            { comp: 'bundesliga', compLabel: 'Bundesliga', date: 'Fri, Dec 18 • 19:30 GMT', fixture: 'Bayern Munich vs Werder Bremen', tip: 'Bayern Win & Over 2.5 Goals', risk: 'Low', tone: 'emerald', note: 'Friday night opener at the Allianz Arena.' },
-            { comp: 'bundesliga', compLabel: 'Bundesliga', date: 'Sat, Dec 19 • 14:30 GMT', fixture: 'Leverkusen vs Eintracht Frankfurt', tip: 'BTTS - Yes', risk: 'Medium', tone: 'sky', note: 'Two attacking German sides.' },
-            { comp: 'bundesliga', compLabel: 'Bundesliga', date: 'Sat, Dec 19 • 17:30 GMT', fixture: 'RB Leipzig vs Borussia Dortmund', tip: 'Over 2.5 Goals', risk: 'Medium', tone: 'amber', note: 'Saturday evening clash with high attacking ceiling.' },
-            { comp: 'seriea', compLabel: 'Serie A', date: 'Fri, Dec 18 • 19:45 GMT', fixture: 'Lecce vs Inter Milan', tip: 'Inter Milan Win', risk: 'Low', tone: 'emerald', note: 'Key Friday night Serie A leg.' },
-            { comp: 'seriea', compLabel: 'Serie A', date: 'Sat, Dec 19 • 17:00 GMT', fixture: 'AC Milan vs Como 1907', tip: 'AC Milan Win', risk: 'Low', tone: 'emerald', note: 'Milan return to San Siro against promoted opposition.' },
-            { comp: 'seriea', compLabel: 'Serie A', date: 'Sat, Dec 19 • 19:45 GMT', fixture: 'AS Roma vs Juventus', tip: 'Double Chance (Roma or Juve)', risk: 'Medium', tone: 'amber', note: 'Safer than picking a straight winner at the Olimpico.' },
-            { comp: 'seriea', compLabel: 'Serie A', date: 'Sun, Dec 20 • 19:45 GMT', fixture: 'Atalanta vs Napoli', tip: 'BTTS - Yes', risk: 'Medium', tone: 'sky', note: 'Heavyweight Sunday night closer in Bergamo.' },
-            { comp: 'ucl', compLabel: 'UEFA Champions League', date: 'Resumes Tue, Jan 19, 2027', fixture: 'Matchday 7 League Phase', tip: 'Monitor Pre-Match Odds & Team News', risk: 'Upcoming', tone: 'sky', note: 'No live UCL fixtures this weekend; MD7 resumes in January.' },
-            { comp: 'world', compLabel: 'World Cup & Club', date: 'Next Cycle', fixture: '2026 FIFA World Cup', tip: 'Concluded Jul 19, 2026', risk: 'Archive', tone: 'amber', note: 'Tournament concluded; track domestic cups and global club friendlies here.' }
-        ];
+        function loadReadNewsIds() {
+            try {
+                const raw = localStorage.getItem(READ_NEWS_STORAGE_KEY);
+                if (raw) {
+                    const arr = JSON.parse(raw);
+                    if (Array.isArray(arr)) readNewsIds = new Set(arr);
+                }
+            } catch {}
+        }
+
+        function saveReadNewsIds() {
+            try {
+                localStorage.setItem(READ_NEWS_STORAGE_KEY, JSON.stringify(Array.from(readNewsIds)));
+            } catch {}
+        }
+
+        function markStoryAsRead(id, silent = false) {
+            const story = NEWS_ITEMS.find(n => n.id === id);
+            if (!story || readNewsIds.has(id)) return;
+            readNewsIds.add(id);
+            saveReadNewsIds();
+            lastCompletedStorySnapshot = story;
+            if (!silent) {
+                showToast(`Marked read: "${story.title.slice(0, 34)}${story.title.length > 34 ? '…' : ''}"`, 'emerald');
+            }
+            renderActiveView();
+        }
+
+        function toggleStoryReadStatus(id) {
+            const story = NEWS_ITEMS.find(n => n.id === id);
+            if (!story) return;
+            if (readNewsIds.has(id)) {
+                readNewsIds.delete(id);
+                saveReadNewsIds();
+                showToast('Restored story to unread feed', 'slate');
+            } else {
+                readNewsIds.add(id);
+                saveReadNewsIds();
+                lastCompletedStorySnapshot = story;
+                showToast('Marked as read & removed from feed', 'emerald');
+            }
+            renderActiveView();
+        }
+
+        function undoLastReadStory() {
+            if (!lastCompletedStorySnapshot) return;
+            readNewsIds.delete(lastCompletedStorySnapshot.id);
+            saveReadNewsIds();
+            lastCompletedStorySnapshot = null;
+            showToast('Undid last read story', 'emerald');
+            renderActiveView();
+        }
+
+        function clearAllReadStories() {
+            const count = readNewsIds.size;
+            if (!count) return;
+            readNewsIds.clear();
+            saveReadNewsIds();
+            lastCompletedStorySnapshot = null;
+            showToast(`Cleared ${count} read mark${count > 1 ? 's' : ''}`, 'slate');
+            renderActiveView();
+        }
+
+        function toggleShowReadNews() {
+            showReadNews = !showReadNews;
+            renderActiveView();
+        }
+
+        function getPendingUpcomingGamesPool() {
+            const nowMs = Date.now();
+            const liveEventIds = new Set(liveGames.filter(g => !g.isFinished).map(g => String(g.id || '').trim()).filter(Boolean));
+            const livePairKeys = new Set(
+                liveGames
+                    .filter(g => !g.isFinished)
+                    .map(g => `${g.teamKey}|${(g.homeShort || '').toLowerCase()}-${(g.awayShort || '').toLowerCase()}`)
+            );
+
+            const pool = [];
+            const seen = new Set();
+
+            const pushPending = (entry) => {
+                const startMs = entry.iso ? new Date(entry.iso).getTime() : NaN;
+                if (entry.bucket === 'live' || entry.bucket === 'ft') return;
+                if (entry.id && liveEventIds.has(String(entry.id))) return;
+                if (isNaN(startMs) || startMs <= nowMs) return;
+
+                const normKey = `${entry.compId}|${entry.homeName.toLowerCase()}|${entry.awayName.toLowerCase()}|${Math.floor(startMs / 60000)}`;
+                if (seen.has(normKey)) return;
+                seen.add(normKey);
+
+                const minsUntilKickoff = Math.max(1, Math.round((startMs - nowMs) / 60000));
+                const timeLabel = new Date(startMs).toUTCString().slice(17, 22) + ' GMT';
+                const dayLabel = new Date(startMs).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+                pool.push({
+                    ...entry,
+                    startMs,
+                    minsUntilKickoff,
+                    whenLabel: `${dayLabel} • ${timeLabel}`
+                });
+            };
+
+            Object.entries(dayFixturesByComp || {}).forEach(([compId, list]) => {
+                if (!Array.isArray(list)) return;
+                const compMeta = DAY_COMPETITION_FEEDS.find(c => c.id === compId) || { label: compId.toUpperCase(), sport: 'soccer', league: '' };
+                list.forEach(m => {
+                    const pairKey = `${compId}|${(m.homeAbbr || '').toLowerCase()}-${(m.awayAbbr || '').toLowerCase()}`;
+                    if (livePairKeys.has(pairKey)) return;
+                    pushPending({
+                        id: m.id || '',
+                        compId,
+                        compLabel: m.compLabel || compMeta.label,
+                        sport: m.sport || compMeta.sport,
+                        league: m.league || compMeta.league,
+                        homeName: m.homeName,
+                        awayName: m.awayName,
+                        fixtureTitle: `${m.homeName} vs ${m.awayName}`,
+                        bucket: m.bucket || 'upcoming',
+                        iso: m.iso || ''
+                    });
+                });
+            });
+
+            const fallbackComps = [
+                { key: 'mu', compId: 'epl', compLabel: 'Premier League', sport: 'soccer', league: 'eng.1' },
+                { key: 'rm', compId: 'laliga', compLabel: 'La Liga', sport: 'soccer', league: 'esp.1' },
+                { key: 'tw', compId: 'nba', compLabel: 'NBA', sport: 'basketball', league: 'nba' }
+            ];
+
+            fallbackComps.forEach(fc => {
+                const t = TEAMS[fc.key];
+                const rawFixtures = [
+                    ...(t.fixtures || []),
+                    ...(t.nextMatch && t.nextMatch.iso ? [{ id: t.nextMatch.id, comp: t.nextMatch.comp, title: t.nextMatch.opp, iso: t.nextMatch.iso }] : [])
+                ];
+                rawFixtures.forEach(fx => {
+                    const cleanOpp = (fx.title || '').replace(/^\s*vs\s+/i, '').replace(/\s*\([HA]\)\s*$/i, '').trim() || 'Opponent';
+                    pushPending({
+                        id: fx.id || '',
+                        compId: fc.compId,
+                        compLabel: fx.comp || fc.compLabel,
+                        sport: fc.sport,
+                        league: fc.league,
+                        homeName: t.short,
+                        awayName: cleanOpp,
+                        fixtureTitle: `${t.name} ${fx.title}`,
+                        bucket: 'upcoming',
+                        iso: fx.iso || ''
+                    });
+                });
+            });
+
+            pool.sort((a, b) => a.startMs - b.startMs);
+            return pool;
+        }
+
+        function buildBookmakerAngleForGame(game, style = 'prob') {
+            const compLow = (game.compLabel || '').toLowerCase();
+            if (compLow.includes('nba')) {
+                if (style === 'return') {
+                    return {
+                        market: 'Alt Total Points + Moneyline Combo',
+                        bookmakerHint: 'bet365 Bet Builder / Betfred #PickYourPunt',
+                        probLabel: 'Lower Prob • Higher Return',
+                        tone: 'amber',
+                        note: 'Pending pre-tipoff game only; vanishes once tipped off.'
+                    };
+                }
+                return {
+                    market: 'Spread / Total Points Lean',
+                    bookmakerHint: 'bet365 / Betfred NBA Lines',
+                    probLabel: 'Balanced Prob',
+                    tone: 'sky',
+                    note: 'Check late injury tags before tip-off.'
+                };
+            }
+
+            if (style === 'prob') {
+                return {
+                    market: `${game.homeName} Win or Draw (Double Chance)`,
+                    bookmakerHint: 'bet365 Double Chance / Betfred',
+                    probLabel: 'Higher Prob • Core Leg',
+                    tone: 'emerald',
+                    note: 'Built for multi-league acca stability prior to kick-off.'
+                };
+            }
+            if (style === 'goals') {
+                return {
+                    market: 'Both Teams to Score (BTTS - Yes) or Over 1.5 Goals',
+                    bookmakerHint: 'bet365 / Betfred Goals Market',
+                    probLabel: 'Medium Prob • Solid Return',
+                    tone: 'sky',
+                    note: 'Pending fixture; auto-clears at kick-off.'
+                };
+            }
+            return {
+                market: `${game.homeName} Win & Over 1.5 Match Goals`,
+                bookmakerHint: 'bet365 / Betfred Result + Goals',
+                probLabel: 'Higher Return • Multi-Leg Boost',
+                tone: 'amber',
+                note: 'Higher multi-leg return angle; drops once live.'
+            };
+        }
+
+        function buildDynamicPendingAccas() {
+            const pending = getPendingUpcomingGamesPool();
+            if (!pending.length) {
+                return { pendingCount: 0, slips: [], legs: [] };
+            }
+
+            const usedInCore = new Set();
+            const crossLeagueCoreLegs = [];
+            const seenComps = new Set();
+
+            for (const g of pending) {
+                if (crossLeagueCoreLegs.length >= 4) break;
+                if (!seenComps.has(g.compId)) {
+                    seenComps.add(g.compId);
+                    usedInCore.add(g.fixtureTitle + g.iso);
+                    const angle = buildBookmakerAngleForGame(g, 'prob');
+                    crossLeagueCoreLegs.push({
+                        ...g,
+                        ...angle
+                    });
+                }
+            }
+            for (const g of pending) {
+                if (crossLeagueCoreLegs.length >= 4) break;
+                const k = g.fixtureTitle + g.iso;
+                if (!usedInCore.has(k)) {
+                    usedInCore.add(k);
+                    const angle = buildBookmakerAngleForGame(g, 'prob');
+                    crossLeagueCoreLegs.push({ ...g, ...angle });
+                }
+            }
+
+            const highReturnLegs = [];
+            const seenRetComps = new Set();
+            for (const g of pending) {
+                if (highReturnLegs.length >= 4) break;
+                if (!seenRetComps.has(g.compId)) {
+                    seenRetComps.add(g.compId);
+                    const angle = buildBookmakerAngleForGame(g, 'return');
+                    highReturnLegs.push({ ...g, ...angle });
+                }
+            }
+            for (const g of pending) {
+                if (highReturnLegs.length >= 4) break;
+                if (!highReturnLegs.some(x => x.fixtureTitle === g.fixtureTitle && x.iso === g.iso)) {
+                    const angle = buildBookmakerAngleForGame(g, 'return');
+                    highReturnLegs.push({ ...g, ...angle });
+                }
+            }
+
+            const goalsTrebleLegs = [];
+            for (const g of pending) {
+                if (goalsTrebleLegs.length >= 3) break;
+                const angle = buildBookmakerAngleForGame(g, 'goals');
+                goalsTrebleLegs.push({ ...g, ...angle });
+            }
+
+            const slips = [];
+            if (crossLeagueCoreLegs.length >= 2) {
+                slips.push({
+                    id: 'pending-core-multi',
+                    title: `${crossLeagueCoreLegs.length}-Fold Cross-League High-Prob Slip`,
+                    badge: 'Best Prob • bet365 / Betfred',
+                    tone: 'emerald',
+                    legs: crossLeagueCoreLegs
+                });
+            }
+            if (goalsTrebleLegs.length >= 2) {
+                slips.push({
+                    id: 'pending-goals-slip',
+                    title: `${goalsTrebleLegs.length}-Fold Pending Goals & Pace Slip`,
+                    badge: 'Balanced Return',
+                    tone: 'sky',
+                    legs: goalsTrebleLegs
+                });
+            }
+            if (highReturnLegs.length >= 2) {
+                slips.push({
+                    id: 'pending-return-slip',
+                    title: `${highReturnLegs.length}-Fold Cross-League Highest-Return Slip`,
+                    badge: 'Highest Return • Multi-Boost',
+                    tone: 'amber',
+                    legs: highReturnLegs
+                });
+            }
+
+            const allLegs = pending.slice(0, 14).map((g, idx) => {
+                const mode = idx % 3 === 0 ? 'prob' : idx % 3 === 1 ? 'goals' : 'return';
+                return { ...g, ...buildBookmakerAngleForGame(g, mode) };
+            });
+
+            return { pendingCount: pending.length, slips, legs: allLegs };
+        }
 
         function mergeAndCapFiveResults(teamKey, newFinishedList = []) {
             const t = TEAMS[teamKey];
@@ -737,23 +981,23 @@
             {
                 id: 'ed-mu-1', team: 'mu', comp: 'pl', tag: 'MULTI-SOURCE • MUN', source: 'Football Desk',
                 title: 'Manchester United look to turn domestic form around ahead of Arsenal trip',
-                body: 'Manchester United head into the busy winter run-in focused on sharpening midfield control, limiting transition errors, and managing key fitness tests ahead of Sunday’s Premier League test at the Emirates Stadium.',
-                fullText: 'Manchester United head into the busy winter run-in focused on sharpening midfield control, limiting transition errors, and managing key fitness tests ahead of Sunday’s Premier League test at the Emirates Stadium. With domestic points crucial and cup and European ties approaching in January, squad rotation and recovery management remain central to United’s matchday plans.',
-                date: '19 Dec 2026', image: '', link: ''
+                body: 'Manchester United head into Sunday’s Premier League test at the Emirates Stadium focused on sharpening midfield control, limiting transition errors, and managing key fitness tests.',
+                fullText: 'Manchester United head into Sunday’s Premier League test at the Emirates Stadium focused on sharpening midfield control, limiting transition errors, and managing key fitness tests. With domestic points crucial and cup and European ties approaching in January, squad rotation and recovery management remain central to United’s matchday plans.',
+                date: '20 Dec 2026', image: '', link: ''
             },
             {
                 id: 'ed-rm-1', team: 'rm', comp: 'laliga', tag: 'MULTI-SOURCE • RMA', source: 'Spanish Football Desk',
-                title: 'Real Madrid shift focus from Copa del Rey to La Liga & Supercopa slate',
-                body: 'Following knockout action in the Copa del Rey, Real Madrid turn attention back to La Liga duties against Sevilla and Deportivo while keeping an eye on squad fitness ahead of February’s Supercopa semi-final.',
-                fullText: 'Following knockout action in the Copa del Rey, Real Madrid turn attention back to La Liga duties against Sevilla and Deportivo while keeping an eye on squad fitness ahead of February’s Supercopa semi-final. Managing minutes across league, cup, and Champions League commitments remains a priority as injuries to key defenders and attackers are monitored.',
-                date: '19 Dec 2026', image: '', link: ''
+                title: 'Real Madrid shift focus to La Liga trip to Deportivo & Supercopa slate',
+                body: 'Following knockout action in the Copa del Rey, Real Madrid turn attention to La Liga duties away to Deportivo while keeping an eye on squad fitness ahead of February’s Supercopa semi-final.',
+                fullText: 'Following knockout action in the Copa del Rey, Real Madrid turn attention to La Liga duties away to Deportivo while keeping an eye on squad fitness ahead of February’s Supercopa semi-final. Managing minutes across league, cup, and Champions League commitments remains a priority as injuries to key defenders and attackers are monitored.',
+                date: '20 Dec 2026', image: '', link: ''
             },
             {
                 id: 'ed-tw-1', team: 'tw', comp: 'nba', tag: 'MULTI-SOURCE • MIN', source: 'NBA Desk',
                 title: 'Timberwolves balance Western Conference push with injury recovery updates',
-                body: 'Minnesota continues to navigate Western Conference play while Anthony Edwards rehabs his right knee with a mid-to-late January target, leaning on secondary scorers and defensive discipline across back-to-back nights.',
-                fullText: 'Minnesota continues to navigate Western Conference play while Anthony Edwards rehabs his right knee with a mid-to-late January target, leaning on secondary scorers and defensive discipline across back-to-back nights. Role players and bench contributors have stepped into larger opportunities as the Wolves track status updates heading into their next slate of games.',
-                date: '19 Dec 2026', image: '', link: ''
+                body: 'Minnesota continues to navigate Western Conference play while Anthony Edwards rehabs his right knee with a mid-to-late January target, leaning on secondary scorers and defensive discipline.',
+                fullText: 'Minnesota continues to navigate Western Conference play while Anthony Edwards rehabs his right knee with a mid-to-late January target, leaning on secondary scorers and defensive discipline. Role players and bench contributors have stepped into larger opportunities as the Wolves track status updates.',
+                date: '20 Dec 2026', image: '', link: ''
             }
         ];
 
@@ -845,6 +1089,14 @@
         function formatTodayDateLabel() {
             const d = new Date();
             return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+        }
+
+        function syncDynamicDateLabels() {
+            const dateStr = formatTodayDateLabel();
+            const dEl = document.getElementById('liveDateLabel');
+            if (dEl) dEl.textContent = dateStr;
+            const fEl = document.getElementById('footerDateLabel');
+            if (fEl) fEl.textContent = dateStr;
         }
 
         function isFutureISO(iso) {
@@ -1142,7 +1394,6 @@
         function parseScoreboardEvents(json, key, cfg) {
             const liveOut = [];
             const finishedOut = [];
-            const t = TEAMS[key];
 
             (json.events || []).forEach(ev => {
                 const state = ev.status && ev.status.type ? ev.status.type.state : 'pre';
@@ -1281,7 +1532,7 @@
                     const parsedDate = pubDateRaw ? new Date(pubDateRaw) : null;
                     const dateLabel = parsedDate && !isNaN(parsedDate.getTime())
                         ? parsedDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-                        : '19 Dec 2026';
+                        : formatTodayDateLabel();
 
                     const summaryBody = rawDesc.length > 40
                         ? rawDesc
@@ -1333,6 +1584,7 @@
         async function refreshAllLive(manual = false) {
             if (isSyncing) return;
             isSyncing = true; renderHeaderApiStatus();
+            syncDynamicDateLabels();
             try {
                 await Promise.allSettled([
                     syncLiveScoresFromAPI(),
@@ -2590,7 +2842,7 @@
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1c222b] border border-[#262c36] text-[#c9d1d9] tabular-nums">${filteredList.length}</span>
-                                <span class="px-2 py-0.5 rounded-full bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-emerald-300">${isCollapsed ? 'Open ▼' : 'Close ▲'}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1c222b] border border-[#262c36] text-emerald-300">${isCollapsed ? 'Open ▼' : 'Close ▲'}</span>
                             </div>
                         </button>
 
@@ -2672,68 +2924,85 @@
         function setAccaFilter(f) { activeAccaFilter = f; renderActiveView(); }
 
         function renderAccaTab() {
+            const { pendingCount, slips, legs } = buildDynamicPendingAccas();
             const filterPills = [
-                { id: 'all', label: 'All' },
-                { id: 'pl', label: 'PL' },
+                { id: 'all', label: 'All Pending' },
+                { id: 'epl', label: 'Premier League' },
                 { id: 'laliga', label: 'La Liga' },
-                { id: 'bundesliga', label: 'Bundesliga' },
                 { id: 'seriea', label: 'Serie A' },
+                { id: 'bundesliga', label: 'Bundesliga' },
+                { id: 'ligue1', label: 'Ligue 1' },
                 { id: 'ucl', label: 'UCL' },
-                { id: 'world', label: 'World / Club' }
+                { id: 'nba', label: 'NBA' }
             ];
 
-            const visibleTips = activeAccaFilter === 'all'
-                ? ACCA_MATCH_TIPS
-                : ACCA_MATCH_TIPS.filter(t => t.comp === activeAccaFilter);
+            const visibleLegs = activeAccaFilter === 'all'
+                ? legs
+                : legs.filter(l => l.compId === activeAccaFilter);
 
             return `<div class="space-y-3 min-w-0">
                 <section class="mp-card border-t-2 border-t-emerald-400 rounded-2xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div>
-                            <h2 class="text-base font-extrabold text-emerald-400">Football Accumulators</h2>
-                            <p class="text-[11px] text-[#8b949e]">Multi-league weekend picks • Dec 18–21, 2026</p>
+                            <h2 class="text-base font-extrabold text-emerald-400">Pending Accumulators</h2>
+                            <p class="text-[11px] text-[#8b949e]">${pendingCount} pre-kickoff games • Auto-drops at kick-off • ${lastSyncTimeStr}</p>
                         </div>
-                        <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 uppercase">Acca Hub</span>
+                        <button type="button" onclick="refreshAllLive(true)" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-emerald-300 shrink-0">↻ Refresh</button>
                     </div>
 
-                    <div class="space-y-2">
-                        ${ACCA_SLIPS.map(slip => `
-                            <div class="mp-nested rounded-xl p-3 space-y-1.5 border ${slip.tone === 'emerald' ? 'border-emerald-500/30' : slip.tone === 'sky' ? 'border-sky-400/30' : 'border-amber-400/30'}">
-                                <div class="flex items-center justify-between gap-2">
-                                    <p class="text-xs font-extrabold text-[#f0f6fc]">${slip.title}</p>
-                                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${getBadgeTone(slip.tone)}">${slip.tier}</span>
+                    ${slips.length ? `
+                        <div class="space-y-2">
+                            ${slips.map(slip => `
+                                <div class="mp-nested rounded-xl p-3 space-y-2 border ${slip.tone === 'emerald' ? 'border-emerald-500/30' : slip.tone === 'sky' ? 'border-sky-400/30' : 'border-amber-400/30'}">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <p class="text-xs font-extrabold text-[#f0f6fc]">${slip.title}</p>
+                                        <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase shrink-0 ${getBadgeTone(slip.tone)}">${slip.badge}</span>
+                                    </div>
+                                    <ul class="space-y-1.5 text-[11px] text-[#c9d1d9]">
+                                        ${slip.legs.map(leg => `
+                                            <li onclick="openMatchModal('', '${leg.id}', '${leg.fixtureTitle}', false, false, '${leg.sport}', '${leg.league}')" class="cursor-pointer rounded-lg bg-[#161b22]/70 hover:bg-[#1c222b] px-2.5 py-1.5 border border-[#262c36]/60 space-y-0.5 transition">
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <span class="font-extrabold text-[#f0f6fc] truncate">${leg.fixtureTitle}</span>
+                                                    <span class="text-[10px] font-bold text-emerald-300 shrink-0 tabular-nums">in ${leg.minsUntilKickoff}m</span>
+                                                </div>
+                                                <p class="text-[11px] font-bold text-sky-300">${leg.market}</p>
+                                                <p class="text-[10px] text-[#8b949e]">${leg.compLabel} • ${leg.whenLabel} • ${leg.bookmakerHint}</p>
+                                            </li>
+                                        `).join('')}
+                                    </ul>
                                 </div>
-                                <ul class="space-y-1 text-[11px] text-[#c9d1d9] list-disc pl-4">
-                                    ${slip.legs.map(leg => `<li>${leg}</li>`).join('')}
-                                </ul>
-                            </div>
-                        `).join('')}
-                    </div>
+                            `).join('')}
+                        </div>
+                    ` : `
+                        <div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">
+                            No unstarted pending fixtures available right now—live or completed games are excluded.
+                        </div>
+                    `}
                 </section>
 
                 <section class="mp-card rounded-2xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
-                        <h3 class="text-sm font-extrabold text-[#f0f6fc]">League & Cup Breakdown</h3>
-                        <span class="text-[10px] text-[#8b949e]">${visibleTips.length} selections</span>
+                        <h3 class="text-sm font-extrabold text-[#f0f6fc]">Pending Match Angles (bet365 / Betfred)</h3>
+                        <span class="text-[10px] text-[#8b949e]">${visibleLegs.length} pending</span>
                     </div>
                     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                         ${filterPills.map(p => `<button type="button" onclick="setAccaFilter('${p.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${activeAccaFilter === p.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${p.label}</button>`).join('')}
                     </div>
                     <div class="space-y-2">
-                        ${visibleTips.map(item => `
-                            <div class="mp-nested rounded-xl p-3 space-y-1">
+                        ${visibleLegs.length ? visibleLegs.map(item => `
+                            <div onclick="openMatchModal('', '${item.id}', '${item.fixtureTitle}', false, false, '${item.sport}', '${item.league}')" class="cursor-pointer mp-nested rounded-xl p-3 space-y-1 hover:border-emerald-400/40 transition">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="text-[10px] font-bold uppercase text-[#8b949e] truncate">${item.compLabel} • ${item.date}</span>
-                                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase shrink-0 ${getBadgeTone(item.tone)}">${item.risk}</span>
+                                    <span class="text-[10px] font-bold uppercase text-[#8b949e] truncate">${item.compLabel} • ${item.whenLabel}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase shrink-0 ${getBadgeTone(item.tone)}">${item.probLabel}</span>
                                 </div>
-                                <p class="text-xs font-extrabold text-[#f0f6fc]">${item.fixture}</p>
-                                <p class="text-xs font-bold text-emerald-300">${item.tip}</p>
-                                <p class="text-[11px] text-[#8b949e] leading-snug">${item.note}</p>
+                                <p class="text-xs font-extrabold text-[#f0f6fc]">${item.fixtureTitle}</p>
+                                <p class="text-xs font-bold text-emerald-300">${item.market}</p>
+                                <p class="text-[10px] text-[#8b949e] leading-snug">${item.bookmakerHint} • ${item.note}</p>
                             </div>
-                        `).join('')}
+                        `).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No pending games in this league filter right now.</div>`}
                     </div>
                     <div class="mp-nested rounded-xl px-3 py-2 text-[10px] text-[#8b949e] leading-snug">
-                        <strong class="text-[#f0f6fc]">Disclaimer:</strong> Informational accumulator ideas only, not financial or betting advice. Always confirm starting XIs and gamble responsibly.
+                        <strong class="text-[#f0f6fc]">Note:</strong> Only pre-kickoff pending fixtures appear here and vanish once live. Market suggestions are informational, not financial or betting advice; verify live prices on bet365 or Betfred and gamble responsibly.
                     </div>
                 </section>
             </div>`;
@@ -2741,6 +3010,8 @@
 
         function openArticleReader(id) { activeArticleId = id; window.history.pushState({ mpReader: true }, ''); renderNavTabs(); renderActiveView(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
         function closeArticleReader(fromPop = false) {
+            const currentId = activeArticleId;
+            if (currentId) markStoryAsRead(currentId, true);
             activeArticleId = null; activeTab = 'all'; renderNavTabs(); renderActiveView();
             if (!fromPop && window.history.state && window.history.state.mpReader) window.history.back();
             const feed = document.getElementById('newsFeedSection'); if (feed) feed.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2760,13 +3031,13 @@
             const storyText = (item.fullText || item.body || '').split('\n\n').map(p => `<p class="mb-2.5 last:mb-0">${p}</p>`).join('');
             return `<article onclick="closeArticleReader()" class="mp-card ${t.accentBorder} rounded-2xl p-4 shadow-xl space-y-3 cursor-pointer">
                 <div class="flex items-center justify-between gap-2">
-                    <button type="button" onclick="event.stopPropagation(); closeArticleReader();" class="px-3 py-1.5 rounded-full bg-[#1c222b] border border-[#262c36] text-[11px] font-bold">← Back to News</button>
+                    <button type="button" onclick="event.stopPropagation(); closeArticleReader();" class="px-3 py-1.5 rounded-full bg-[#1c222b] border border-[#262c36] text-[11px] font-bold">← Done & Mark Read</button>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.badgeClass}">${item.tag}</span>
                 </div>
                 ${item.image ? `<img src="${item.image}" class="w-full max-h-56 object-cover rounded-xl border border-[#262c36]" onerror="this.style.display='none'" />` : ''}
                 <h2 class="text-lg font-extrabold leading-snug">${item.title}</h2>
                 <div class="mp-nested rounded-xl p-3.5 text-sm text-[#c9d1d9] leading-relaxed">${storyText}</div>
-                <p class="text-[10px] text-[#8b949e]">Tap anywhere on this card to close.</p>
+                <p class="text-[10px] text-[#8b949e]">Closing this story marks it as read so it disappears from your active feed.</p>
                 <div onclick="event.stopPropagation();" class="flex items-center justify-between gap-2 pt-2 border-t border-[#262c36]">
                     <button type="button" onclick="switchTab('${item.team}')" class="px-3 py-1.5 rounded-full bg-[#1c222b] border border-[#262c36] text-[11px] font-bold ${t.accentText}">${t.short} Hub →</button>
                     ${item.link ? `<a href="${item.link}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-bold text-emerald-400">Read on ${item.source || 'Source'} ↗</a>` : ''}
@@ -2793,11 +3064,17 @@
             ];
 
             const q = newsSearchQuery.trim().toLowerCase();
-            const filtered = NEWS_ITEMS.filter(n => {
+            const basePool = showReadNews
+                ? NEWS_ITEMS
+                : NEWS_ITEMS.filter(n => !readNewsIds.has(n.id));
+
+            const filtered = basePool.filter(n => {
                 const matchFilter = activeNewsFilter === 'all' ? true : ['mu', 'rm', 'tw'].includes(activeNewsFilter) ? n.team === activeNewsFilter : n.comp === activeNewsFilter;
                 const matchQuery = !q || `${n.title} ${n.body} ${n.tag} ${n.source || ''}`.toLowerCase().includes(q);
                 return matchFilter && matchQuery;
             });
+
+            const readCount = readNewsIds.size;
 
             return `<div class="space-y-3 min-w-0">
                 ${currentMatchesSection}
@@ -2817,9 +3094,16 @@
                 </section>
 
                 <section id="newsFeedSection" class="space-y-2.5">
-                    <div class="flex items-center justify-between px-0.5">
-                        <h2 class="text-sm font-extrabold">Latest News Feed</h2>
-                        <span class="text-[10px] text-[#8b949e]">${filtered.length} stories • Multi-Outlet</span>
+                    <div class="flex items-center justify-between gap-2 px-0.5">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <h2 class="text-sm font-extrabold truncate">${showReadNews ? 'All News (Incl. Read)' : 'Latest News Feed'}</h2>
+                            <span class="text-[10px] text-[#8b949e] tabular-nums shrink-0">(${filtered.length}${readCount ? ` • ${readCount} read` : ''})</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${lastCompletedStorySnapshot ? `<button type="button" onclick="undoLastReadStory()" class="px-2 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-[10px] font-bold text-amber-300">Undo</button>` : ''}
+                            ${readCount ? `<button type="button" onclick="toggleShowReadNews()" class="px-2 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-emerald-300">${showReadNews ? 'Hide Read' : `Show Read (${readCount})`}</button>` : ''}
+                            ${readCount ? `<button type="button" onclick="clearAllReadStories()" class="px-2 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-[#8b949e]">Clear Read</button>` : ''}
+                        </div>
                     </div>
                     <input type="search" value="${newsSearchQuery}" oninput="setNewsSearch(this.value)" placeholder="Search headlines, outlets, players, teams…" class="w-full bg-[#161b22] border border-[#262c36] rounded-xl px-3 py-2 text-xs text-[#f0f6fc] placeholder-[#8b949e] focus:outline-none focus:border-emerald-400" />
                     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
@@ -2828,10 +3112,16 @@
                     <div class="space-y-2.5">
                         ${filtered.length ? filtered.map(item => {
                             const t = TEAMS[item.team];
-                            return `<article class="mp-card ${t.accentBorder} rounded-2xl p-3.5 space-y-2">
+                            const isRead = readNewsIds.has(item.id);
+                            return `<article class="mp-card ${t.accentBorder} rounded-2xl p-3.5 space-y-2 ${isRead ? 'opacity-65' : ''}">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.badgeClass}">${item.short}</span>
-                                    <span class="text-[10px] font-bold text-[#8b949e] truncate">${item.tag}</span>
+                                    <div class="flex items-center gap-1.5 min-w-0">
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.badgeClass}">${item.short}</span>
+                                        <span class="text-[10px] font-bold text-[#8b949e] truncate">${item.tag}</span>
+                                    </div>
+                                    <button type="button" onclick="toggleStoryReadStatus('${item.id}')" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 transition active:scale-95 ${isRead ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-[#1c222b] hover:bg-emerald-500/15 text-[#c9d1d9] hover:text-emerald-300 border border-[#262c36] hover:border-emerald-500/40'}">
+                                        <span>${isRead ? '✓ Read' : '○ Mark Read'}</span>
+                                    </button>
                                 </div>
                                 <h3 onclick="openArticleReader('${item.id}')" class="text-sm font-extrabold leading-snug cursor-pointer hover:text-emerald-400">${item.title}</h3>
                                 <p class="text-xs text-[#c9d1d9] leading-relaxed">${item.body}</p>
@@ -2843,7 +3133,10 @@
                                     </div>
                                 </div>
                             </article>`;
-                        }).join('') : `<div class="mp-card rounded-2xl p-4 text-center text-xs text-[#8b949e]">No matching stories. Try clearing your search.</div>`}
+                        }).join('') : `<div class="mp-card rounded-2xl p-4 text-center space-y-2 text-xs text-[#8b949e]">
+                            <p>${readCount && !showReadNews ? 'All matching stories have been marked as read.' : 'No matching stories. Try clearing your search.'}</p>
+                            ${readCount && !showReadNews ? `<button type="button" onclick="toggleShowReadNews()" class="px-3 py-1 rounded-full bg-[#1c222b] border border-[#262c36] text-[11px] font-bold text-emerald-300">Show Read Stories (${readCount})</button>` : ''}
+                        </div>`}
                     </div>
                 </section>
             </div>`;
@@ -3146,6 +3439,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             try {
+                loadReadNewsIds();
                 ['mu', 'rm', 'tw'].forEach(k => {
                     const s = document.getElementById('splashCrest-' + k);
                     if (s) s.innerHTML = getCrestHTML(k);
@@ -3153,8 +3447,7 @@
                 ['mu', 'rm', 'tw'].forEach(k => mergeAndCapFiveResults(k));
                 const clk = document.getElementById('liveGmtClock');
                 if (clk) clk.textContent = formatNowGMT();
-                const dateLbl = document.getElementById('liveDateLabel');
-                if (dateLbl) dateLbl.textContent = formatTodayDateLabel();
+                syncDynamicDateLabels();
                 renderHeaderApiStatus();
                 renderNavTabs();
                 renderWire();
@@ -3170,7 +3463,10 @@
             setInterval(() => {
                 if (!isPaused) {
                     const clk = document.getElementById('liveGmtClock'); if (clk) clk.textContent = formatNowGMT();
-                    const dEl = document.getElementById('liveDateLabel'); if (dEl) dEl.textContent = formatTodayDateLabel();
+                    syncDynamicDateLabels();
+                    if (activeTab === 'acca' && !activeArticleId) {
+                        renderActiveView();
+                    }
                 }
                 checkFiveMinuteAlerts();
 
