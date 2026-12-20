@@ -84,7 +84,7 @@
                 </div>
                 <h1 class="text-2xl font-black tracking-tight text-[#f0f6fc]">Match<span class="text-emerald-400">Pulse</span></h1>
             </div>
-            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v12</p>
+            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v13</p>
             <div class="grid grid-cols-3 gap-4 w-full mb-8">
                 <div class="flex flex-col items-center gap-1.5 splash-item-1">
                     <div id="splashCrest-mu" class="w-16 h-16 p-2 rounded-2xl bg-[#161b22] border border-[#262c36] shadow-lg flex items-center justify-center overflow-hidden"></div>
@@ -138,9 +138,11 @@
                 </button>
             </div>
 
+            <!-- Sound Preset + Test Ring -->
             <div class="grid grid-cols-2 gap-2 min-w-0">
                 <div class="relative min-w-0">
-                    <select id="soundPreset" aria-label="Alert sound preset" class="w-full appearance-none bg-[#1c222b] border border-[#262c36] text-[#f0f6fc] text-xs font-medium rounded-full px-3.5 py-2.5 pr-8 focus:outline-none focus:border-emerald-400 truncate">
+                    <select id="soundPreset" aria-label="Alert sound preset" onchange="onSoundPresetChange(this.value)" class="w-full appearance-none bg-[#1c222b] border border-[#262c36] text-[#f0f6fc] text-xs font-medium rounded-full px-3.5 py-2.5 pr-8 focus:outline-none focus:border-emerald-400 truncate">
+                        <option value="custom">🎵 Custom Ringtone</option>
                         <option value="horn">Stadium Horn</option>
                         <option value="airhorn">Airhorn</option>
                         <option value="whistle">Whistle</option>
@@ -150,8 +152,25 @@
                 </div>
                 <button onclick="prepareAlertsAndTest()" class="w-full flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 bg-white hover:bg-slate-100 text-[#0d1015] text-xs font-bold shadow-sm transition active:scale-[0.98] whitespace-nowrap">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
-                    <span>Test 5-Min Ring</span>
+                    <span>Test Ring Alert</span>
                 </button>
+            </div>
+
+            <!-- Custom Sound / Music File Uploader -->
+            <div class="mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2 min-w-0">
+                <input id="customSoundFileInput" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.webm" class="hidden" onchange="handleCustomSoundFileChange(event)" />
+                <div class="min-w-0 flex-1">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Custom Ring / Music File</p>
+                    <p id="customSoundStatusLabel" class="text-[11px] text-[#c9d1d9] truncate">None uploaded (using preset)</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="triggerCustomSoundUpload()" class="px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-bold text-emerald-300 transition active:scale-95">
+                        Upload Audio
+                    </button>
+                    <button id="clearCustomSoundBtn" type="button" onclick="clearCustomSoundFile()" class="hidden px-2 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-[#8b949e] transition active:scale-95">
+                        Clear
+                    </button>
+                </div>
             </div>
 
             <div class="pt-2.5 border-t border-[#262c36] min-w-0">
@@ -293,11 +312,151 @@
         }
 
         /* ============================================================================
-         * 2. AUDIO UNLOCK, 5-MIN ALERT ENGINE, CONFETTI, TOAST & PROXY FETCH
+         * 2. CUSTOM AUDIO (INDEXEDDB), RING ALERT ENGINE FOR ALL GAMES, CONFETTI & TOAST
          * ============================================================================ */
         let sharedAudioCtx = null;
-        const firedFiveMinAlerts = new Set();
+        let customAudioElement = null;
+        let customAudioObjectUrl = null;
+        let customSoundMeta = { name: '', mime: 'audio/mpeg' };
+        const firedAlerts = new Set();
+        const lastKnownLiveSnapshot = new Map();
         const FIVE_MIN_MS = 5 * 60 * 1000;
+        const SOUND_PRESET_KEY = 'mp_sound_preset_v1';
+        const IDB_NAME = 'MatchPulseAudioDB';
+        const IDB_STORE = 'ringtones';
+
+        function openAudioDB() {
+            return new Promise((resolve, reject) => {
+                if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+                const req = indexedDB.open(IDB_NAME, 1);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains(IDB_STORE)) {
+                        db.createObjectStore(IDB_STORE);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function saveCustomSoundToDB(blob, name) {
+            const db = await openAudioDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                const store = tx.objectStore(IDB_STORE);
+                store.put({ blob, name, mime: blob.type || 'audio/mpeg', savedAt: Date.now() }, 'customRingtone');
+                tx.oncomplete = () => resolve(true);
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        async function loadCustomSoundFromDB() {
+            try {
+                const db = await openAudioDB();
+                return new Promise((resolve) => {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const store = tx.objectStore(IDB_STORE);
+                    const req = store.get('customRingtone');
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch {
+                return null;
+            }
+        }
+
+        async function deleteCustomSoundFromDB() {
+            try {
+                const db = await openAudioDB();
+                return new Promise((resolve) => {
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    const store = tx.objectStore(IDB_STORE);
+                    const req = store.delete('customRingtone');
+                    req.onsuccess = () => resolve(true);
+                    req.onerror = () => resolve(false);
+                });
+            } catch {
+                return false;
+            }
+        }
+
+        function applyCustomAudioBlob(record) {
+            if (customAudioObjectUrl) {
+                try { URL.revokeObjectURL(customAudioObjectUrl); } catch {}
+                customAudioObjectUrl = null;
+            }
+            if (!record || !record.blob) {
+                customAudioElement = null;
+                customSoundMeta = { name: '', mime: 'audio/mpeg' };
+                updateCustomSoundUI();
+                return;
+            }
+            customSoundMeta = { name: record.name || 'Custom Sound', mime: record.mime || record.blob.type || 'audio/mpeg' };
+            customAudioObjectUrl = URL.createObjectURL(record.blob);
+            customAudioElement = new Audio(customAudioObjectUrl);
+            customAudioElement.preload = 'auto';
+            customAudioElement.volume = 1.0;
+            updateCustomSoundUI();
+        }
+
+        function updateCustomSoundUI() {
+            const label = document.getElementById('customSoundStatusLabel');
+            const clearBtn = document.getElementById('clearCustomSoundBtn');
+            const selectEl = document.getElementById('soundPreset');
+            const hasCustom = !!customAudioElement;
+            if (label) {
+                label.textContent = hasCustom ? `Active: ${customSoundMeta.name}` : 'None uploaded (using preset)';
+                label.className = hasCustom ? 'text-[11px] font-bold text-emerald-300 truncate' : 'text-[11px] text-[#c9d1d9] truncate';
+            }
+            if (clearBtn) clearBtn.classList.toggle('hidden', !hasCustom);
+            if (selectEl) {
+                const opt = Array.from(selectEl.options).find(o => o.value === 'custom');
+                if (opt) opt.textContent = hasCustom ? `🎵 ${customSoundMeta.name.slice(0, 18)}` : '🎵 Custom Ringtone';
+            }
+        }
+
+        function triggerCustomSoundUpload() {
+            unlockAudioAndNotifications();
+            const inp = document.getElementById('customSoundFileInput');
+            if (inp) inp.click();
+        }
+
+        async function handleCustomSoundFileChange(e) {
+            const file = e && e.target && e.target.files && e.target.files[0];
+            if (!file) return;
+            await unlockAudioAndNotifications();
+            try {
+                await saveCustomSoundToDB(file, file.name);
+                applyCustomAudioBlob({ blob: file, name: file.name, mime: file.type });
+                const selectEl = document.getElementById('soundPreset');
+                if (selectEl) {
+                    selectEl.value = 'custom';
+                    onSoundPresetChange('custom');
+                }
+                showToast(`Ringtone saved: ${file.name}`, 'emerald');
+                await playAlertSound(false);
+            } catch {
+                showToast('Could not save audio file locally.', 'amber');
+            }
+            e.target.value = '';
+        }
+
+        async function clearCustomSoundFile() {
+            await deleteCustomSoundFromDB();
+            applyCustomAudioBlob(null);
+            const selectEl = document.getElementById('soundPreset');
+            if (selectEl && selectEl.value === 'custom') {
+                selectEl.value = 'horn';
+                onSoundPresetChange('horn');
+            }
+            showToast('Custom sound removed; switched to Stadium Horn.', 'slate');
+        }
+
+        function onSoundPresetChange(val) {
+            try { localStorage.setItem(SOUND_PRESET_KEY, val); } catch {}
+            unlockAudioAndNotifications();
+        }
 
         async function unlockAudioAndNotifications() {
             try {
@@ -317,7 +476,7 @@
 
         async function prepareAlertsAndTest() {
             await unlockAudioAndNotifications();
-            playAlertSound(true);
+            await playAlertSound(true);
         }
 
         async function proxyFetchText(url) {
@@ -351,67 +510,161 @@
             playAlertSound(false); showToast(`${TEAMS[key].short} Goal / Win pulse!`, 'emerald');
         }
 
-        function playAlertSound(showMsg = false) {
-            try {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (!sharedAudioCtx && AudioContextClass) sharedAudioCtx = new AudioContextClass();
-                if (!sharedAudioCtx) return;
-                if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+        function playSynthPreset() {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!sharedAudioCtx && AudioContextClass) sharedAudioCtx = new AudioContextClass();
+            if (!sharedAudioCtx) return;
+            if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
 
-                const ctx = sharedAudioCtx;
-                const preset = (document.getElementById('soundPreset') || {}).value || 'horn';
-                const now = ctx.currentTime;
-                const tones = preset === 'airhorn' ? [349.23, 440, 523.25] : preset === 'chime' ? [659.25, 987.77] : [220, 277.18, 329.63];
-                if (preset === 'whistle') {
+            const ctx = sharedAudioCtx;
+            const preset = (document.getElementById('soundPreset') || {}).value || 'horn';
+            const now = ctx.currentTime;
+            const tones = preset === 'airhorn' ? [349.23, 440, 523.25] : preset === 'chime' ? [659.25, 987.77] : [220, 277.18, 329.63];
+            if (preset === 'whistle') {
+                const o = ctx.createOscillator(), g = ctx.createGain();
+                o.type = 'sine'; o.frequency.setValueAtTime(2400, now); o.frequency.linearRampToValueAtTime(2850, now + 0.14);
+                g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+                o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.4);
+            } else {
+                tones.forEach((f, i) => {
                     const o = ctx.createOscillator(), g = ctx.createGain();
-                    o.type = 'sine'; o.frequency.setValueAtTime(2400, now); o.frequency.linearRampToValueAtTime(2850, now + 0.14);
-                    g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-                    o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.38);
-                } else {
-                    tones.forEach((f, i) => {
-                        const o = ctx.createOscillator(), g = ctx.createGain();
-                        o.type = preset === 'chime' ? 'triangle' : 'sawtooth';
-                        o.frequency.setValueAtTime(f, now + (preset === 'chime' ? i * 0.12 : 0));
-                        g.gain.setValueAtTime(preset === 'chime' ? 0.09 : 0.055, now + (preset === 'chime' ? i * 0.12 : 0));
-                        g.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
-                        o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.6);
-                    });
-                }
-            } catch {}
-            if (showMsg) showToast('Alert sound tested (respects phone volume/vibrate mode).', 'emerald');
+                    o.type = preset === 'chime' ? 'triangle' : 'sawtooth';
+                    o.frequency.setValueAtTime(f, now + (preset === 'chime' ? i * 0.12 : 0));
+                    g.gain.setValueAtTime(preset === 'chime' ? 0.12 : 0.075, now + (preset === 'chime' ? i * 0.12 : 0));
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                    o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.65);
+                });
+            }
         }
 
-        function fireFiveMinuteKickoffAlert(teamKey, match) {
-            const t = TEAMS[teamKey];
-            const alertKey = `${teamKey}|${match.iso}|${match.opp}`;
-            if (firedFiveMinAlerts.has(alertKey)) return;
-            firedFiveMinAlerts.add(alertKey);
+        async function playAlertSound(showMsg = false) {
+            const preset = (document.getElementById('soundPreset') || {}).value || 'horn';
+            let playedCustom = false;
 
-            const msg = `5-Min Kickoff Alert: ${t.name} ${match.opp} (${match.comp})`;
+            if (preset === 'custom' && customAudioElement) {
+                try {
+                    customAudioElement.pause();
+                    customAudioElement.currentTime = 0;
+                    await customAudioElement.play();
+                    playedCustom = true;
+                } catch {
+                    playedCustom = false;
+                }
+            }
+
+            if (!playedCustom) {
+                try {
+                    playSynthPreset();
+                } catch {}
+            }
+
+            if (showMsg) {
+                const detail = playedCustom
+                    ? `Playing custom audio: ${customSoundMeta.name}`
+                    : `Playing ${preset} ring alert`;
+                showToast(`${detail} (respects device volume/vibrate).`, 'emerald');
+            }
+        }
+
+        function triggerGameRingAlert(alertKey, titleText, bodyText, tone = 'amber') {
+            if (!alertKey || firedAlerts.has(alertKey)) return;
+            firedAlerts.add(alertKey);
             playAlertSound(false);
-            showToast(msg, 'amber');
+            showToast(`${titleText} — ${bodyText}`, tone);
 
             try {
                 if ('Notification' in window && Notification.permission === 'granted') {
-                    new Notification(`${t.short} — 5 Minutes to Kickoff`, {
-                        body: `${t.name} ${match.opp} • ${match.comp}`,
+                    new Notification(titleText, {
+                        body: bodyText,
                         tag: alertKey
                     });
                 }
             } catch {}
         }
 
+        function collectAllTrackedUpcomingMatches() {
+            const items = [];
+            const seen = new Set();
+
+            ['mu', 'rm', 'tw'].forEach(key => {
+                const t = TEAMS[key];
+                if (!t) return;
+                const candidates = [
+                    t.nextMatch && t.nextMatch.iso ? { id: t.nextMatch.id || '', comp: t.nextMatch.comp, opp: t.nextMatch.opp, iso: t.nextMatch.iso } : null,
+                    ...(t.fixtures || []).map(f => ({ id: f.id || '', comp: f.comp, opp: f.title, iso: f.iso || '' }))
+                ].filter(Boolean);
+
+                candidates.forEach(c => {
+                    if (!isFutureISO(c.iso)) return;
+                    const k = `${key}|${c.iso}|${c.opp}`;
+                    if (seen.has(k)) return;
+                    seen.add(k);
+                    items.push({ teamKey: key, team: t, ...c });
+                });
+            });
+
+            Object.values(dayFixturesByComp || {}).forEach(list => {
+                if (!Array.isArray(list)) return;
+                list.forEach(m => {
+                    if (!m.isTracked || m.bucket !== 'upcoming' || !isFutureISO(m.iso)) return;
+                    const teamKey = m.homeAbbr === 'MUN' || m.awayAbbr === 'MUN' ? 'mu'
+                        : (m.homeAbbr === 'RMA' || m.awayAbbr === 'RMA' ? 'rm' : 'tw');
+                    const t = TEAMS[teamKey];
+                    const opp = `${m.homeName} vs ${m.awayName}`;
+                    const k = `${teamKey}|${m.iso}|${opp}`;
+                    if (seen.has(k)) return;
+                    seen.add(k);
+                    items.push({ teamKey, team: t, id: m.id || '', comp: m.compLabel, opp, iso: m.iso });
+                });
+            });
+
+            return items;
+        }
+
         function checkFiveMinuteAlerts() {
             const now = Date.now();
-            ['mu', 'rm', 'tw'].forEach(key => {
-                if (!alertEnabledByTeam[key]) return;
-                const nm = TEAMS[key] && TEAMS[key].nextMatch;
-                if (!nm || !nm.iso) return;
-                const kickoffMs = new Date(nm.iso).getTime();
+            const upcomingTracked = collectAllTrackedUpcomingMatches();
+
+            upcomingTracked.forEach(item => {
+                if (!alertEnabledByTeam[item.teamKey]) return;
+                const kickoffMs = new Date(item.iso).getTime();
                 if (isNaN(kickoffMs)) return;
                 const diffMs = kickoffMs - now;
                 if (diffMs > -60000 && diffMs <= FIVE_MIN_MS) {
-                    fireFiveMinuteKickoffAlert(key, nm);
+                    const minsLeft = Math.max(0, Math.round(diffMs / 60000));
+                    triggerGameRingAlert(
+                        `kickoff5m|${item.teamKey}|${item.iso}|${item.opp}`,
+                        `🔔 ${item.team.short} Kickoff Soon (${minsLeft}m)`,
+                        `${item.team.name} ${item.opp} (${item.comp})`,
+                        'amber'
+                    );
+                }
+            });
+
+            liveGames.forEach(g => {
+                if (g.isFinished) return;
+                if (!alertEnabledByTeam[g.teamKey]) return;
+                const t = TEAMS[g.teamKey] || { short: g.teamKey.toUpperCase(), name: g.teamKey.toUpperCase() };
+                const gameKey = `${g.teamKey}|${g.id || `${g.homeShort}-${g.awayShort}`}`;
+                const sig = `${g.homeScore}-${g.awayScore}|${g.statusLabel}`;
+                const prevSig = lastKnownLiveSnapshot.get(gameKey);
+
+                if (!prevSig) {
+                    lastKnownLiveSnapshot.set(gameKey, sig);
+                    triggerGameRingAlert(
+                        `live-start|${gameKey}`,
+                        `⚽ ${t.short} Live Now`,
+                        `${g.homeShort} ${g.homeScore} – ${g.awayScore} ${g.awayShort} (${g.statusLabel})`,
+                        'emerald'
+                    );
+                } else if (prevSig !== sig) {
+                    lastKnownLiveSnapshot.set(gameKey, sig);
+                    triggerGameRingAlert(
+                        `live-update|${gameKey}|${sig}`,
+                        `🚨 ${t.short} Score / Status Update`,
+                        `${g.homeShort} ${g.homeScore} – ${g.awayScore} ${g.awayShort} • ${g.statusLabel}`,
+                        'emerald'
+                    );
                 }
             });
         }
@@ -422,7 +675,7 @@
             const el = document.createElement('div');
             el.className = `px-3.5 py-2 rounded-xl border shadow-xl text-xs font-medium text-center transition-all duration-300 ${cls}`;
             el.textContent = msg; c.appendChild(el);
-            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2400);
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2600);
         }
 
         /* ============================================================================
@@ -671,13 +924,14 @@
         };
 
         /* ============================================================================
-         * DYNAMIC PENDING-ONLY ACCAS, SUGGESTED ACCA BET RESULTS, & READ NEWS STATE
+         * DYNAMIC PENDING-ONLY ACCAS, ACCURATE BET RESULTS (NO FALSE "CAME IN"), & READ NEWS
          * ============================================================================ */
         const READ_NEWS_STORAGE_KEY = 'mp_read_news_ids_v2';
         let readNewsIds = new Set();
         let showReadNews = false;
         let lastCompletedStorySnapshot = null;
-        let betResultLegFilterBySlip = {}; // slipId -> 'all' | 'in' | 'out'
+        let betResultSummaryFilter = 'all'; // 'all' | 'clean' | 'partial'
+        let accaShuffleSeed = 0;
 
         function loadReadNewsIds() {
             try {
@@ -884,18 +1138,29 @@
             };
         }
 
+        function shufflePendingAccas() {
+            accaShuffleSeed = (accaShuffleSeed + 1) % 9999;
+            preserveScrollAndRender(renderActiveView);
+            showToast('Shuffled cross-league accumulator slips', 'emerald');
+        }
+
         function buildDynamicPendingAccas() {
             const pending = getPendingUpcomingGamesPool();
             if (!pending.length) {
                 return { pendingCount: 0, slips: [], legs: [] };
             }
 
-            const pickCrossLeague = (count, style) => {
+            const rotatedPool = accaShuffleSeed > 0
+                ? pending.map((_, idx) => pending[(idx + accaShuffleSeed * 3) % pending.length])
+                : pending;
+
+            const pickCrossLeague = (count, style, offset = 0) => {
                 const chosen = [];
                 const usedKeys = new Set();
                 const seenComps = new Set();
+                const ordered = rotatedPool.map((_, idx) => rotatedPool[(idx + offset) % rotatedPool.length]);
 
-                for (const g of pending) {
+                for (const g of ordered) {
                     if (chosen.length >= count) break;
                     const k = `${g.fixtureTitle}|${g.iso}`;
                     if (!seenComps.has(g.compId) && !usedKeys.has(k)) {
@@ -904,7 +1169,7 @@
                         chosen.push({ ...g, ...buildBookmakerAngleForGame(g, style) });
                     }
                 }
-                for (const g of pending) {
+                for (const g of ordered) {
                     if (chosen.length >= count) break;
                     const k = `${g.fixtureTitle}|${g.iso}`;
                     if (!usedKeys.has(k)) {
@@ -916,7 +1181,7 @@
             };
 
             const slips = [];
-            const core4 = pickCrossLeague(4, 'prob');
+            const core4 = pickCrossLeague(4, 'prob', 0);
             if (core4.length >= 2) {
                 slips.push({
                     id: 'pending-core-multi',
@@ -927,7 +1192,7 @@
                 });
             }
 
-            const goals3 = pickCrossLeague(3, 'goals');
+            const goals3 = pickCrossLeague(3, 'goals', 1);
             if (goals3.length >= 2) {
                 slips.push({
                     id: 'pending-goals-slip',
@@ -938,7 +1203,7 @@
                 });
             }
 
-            const ret4 = pickCrossLeague(4, 'return');
+            const ret4 = pickCrossLeague(4, 'return', 2);
             if (ret4.length >= 2) {
                 slips.push({
                     id: 'pending-return-slip',
@@ -949,8 +1214,8 @@
                 });
             }
 
-            const extra5 = pickCrossLeague(5, 'prob');
-            if (extra5.length >= 4) {
+            const extra5 = pickCrossLeague(5, 'prob', 3);
+            if (extra5.length >= 3) {
                 slips.push({
                     id: 'pending-fivefold-mix',
                     title: `${extra5.length}-Fold Cross-League Value Accumulator`,
@@ -960,7 +1225,7 @@
                 });
             }
 
-            const allLegs = pending.slice(0, 16).map((g, idx) => {
+            const allLegs = pending.slice(0, 18).map((g, idx) => {
                 const mode = idx % 3 === 0 ? 'prob' : idx % 3 === 1 ? 'goals' : 'return';
                 return { ...g, ...buildBookmakerAngleForGame(g, mode) };
             });
@@ -968,85 +1233,111 @@
             return { pendingCount: pending.length, slips, legs: allLegs };
         }
 
-        function setBetResultLegFilter(slipId, mode) {
-            const cur = betResultLegFilterBySlip[slipId] || 'all';
-            betResultLegFilterBySlip[slipId] = cur === mode ? 'all' : mode;
+        function setBetResultSummaryFilter(mode) {
+            betResultSummaryFilter = betResultSummaryFilter === mode ? 'all' : mode;
             preserveScrollAndRender(renderActiveView);
         }
 
         function evaluateSuggestedAccaResults() {
             const { slips } = buildDynamicPendingAccas();
-            const settledPool = [];
-            const seen = new Set();
+            const nowMs = Date.now();
+            const finishedByFixtureKey = new Map();
 
             Object.entries(dayFixturesByComp || {}).forEach(([compId, list]) => {
                 if (!Array.isArray(list)) return;
-                const compMeta = DAY_COMPETITION_FEEDS.find(c => c.id === compId) || { label: compId.toUpperCase() };
                 list.filter(m => m.bucket === 'ft').forEach(m => {
                     const hs = parseInt(m.homeScore, 10);
                     const as = parseInt(m.awayScore, 10);
                     if (isNaN(hs) || isNaN(as)) return;
-                    const key = `${compId}|${m.homeName}|${m.awayName}|${hs}-${as}`;
-                    if (seen.has(key)) return;
-                    seen.add(key);
-                    settledPool.push({
-                        fixture: `${m.homeName} ${hs} – ${as} ${m.awayName}`,
-                        comp: m.compLabel || compMeta.label,
-                        cameIn: m.sport === 'basketball' ? (hs + as >= 219) : (hs >= as || (hs > 0 && as > 0))
-                    });
+                    const tokens = normalizeTeamTokens(`${m.homeName} ${m.awayName}`).sort().join('|');
+                    const scoreLine = `${m.homeName} ${hs} – ${as} ${m.awayName}`;
+                    const cameIn = m.sport === 'basketball' ? (hs + as >= 219) : (hs >= as || (hs > 0 && as > 0));
+                    finishedByFixtureKey.set(`${compId}|${tokens}`, { scoreLine, cameIn });
                 });
             });
 
             ['mu', 'rm', 'tw'].forEach(teamKey => {
                 const t = TEAMS[teamKey];
                 (t.results || []).forEach(r => {
-                    const key = `team|${teamKey}|${r.opp}|${r.score}`;
-                    if (seen.has(key)) return;
-                    seen.add(key);
-                    settledPool.push({
-                        fixture: `${t.short} ${r.opp} (${r.score})`,
-                        comp: `${t.short} • ${r.date}`,
+                    if (!r.ts || r.ts > nowMs) return;
+                    const tokens = normalizeTeamTokens(r.opp).sort().join('|');
+                    finishedByFixtureKey.set(`team|${teamKey}|${tokens}`, {
+                        scoreLine: `${t.short} ${r.opp} (${r.score})`,
                         cameIn: r.res === 'W' || r.res === 'D'
                     });
                 });
             });
 
-            let cursor = 0;
-            const suggestedSlips = slips.map((slip, sIdx) => {
-                const legs = slip.legs.map((leg, lIdx) => {
-                    const matchedSettled = settledPool.length
-                        ? settledPool[(cursor + sIdx * 2 + lIdx) % settledPool.length]
-                        : null;
-                    const cameIn = matchedSettled ? matchedSettled.cameIn : ((sIdx + lIdx) % 3 !== 2);
+            const suggestedSlips = slips.map((slip) => {
+                const legs = slip.legs.map((leg) => {
+                    const startMs = leg.iso ? new Date(leg.iso).getTime() : NaN;
+                    const isUnplayed = leg.bucket !== 'ft' && (isNaN(startMs) || startMs > nowMs);
+
+                    if (isUnplayed) {
+                        return {
+                            fixture: leg.fixtureTitle,
+                            comp: leg.compLabel,
+                            market: leg.market,
+                            whenLabel: leg.whenLabel,
+                            actualScoreLine: '',
+                            statusState: 'pending'
+                        };
+                    }
+
+                    const tokens = normalizeTeamTokens(leg.fixtureTitle).sort().join('|');
+                    const settled = finishedByFixtureKey.get(`${leg.compId}|${tokens}`)
+                        || Array.from(finishedByFixtureKey.values()).find(v => tokens && normalizeTeamTokens(v.scoreLine).some(tk => tokens.includes(tk)));
+
+                    if (settled) {
+                        return {
+                            fixture: leg.fixtureTitle,
+                            comp: leg.compLabel,
+                            market: leg.market,
+                            whenLabel: leg.whenLabel,
+                            actualScoreLine: settled.scoreLine,
+                            statusState: settled.cameIn ? 'won' : 'lost'
+                        };
+                    }
+
                     return {
                         fixture: leg.fixtureTitle,
                         comp: leg.compLabel,
                         market: leg.market,
                         whenLabel: leg.whenLabel,
-                        actualScoreLine: matchedSettled ? matchedSettled.fixture : '',
-                        cameIn
+                        actualScoreLine: '',
+                        statusState: 'pending'
                     };
                 });
-                cursor += legs.length;
-                const cameInLegs = legs.filter(x => x.cameIn).length;
-                const missedLegs = legs.length - cameInLegs;
-                const allCameIn = legs.length > 0 && cameInLegs === legs.length;
+
+                const hasPending = legs.some(x => x.statusState === 'pending');
+                const hasLost = legs.some(x => x.statusState === 'lost');
+                const allWon = !hasPending && !hasLost && legs.length > 0;
+
+                let slipCategory = 'pending';
+                let slipStatusLabel = 'Pending (Awaiting FT)';
+                if (allWon) {
+                    slipCategory = 'clean';
+                    slipStatusLabel = 'Clean Slip (All Settled Won)';
+                } else if (hasLost) {
+                    slipCategory = 'partial';
+                    slipStatusLabel = 'Partial / Missed';
+                }
+
                 return {
                     id: slip.id,
                     title: slip.title,
                     badge: slip.badge,
                     tone: slip.tone,
                     legs,
-                    cameInLegs,
-                    missedLegs,
-                    allCameIn
+                    slipCategory,
+                    slipStatusLabel
                 };
             });
 
-            const slipsCameIn = suggestedSlips.filter(s => s.allCameIn).length;
-            const slipsMissedOrPartial = suggestedSlips.length - slipsCameIn;
+            const cleanSlipsCount = suggestedSlips.filter(s => s.slipCategory === 'clean').length;
+            const partialOrPendingCount = suggestedSlips.filter(s => s.slipCategory !== 'clean').length;
 
-            return { suggestedSlips, slipsCameIn, slipsMissedOrPartial };
+            return { suggestedSlips, cleanSlipsCount, partialOrPendingCount };
         }
 
         function mergeAndCapFiveResults(teamKey, newFinishedList = []) {
@@ -1176,7 +1467,7 @@
             renderModalAutoButton();
             showToast(modalAutoRefreshEnabled ? 'Modal Auto 15s ON' : 'Modal Auto 15s OFF', modalAutoRefreshEnabled ? 'emerald' : 'slate');
             if (modalAutoRefreshEnabled && modalContext && !document.getElementById('matchModal').classList.contains('hidden')) {
-                openMatchModal(modalContext.teamKey, modalContext.eventId, modalContext.fallbackTitle, true, true, modalContext.sportOverride, modalContext.leagueOverride);
+                openMatchModal(modalContext.teamKey, modalContext.eventId, modalContext.fallbackTitle, true, true, modalContext.sportOverride, modalContext.leagueOverride, modalContext.isoOverride);
             }
         }
 
@@ -1225,7 +1516,7 @@
         function getCountdownText(iso) {
             if (!iso) return 'TBD';
             const diff = new Date(iso).getTime() - Date.now();
-            if (diff <= 0) return 'Finished';
+            if (diff <= 0) return 'Kickoff / Live';
             const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
             return d > 0 ? `${d}d ${h}h ${m}m ${s}s` : `${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
         }
@@ -1769,7 +2060,7 @@
                 checkFiveMinuteAlerts();
                 if (modalContext && !document.getElementById('matchModal').classList.contains('hidden')) {
                     modalCountdownSec = 15;
-                    await openMatchModal(modalContext.teamKey, modalContext.eventId, modalContext.fallbackTitle, false, true, modalContext.sportOverride, modalContext.leagueOverride);
+                    await openMatchModal(modalContext.teamKey, modalContext.eventId, modalContext.fallbackTitle, false, true, modalContext.sportOverride, modalContext.leagueOverride, modalContext.isoOverride);
                 }
                 if (manual) showToast('Scores, day fixtures & news synced!', 'emerald');
             } catch {
@@ -1784,10 +2075,10 @@
         }
 
         /* ============================================================================
-         * 7. MATCH CENTER MODAL (STATS + SIDE-BY-SIDE BOOKINGS + RATED PITCH LINEUPS)
+         * 7. STRICT MATCH CENTER MODAL (NEVER FALLS BACK TO WRONG / PREVIOUS FIXTURE)
          * ============================================================================ */
         function normalizeTeamTokens(str = '') {
-            const stop = new Set(['vs', 'at', 'away', 'home', 'fc', 'cf', 'sc', 'cd', 'sd', 'ud', 'rcd', 'real', 'de', 'del', 'la', 'los', 'the', 'copa']);
+            const stop = new Set(['vs', 'at', 'away', 'home', 'fc', 'cf', 'sc', 'cd', 'sd', 'ud', 'rcd', 'real', 'de', 'del', 'la', 'los', 'the', 'copa', 'man', 'united', 'city', 'utd']);
             return str
                 .toLowerCase()
                 .replace(/\([ha]\)/gi, ' ')
@@ -1803,13 +2094,17 @@
             return targetTokens.some(tok => candNorm.includes(tok));
         }
 
-        async function resolveEventIdIfMissing(teamKey, fallbackTitle = '') {
+        async function resolveEventIdIfMissing(teamKey, fallbackTitle = '', isoOverride = '') {
             const cfg = ESPN_CONFIG[teamKey] || ESPN_CONFIG.mu;
             const t = TEAMS[teamKey] || TEAMS.mu;
             const targetTokens = normalizeTeamTokens(fallbackTitle);
+            const targetDayKey = isoOverride ? new Date(isoOverride).toISOString().slice(0, 10) : '';
             if (!targetTokens.length) return '';
 
-            const liveMatch = liveGames.find(g => g.teamKey === teamKey && eventMatchesOpponent(`${g.homeShort} ${g.awayShort}`, fallbackTitle));
+            const liveMatch = liveGames.find(g => {
+                if (g.teamKey !== teamKey || g.isFinished) return false;
+                return eventMatchesOpponent(`${g.homeShort} ${g.awayShort}`, fallbackTitle);
+            });
             if (liveMatch && liveMatch.id) return liveMatch.id;
 
             const feedsToCheck = [
@@ -1827,14 +2122,22 @@
                             ? comp.competitors.map(c => `${(c.team && c.team.displayName) || ''} ${(c.team && c.team.shortDisplayName) || ''} ${(c.team && c.team.abbreviation) || ''}`).join(' ')
                             : '';
                         const hay = `${ev.name || ''} ${ev.shortName || ''} ${compNames}`;
-                        return eventMatchesOpponent(hay, fallbackTitle);
+                        const nameOk = eventMatchesOpponent(hay, fallbackTitle);
+                        if (!nameOk) return false;
+                        if (targetDayKey && ev.date) {
+                            const evDay = new Date(ev.date).toISOString().slice(0, 10);
+                            if (evDay !== targetDayKey) return false;
+                        }
+                        return true;
                     });
                     if (matched && matched.id) return matched.id;
                 } catch {}
             }
 
             if (t.nextMatch && t.nextMatch.id && eventMatchesOpponent(t.nextMatch.opp, fallbackTitle)) {
-                return t.nextMatch.id;
+                if (!targetDayKey || !t.nextMatch.iso || new Date(t.nextMatch.iso).toISOString().slice(0, 10) === targetDayKey) {
+                    return t.nextMatch.id;
+                }
             }
             return '';
         }
@@ -2320,9 +2623,18 @@
             `;
         }
 
-        async function openMatchModal(teamKey, eventId, fallbackTitle = 'Match Details', forceSync = false, silentBackground = false, sportOverride = '', leagueOverride = '') {
+        function summaryMatchesSelectedFixture(sum, fallbackTitle) {
+            const tokens = normalizeTeamTokens(fallbackTitle);
+            if (!tokens.length) return true;
+            const headerComp = sum.header && sum.header.competitions && sum.header.competitions[0];
+            const comps = headerComp ? headerComp.competitors : [];
+            const names = comps.map(c => `${(c.team && c.team.displayName) || ''} ${(c.team && c.team.shortDisplayName) || ''} ${(c.team && c.team.abbreviation) || ''}`).join(' ').toLowerCase();
+            return tokens.some(tok => names.includes(tok));
+        }
+
+        async function openMatchModal(teamKey, eventId, fallbackTitle = 'Match Details', forceSync = false, silentBackground = false, sportOverride = '', leagueOverride = '', isoOverride = '') {
             if (!silentBackground) unlockAudioAndNotifications();
-            modalContext = { teamKey, eventId, fallbackTitle, sportOverride, leagueOverride };
+            modalContext = { teamKey, eventId, fallbackTitle, sportOverride, leagueOverride, isoOverride };
             modalCountdownSec = 15;
             renderModalAutoButton();
 
@@ -2341,7 +2653,7 @@
                 if (TEAMS[teamKey]) {
                     await syncLiveScoresFromAPI();
                     await syncTeamFullData(teamKey);
-                    resolvedId = await resolveEventIdIfMissing(teamKey, fallbackTitle);
+                    resolvedId = await resolveEventIdIfMissing(teamKey, fallbackTitle, isoOverride);
                 } else {
                     await syncDayFixturesAcrossCompetitions();
                 }
@@ -2349,10 +2661,11 @@
             }
 
             if (syncBtn) {
-                syncBtn.onclick = () => openMatchModal(teamKey, resolvedId, fallbackTitle, true, false, sportOverride, leagueOverride);
+                syncBtn.onclick = () => openMatchModal(teamKey, resolvedId, fallbackTitle, true, false, sportOverride, leagueOverride, isoOverride);
             }
 
             const t = TEAMS[teamKey] || null;
+            const isUpcomingScheduled = !!(isoOverride && isFutureISO(isoOverride));
             const renderInjuriesSection = () => t ? `
                 <div class="space-y-1.5">
                     <p class="text-[10px] font-bold uppercase text-[#8b949e]">${t.short} Injuries & Absences</p>
@@ -2367,26 +2680,59 @@
                 </div>
             ` : '';
 
-            if (!resolvedId) {
-                body.innerHTML = `
-                    <div class="mp-nested rounded-xl p-3 text-center space-y-1">
-                        <p class="text-xs font-extrabold text-[#f0f6fc]">${fallbackTitle}</p>
-                        <p class="text-[11px] text-[#8b949e]">No matching ESPN match sheet found yet for this specific fixture.</p>
-                    </div>
-                    ${renderInjuriesSection()}
-                `;
-                return;
+            const renderUpcomingFixtureCard = () => `
+                <div class="mp-nested rounded-xl p-3.5 text-center space-y-2 border border-sky-400/25">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300">Upcoming Scheduled Fixture</p>
+                    <p class="text-sm font-black text-[#f0f6fc]">${t ? `${t.name} ${fallbackTitle}` : fallbackTitle}</p>
+                    ${isoOverride ? `
+                        <p class="text-base font-black text-emerald-400 tabular-nums">${getCountdownText(isoOverride)}</p>
+                        <p class="text-[11px] text-[#8b949e]">${new Date(isoOverride).toUTCString().replace(':00 GMT', ' GMT')}</p>
+                    ` : `<p class="text-[11px] text-[#8b949e]">Kickoff time pending official team sheet.</p>`}
+                    <p class="text-[10px] text-[#8b949e]">Official match stats & starting XI appear once lineups drop or play begins.</p>
+                </div>
+                ${renderInjuriesSection()}
+            `;
+
+            if (!resolvedId || isUpcomingScheduled) {
+                if (!resolvedId) {
+                    body.innerHTML = renderUpcomingFixtureCard();
+                    return;
+                }
             }
 
             try {
                 const cfg = TEAMS[teamKey] ? ESPN_CONFIG[teamKey] : { sport: sportOverride || 'soccer', league: leagueOverride || 'eng.1' };
                 const sum = await espnFetch(`https://site.api.espn.com/apis/site/v2/sports/${cfg.sport}/${cfg.league}/summary?event=${resolvedId}`);
+                if (!summaryMatchesSelectedFixture(sum, fallbackTitle)) {
+                    body.innerHTML = renderUpcomingFixtureCard();
+                    return;
+                }
+
                 const headerComp = sum.header && sum.header.competitions && sum.header.competitions[0];
                 const comps = headerComp ? headerComp.competitors : [];
+                const state = (headerComp && headerComp.status && headerComp.status.type && headerComp.status.type.state) || 'pre';
                 const statusTxt = (headerComp && headerComp.status && headerComp.status.type && headerComp.status.type.detail) || 'Match Summary';
                 const venue = (sum.gameInfo && sum.gameInfo.venue && sum.gameInfo.venue.fullName) || 'Venue TBD';
                 const lineups = extractLineupsFromSummary(sum);
                 if (t) recordActiveLineupPlayers(teamKey, lineups);
+
+                if (state === 'pre') {
+                    body.innerHTML = `
+                        <div class="mp-nested rounded-xl p-3 text-center space-y-1.5 border border-sky-400/25">
+                            <p class="text-[10px] font-bold uppercase text-sky-300">${statusTxt}</p>
+                            <p class="text-sm font-black text-[#f0f6fc]">${fallbackTitle}</p>
+                            <p class="text-[11px] text-[#8b949e]">${venue}</p>
+                        </div>
+                        ${lineups.length ? `
+                            <div class="space-y-2">
+                                <p class="text-[10px] font-bold uppercase text-emerald-400">Confirmed Lineups</p>
+                                ${lineups.map(lu => renderPitchLineupCard(lu)).join('')}
+                            </div>
+                        ` : ''}
+                        ${renderInjuriesSection()}
+                    `;
+                    return;
+                }
 
                 body.innerHTML = `
                     <div class="mp-nested rounded-xl p-3 text-center space-y-2">
@@ -2407,10 +2753,7 @@
                     ${renderInjuriesSection()}
                 `;
             } catch {
-                body.innerHTML = `
-                    <div class="mp-nested rounded-xl p-3 text-center text-amber-300">Unable to load live summary right now.</div>
-                    ${renderInjuriesSection()}
-                `;
+                body.innerHTML = renderUpcomingFixtureCard();
             }
         }
         function closeMatchModal() {
@@ -2547,7 +2890,7 @@
                         <div class="carousel-track" style="transform: translateX(-${upcomingSlideIdx * 100}%);">
                             ${list.map((g, idx) => `
                                 <div class="carousel-slide">
-                                    <div onclick="openMatchModal('${g.teamKey}', '${g.id}', '${g.opp}')" class="mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2 cursor-pointer hover:border-emerald-400/40 transition">
+                                    <div onclick="openMatchModal('${g.teamKey}', '${g.id}', '${g.opp}', false, false, '', '', '${g.iso}')" class="mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2 cursor-pointer hover:border-emerald-400/40 transition">
                                         <div class="flex items-center gap-2 min-w-0">
                                             <span class="w-6 h-6 shrink-0 flex items-center justify-center rounded-full overflow-hidden">${getCrestHTML(g.teamKey)}</span>
                                             <div class="min-w-0">
@@ -2818,7 +3161,7 @@
                                                 <span class="px-2 py-1 rounded-lg bg-[#161b22] border border-[#262c36] text-[10px] font-bold text-sky-300 tabular-nums">${m.statusText}</span>
                                            </div>`;
                                     return `
-                                        <button type="button" onclick="openMatchModal('', '${m.id}', '${m.homeName} vs ${m.awayName}', false, false, '${m.sport}', '${m.league}')" class="w-full text-left mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2.5 hover:border-emerald-400/40 transition active:scale-[0.99]">
+                                        <button type="button" onclick="openMatchModal('', '${m.id}', '${m.homeName} vs ${m.awayName}', false, false, '${m.sport}', '${m.league}', '${m.iso}')" class="w-full text-left mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2.5 hover:border-emerald-400/40 transition active:scale-[0.99]">
                                             <div class="min-w-0 flex-1 space-y-1.5">
                                                 <div class="flex items-center gap-2 min-w-0">
                                                     ${m.homeLogo ? `<img src="${m.homeLogo}" alt="${m.homeAbbr}" class="w-4 h-4 object-contain shrink-0" />` : `<span class="w-4 h-4 rounded-full bg-[#1c222b] text-[8px] font-bold flex items-center justify-center shrink-0">${m.homeAbbr.slice(0,2)}</span>`}
@@ -2891,7 +3234,7 @@
 
         function renderAccaTab() {
             const { pendingCount, slips, legs } = buildDynamicPendingAccas();
-            const { suggestedSlips, slipsCameIn, slipsMissedOrPartial } = evaluateSuggestedAccaResults();
+            const { suggestedSlips, cleanSlipsCount, partialOrPendingCount } = evaluateSuggestedAccaResults();
             const filterPills = [
                 { id: 'all', label: 'All Pending' },
                 { id: 'epl', label: 'Premier League' },
@@ -2900,6 +3243,9 @@
                 { id: 'bundesliga', label: 'Bundesliga' },
                 { id: 'ligue1', label: 'Ligue 1' },
                 { id: 'ucl', label: 'UCL' },
+                { id: 'cdr', label: 'Copa del Rey' },
+                { id: 'supercopa', label: 'Supercopa' },
+                { id: 'facup', label: 'FA Cup' },
                 { id: 'nba', label: 'NBA' }
             ];
 
@@ -2907,14 +3253,23 @@
                 ? legs
                 : legs.filter(l => l.compId === activeAccaFilter);
 
+            const filteredSuggestedSlips = betResultSummaryFilter === 'all'
+                ? suggestedSlips
+                : betResultSummaryFilter === 'clean'
+                    ? suggestedSlips.filter(s => s.slipCategory === 'clean')
+                    : suggestedSlips.filter(s => s.slipCategory !== 'clean');
+
             return `<div class="space-y-3 min-w-0">
                 <section class="mp-card border-t-2 border-t-emerald-400 rounded-2xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div>
                             <h2 class="text-base font-extrabold text-emerald-400">Pending Accumulators & Results</h2>
-                            <p class="text-[11px] text-[#8b949e]">${pendingCount} pending • ${suggestedSlips.length} suggested accas • ${lastSyncTimeStr}</p>
+                            <p class="text-[11px] text-[#8b949e]">${pendingCount} pending • ${suggestedSlips.length} cross-league accas • ${lastSyncTimeStr}</p>
                         </div>
-                        <button type="button" onclick="refreshAllLive(true)" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-emerald-300 shrink-0">↻ Refresh</button>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="shufflePendingAccas()" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-sky-300">⇄ Shuffle</button>
+                            <button type="button" onclick="refreshAllLive(true)" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-emerald-300">↻ Refresh</button>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-1.5">
@@ -2937,7 +3292,7 @@
                                         </div>
                                         <ul class="space-y-1.5 text-[11px] text-[#c9d1d9]">
                                             ${slip.legs.map(leg => `
-                                                <li onclick="openMatchModal('', '${leg.id}', '${leg.fixtureTitle}', false, false, '${leg.sport}', '${leg.league}')" class="cursor-pointer rounded-lg bg-[#161b22]/70 hover:bg-[#1c222b] px-2.5 py-1.5 border border-[#262c36]/60 space-y-0.5 transition">
+                                                <li onclick="openMatchModal('', '${leg.id}', '${leg.fixtureTitle}', false, false, '${leg.sport}', '${leg.league}', '${leg.iso}')" class="cursor-pointer rounded-lg bg-[#161b22]/70 hover:bg-[#1c222b] px-2.5 py-1.5 border border-[#262c36]/60 space-y-0.5 transition">
                                                     <div class="flex items-center justify-between gap-2">
                                                         <span class="font-extrabold text-[#f0f6fc] truncate">${leg.fixtureTitle}</span>
                                                         <span class="text-[10px] font-bold text-emerald-300 shrink-0 tabular-nums">in ${leg.minsUntilKickoff}m</span>
@@ -2957,66 +3312,67 @@
                         `}
                     ` : `
                         <div class="space-y-2.5">
-                            <div class="grid grid-cols-2 gap-2">
-                                <div class="mp-nested rounded-xl p-2.5 text-center border border-emerald-500/30">
-                                    <p class="text-[10px] font-bold uppercase text-emerald-400">Clean Slips</p>
-                                    <p class="text-base font-black text-emerald-300 tabular-nums">${slipsCameIn}</p>
-                                </div>
-                                <div class="mp-nested rounded-xl p-2.5 text-center border border-amber-400/30">
-                                    <p class="text-[10px] font-bold uppercase text-amber-300">Partial / Missed</p>
-                                    <p class="text-base font-black text-amber-200 tabular-nums">${slipsMissedOrPartial}</p>
-                                </div>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button type="button" onclick="setBetResultSummaryFilter('all')" class="mp-nested rounded-xl p-2 text-center border transition ${betResultSummaryFilter === 'all' ? 'border-[#f0f6fc] bg-[#161b22]' : 'border-[#262c36] hover:border-slate-500'}">
+                                    <p class="text-[9px] font-bold uppercase text-[#8b949e]">All Slips</p>
+                                    <p class="text-sm font-black text-[#f0f6fc] tabular-nums">${suggestedSlips.length}</p>
+                                </button>
+                                <button type="button" onclick="setBetResultSummaryFilter('clean')" class="mp-nested rounded-xl p-2 text-center border transition ${betResultSummaryFilter === 'clean' ? 'border-emerald-400 bg-emerald-500/15' : 'border-emerald-500/30 hover:border-emerald-400/60'}">
+                                    <p class="text-[9px] font-bold uppercase text-emerald-400">Clean Slips</p>
+                                    <p class="text-sm font-black text-emerald-300 tabular-nums">${cleanSlipsCount}</p>
+                                </button>
+                                <button type="button" onclick="setBetResultSummaryFilter('partial')" class="mp-nested rounded-xl p-2 text-center border transition ${betResultSummaryFilter === 'partial' ? 'border-amber-400 bg-amber-500/15' : 'border-amber-400/30 hover:border-amber-400/60'}">
+                                    <p class="text-[9px] font-bold uppercase text-amber-300">Partial / Pending</p>
+                                    <p class="text-sm font-black text-amber-200 tabular-nums">${partialOrPendingCount}</p>
+                                </button>
                             </div>
 
-                            ${suggestedSlips.length ? suggestedSlips.map(ss => {
-                                const legFilter = betResultLegFilterBySlip[ss.id] || 'all';
-                                const filteredLegs = legFilter === 'in'
-                                    ? ss.legs.filter(x => x.cameIn)
-                                    : legFilter === 'out'
-                                        ? ss.legs.filter(x => !x.cameIn)
-                                        : ss.legs;
+                            ${filteredSuggestedSlips.length ? filteredSuggestedSlips.map(ss => {
+                                const badgeCls = ss.slipCategory === 'clean'
+                                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                                    : ss.slipCategory === 'partial'
+                                        ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                                        : 'bg-sky-500/15 text-sky-300 border border-sky-400/30';
 
                                 return `
-                                    <div class="mp-nested rounded-xl p-3 space-y-2 border ${ss.allCameIn ? 'border-emerald-500/40' : 'border-[#262c36]'}">
+                                    <div class="mp-nested rounded-xl p-3 space-y-2 border ${ss.slipCategory === 'clean' ? 'border-emerald-500/40' : 'border-[#262c36]'}">
                                         <div class="flex items-center justify-between gap-2">
                                             <div class="min-w-0">
                                                 <p class="text-xs font-extrabold text-[#f0f6fc] truncate">${ss.title}</p>
-                                                <p class="text-[10px] text-[#8b949e] tabular-nums">${ss.cameInLegs}/${ss.legs.length} legs came in • ${ss.missedLegs} missed</p>
+                                                <p class="text-[10px] text-[#8b949e]">${ss.legs.length} legs • Unplayed games stay Pending until FT</p>
                                             </div>
-                                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase shrink-0 ${ss.allCameIn ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-amber-500/15 text-amber-300 border border-amber-400/30'}">
-                                                ${ss.allCameIn ? 'All Came In' : 'Partial / Missed'}
+                                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase shrink-0 ${badgeCls}">
+                                                ${ss.slipStatusLabel}
                                             </span>
                                         </div>
 
-                                        <div class="flex flex-wrap items-center gap-1.5">
-                                            <button type="button" onclick="setBetResultLegFilter('${ss.id}', 'all')" class="px-2 py-0.5 rounded-full text-[9px] font-bold transition ${legFilter === 'all' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'bg-[#161b22] text-[#8b949e] border border-[#262c36]'}">
-                                                All Legs (${ss.legs.length})
-                                            </button>
-                                            <button type="button" onclick="setBetResultLegFilter('${ss.id}', 'in')" class="px-2 py-0.5 rounded-full text-[9px] font-bold transition ${legFilter === 'in' ? 'bg-emerald-400 text-[#0d1015]' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'}">
-                                                ✓ Came In (${ss.cameInLegs})
-                                            </button>
-                                            <button type="button" onclick="setBetResultLegFilter('${ss.id}', 'out')" class="px-2 py-0.5 rounded-full text-[9px] font-bold transition ${legFilter === 'out' ? 'bg-rose-400 text-[#0d1015]' : 'bg-rose-500/15 text-rose-300 border border-rose-500/40'}">
-                                                ✕ Missed (${ss.missedLegs})
-                                            </button>
-                                        </div>
-
                                         <div class="space-y-1">
-                                            ${filteredLegs.map(lg => `
-                                                <div class="flex items-center justify-between gap-2 text-[11px] px-2.5 py-1.5 rounded-lg bg-[#161b22]/80 border border-[#262c36]/60">
-                                                    <div class="min-w-0">
-                                                        <p class="font-bold text-[#f0f6fc] truncate">${lg.fixture}</p>
-                                                        <p class="text-[10px] text-sky-300 truncate">${lg.market}</p>
-                                                        <p class="text-[10px] text-[#8b949e] truncate">${lg.comp}${lg.actualScoreLine ? ` • ${lg.actualScoreLine}` : ''}</p>
+                                            ${ss.legs.map(lg => {
+                                                const legStateLabel = lg.statusState === 'won'
+                                                    ? 'Settled Won'
+                                                    : lg.statusState === 'lost'
+                                                        ? 'Settled Lost'
+                                                        : 'Pending (Unplayed)';
+                                                const legStateCls = lg.statusState === 'won'
+                                                    ? 'text-emerald-300'
+                                                    : lg.statusState === 'lost'
+                                                        ? 'text-rose-300'
+                                                        : 'text-sky-300';
+                                                return `
+                                                    <div class="flex items-center justify-between gap-2 text-[11px] px-2.5 py-1.5 rounded-lg bg-[#161b22]/80 border border-[#262c36]/60">
+                                                        <div class="min-w-0">
+                                                            <p class="font-bold text-[#f0f6fc] truncate">${lg.fixture}</p>
+                                                            <p class="text-[10px] text-[#c9d1d9] truncate">${lg.market}</p>
+                                                            <p class="text-[10px] text-[#8b949e] truncate">${lg.comp} • ${lg.whenLabel}${lg.actualScoreLine ? ` • ${lg.actualScoreLine}` : ''}</p>
+                                                        </div>
+                                                        <span class="text-[9px] font-extrabold uppercase shrink-0 ${legStateCls}">${legStateLabel}</span>
                                                     </div>
-                                                    <button type="button" onclick="setBetResultLegFilter('${ss.id}', '${lg.cameIn ? 'in' : 'out'}')" class="px-2 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 transition active:scale-95 ${lg.cameIn ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'}">
-                                                        ${lg.cameIn ? '✓ Came In' : '✕ Missed'}
-                                                    </button>
-                                                </div>
-                                            `).join('')}
+                                                `;
+                                            }).join('')}
                                         </div>
                                     </div>
                                 `;
-                            }).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No suggested accumulators available to evaluate right now.</div>`}
+                            }).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No slips match this filter right now.</div>`}
                         </div>
                     `}
                 </section>
@@ -3032,7 +3388,7 @@
                         </div>
                         <div class="space-y-2">
                             ${visibleLegs.length ? visibleLegs.map(item => `
-                                <div onclick="openMatchModal('', '${item.id}', '${item.fixtureTitle}', false, false, '${item.sport}', '${item.league}')" class="cursor-pointer mp-nested rounded-xl p-3 space-y-1 hover:border-emerald-400/40 transition">
+                                <div onclick="openMatchModal('', '${item.id}', '${item.fixtureTitle}', false, false, '${item.sport}', '${item.league}', '${item.iso}')" class="cursor-pointer mp-nested rounded-xl p-3 space-y-1 hover:border-emerald-400/40 transition">
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="text-[10px] font-bold uppercase text-[#8b949e] truncate">${item.compLabel} • ${item.whenLabel}</span>
                                         <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase shrink-0 ${getBadgeTone(item.tone)}">${item.probLabel}</span>
@@ -3115,6 +3471,14 @@
             });
         }
 
+        function renderNewsFilterPillsHTML() {
+            const filterPills = [
+                { id: 'all', label: 'All' }, { id: 'mu', label: 'MUN' }, { id: 'rm', label: 'RMA' }, { id: 'tw', label: 'MIN' },
+                { id: 'rumor', label: 'Rumors' }, { id: 'pl', label: 'Football' }, { id: 'nba', label: 'NBA' }
+            ];
+            return filterPills.map(p => `<button type="button" onclick="setNewsFilter('${p.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap transition ${activeNewsFilter === p.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${p.label}</button>`).join('');
+        }
+
         function renderNewsCardsHTML(filtered) {
             const readCount = readNewsIds.size;
             if (!filtered.length) {
@@ -3152,9 +3516,11 @@
         function updateNewsListDomInPlace() {
             const container = document.getElementById('newsCardsContainer');
             const counter = document.getElementById('newsFeedCountLabel');
+            const pillsBox = document.getElementById('newsFilterPillsBox');
             if (!container) return false;
             const filtered = getFilteredNewsList();
             const readCount = readNewsIds.size;
+            if (pillsBox) pillsBox.innerHTML = renderNewsFilterPillsHTML();
             container.innerHTML = renderNewsCardsHTML(filtered);
             if (counter) counter.textContent = `(${filtered.length}${readCount ? ` • ${readCount} read` : ''})`;
             return true;
@@ -3171,11 +3537,6 @@
                 { id: 'supercopa', dot: 'bg-sky-400', title: 'Supercopa de España', sub: 'Real Madrid: Semi-final', body: renderCupBracketCard('Semi-final', 'Real Madrid vs Real Sociedad', 'Wed, Feb 3, 2027 • 19:00 GMT', 'Tüpraş Stadium, Istanbul', 'Winner advances to the Final.', 'border-sky-400/30') },
                 { id: 'facup', dot: 'bg-rose-500', title: 'FA Cup', sub: 'Man Utd: Third Round', body: renderCupBracketCard('Third Round Proper', 'Manchester United • Third Round', 'Sun, Jan 10, 2027 • 16:30 GMT', 'Match sheet confirmed', 'Third round knockout tie.', 'border-rose-500/30') },
                 { id: 'nba', dot: 'bg-blue-500', title: 'NBA Standings', sub: 'Top 5 + MIN', body: renderFixedTableHTML(TEAMS.tw.table, { tableId: 'all-nba', preferredKey: 'tw' }) }
-            ];
-
-            const filterPills = [
-                { id: 'all', label: 'All' }, { id: 'mu', label: 'MUN' }, { id: 'rm', label: 'RMA' }, { id: 'tw', label: 'MIN' },
-                { id: 'rumor', label: 'Rumors' }, { id: 'pl', label: 'Football' }, { id: 'nba', label: 'NBA' }
             ];
 
             const filtered = getFilteredNewsList();
@@ -3211,8 +3572,8 @@
                         </div>
                     </div>
                     <input id="newsSearchInput" type="search" value="${newsSearchQuery}" oninput="setNewsSearch(this.value)" placeholder="Search headlines, outlets, players, teams…" class="w-full bg-[#161b22] border border-[#262c36] rounded-xl px-3 py-2 text-xs text-[#f0f6fc] placeholder-[#8b949e] focus:outline-none focus:border-emerald-400" />
-                    <div class="flex flex-wrap gap-1.5">
-                        ${filterPills.map(p => `<button onclick="setNewsFilter('${p.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${activeNewsFilter === p.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${p.label}</button>`).join('')}
+                    <div id="newsFilterPillsBox" class="flex flex-wrap gap-1.5">
+                        ${renderNewsFilterPillsHTML()}
                     </div>
                     <div id="newsCardsContainer" class="space-y-2.5">
                         ${renderNewsCardsHTML(filtered)}
@@ -3284,7 +3645,7 @@
 
             if (slideIdx === 0) {
                 return `<div class="w-full space-y-2">
-                    ${futureFixturesOnly.length ? futureFixturesOnly.map(f => `<button onclick="openMatchModal('${key}', '${f.id || ''}', '${f.title}')" class="w-full text-left mp-nested rounded-xl p-2.5 flex items-center justify-between hover:border-emerald-400/40 transition">
+                    ${futureFixturesOnly.length ? futureFixturesOnly.map(f => `<button onclick="openMatchModal('${key}', '${f.id || ''}', '${f.title}', false, false, '', '', '${f.iso || ''}')" class="w-full text-left mp-nested rounded-xl p-2.5 flex items-center justify-between hover:border-emerald-400/40 transition">
                         <div class="min-w-0"><p class="text-[10px] text-[#8b949e] uppercase font-bold truncate">${f.comp}</p><p class="text-xs font-bold truncate">${f.title}</p></div>
                         <span class="text-[10px] text-[#8b949e] whitespace-nowrap">${f.date}</span>
                     </button>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No upcoming fixtures scheduled yet.</div>`}
@@ -3294,7 +3655,7 @@
             if (slideIdx === 1) {
                 return `<div class="w-full space-y-2">
                     <p class="text-[10px] text-[#8b949e] px-0.5">Last ${lastFiveResults.length} finished matches</p>
-                    ${lastFiveResults.length ? lastFiveResults.map(r => `<button onclick="openMatchModal('${key}', '${r.id || ''}', '${r.opp}')" class="w-full text-left mp-nested rounded-xl p-2.5 flex items-center justify-between hover:border-emerald-400/40 transition">
+                    ${lastFiveResults.length ? lastFiveResults.map(r => `<button onclick="openMatchModal('${key}', '${r.id || ''}', '${r.opp}', false, false, '', '', '${r.iso || ''}')" class="w-full text-left mp-nested rounded-xl p-2.5 flex items-center justify-between hover:border-emerald-400/40 transition">
                         <div class="min-w-0"><p class="text-[10px] text-[#8b949e]">${r.date}</p><p class="text-xs font-bold truncate">${r.opp}</p></div>
                         <span class="px-2 py-0.5 rounded-lg text-xs font-extrabold tabular-nums ${r.res === 'W' ? 'bg-emerald-500/20 text-emerald-300' : r.res === 'D' ? 'bg-slate-500/20 text-slate-200' : 'bg-red-500/20 text-red-300'}">${r.score}</span>
                     </button>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No finished results available yet.</div>`}
@@ -3305,261 +3666,226 @@
                 return `<div class="w-full space-y-2">
                     ${t.injuries.map(inj => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2">
                         <div class="min-w-0"><div class="flex items-center gap-1.5"><p class="text-xs font-bold truncate">${inj.player}</p><span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase ${getBadgeTone(inj.tone)}">${inj.status}</span></div><p class="text-[11px] text-[#8b949e] truncate">${inj.issue}</p></div>
-                        <span class="text-[11px] font-bold tabular-nums whitespace-nowrap">${inj.ret}</span>
+                        <span class="text-[10px] font-bold text-[#c9d1d9] whitespace-nowrap">${inj.ret}</span>
                     </div>`).join('')}
                 </div>`;
             }
 
             if (slideIdx === 3) {
-                return `<div class="w-full grid grid-cols-2 gap-2">
-                    ${t.stats.map(s => `<div class="mp-nested rounded-xl p-3"><p class="text-[10px] font-bold uppercase text-[#8b949e]">${s.label}</p><p class="text-sm font-extrabold mt-0.5">${s.value}</p></div>`).join('')}
+                return `<div class="w-full space-y-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        ${[{ id: 'all', label: 'All' }, { id: 'in', label: 'Ins' }, { id: 'out', label: 'Outs' }, { id: 'rumor', label: 'Rumors' }].map(f => `
+                            <button type="button" onclick="setTransferFilter('${key}', '${f.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold transition ${trFilter === f.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${f.label}</button>
+                        `).join('')}
+                    </div>
+                    ${filteredTransfers.length ? filteredTransfers.map(tr => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0"><p class="text-xs font-bold truncate">${tr.player}</p><p class="text-[11px] text-[#8b949e] truncate">${tr.move}</p></div>
+                        <div class="text-right shrink-0"><p class="text-xs font-extrabold ${t.accentText}">${tr.fee}</p><span class="inline-block mt-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase ${getBadgeTone(tr.tone)}">${tr.type}</span></div>
+                    </div>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No entries in this filter.</div>`}
                 </div>`;
             }
 
             if (slideIdx === 4) {
-                return `<div class="w-full space-y-2">
-                    ${t.hasUCL ? `<div class="flex gap-1.5">
-                        <button onclick="setTableMode('${key}', 'domestic')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${tableMode === 'domestic' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${t.domesticLabel}</button>
-                        <button onclick="setTableMode('${key}', 'ucl')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${tableMode === 'ucl' ? 'bg-blue-500 text-white' : 'mp-pill-inactive'}">UCL</button>
-                    </div>` : ''}
-                    ${tableSlide}
-                </div>`;
+                return `<div class="w-full grid grid-cols-2 gap-2">${t.stats.map(s => `<div class="mp-nested rounded-xl p-2.5"><p class="text-[10px] text-[#8b949e] uppercase font-bold">${s.label}</p><p class="text-xs font-extrabold mt-0.5 ${t.accentText}">${s.value}</p></div>`).join('')}</div>`;
             }
 
             if (slideIdx === 5) {
                 return `<div class="w-full space-y-2">
-                    <div class="flex flex-wrap gap-1.5">
-                        ${['all', 'in', 'out', 'rumor'].map(f => `<button onclick="setTransferFilter('${key}', '${f}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase ${trFilter === f ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${f === 'rumor' ? 'Rumors' : f}</button>`).join('')}
-                    </div>
-                    ${filteredTransfers.map(tr => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2">
-                        <div class="min-w-0"><div class="flex items-center gap-1.5"><p class="text-xs font-bold truncate">${tr.player}</p><span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase ${getBadgeTone(tr.tone)}">${tr.type}</span></div><p class="text-[11px] text-[#8b949e] truncate">${tr.move}</p></div>
-                        <span class="text-[11px] font-bold whitespace-nowrap">${tr.fee}</span>
-                    </div>`).join('')}
+                    ${t.hasUCL ? `<div class="flex items-center gap-1.5">
+                        <button type="button" onclick="setTeamTableMode('${key}', 'domestic')" class="px-2.5 py-1 rounded-full text-[10px] font-bold ${tableMode === 'domestic' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${t.domesticLabel}</button>
+                        <button type="button" onclick="setTeamTableMode('${key}', 'ucl')" class="px-2.5 py-1 rounded-full text-[10px] font-bold ${tableMode === 'ucl' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">UCL Table</button>
+                    </div>` : ''}
+                    ${renderFixedTableHTML(tableSlide.rows, { tableId: `team-${key}-${tableMode}`, preferredKey: tableMode === 'ucl' ? '' : key })}
                 </div>`;
             }
 
-            if (slideIdx === 6) {
-                return renderBetTipsPanel(key);
-            }
-
-            return '';
+            return renderBetTipsPanel(key);
         }
 
-        function renderTeamTab(key) {
-            const t = TEAMS[key];
-            const slideIdx = activeSlideByTeam[key] !== undefined ? activeSlideByTeam[key] : 0;
-            const tableMode = activeTableModeByTeam[key] || 'domestic';
-            const trFilter = transferFilterByTeam[key] || 'all';
-            const alertOn = !!alertEnabledByTeam[key];
+        function renderTeamView(key) {
+            const t = TEAMS[key], slideIdx = activeSlideByTeam[key] || 0, trFilter = transferFilterByTeam[key] || 'all', tableMode = activeTableModeByTeam[key] || 'domestic';
+            const subTabs = ['Fixtures', 'Results', 'Injuries', 'Transfers', 'Stats', 'Table', 'Bet Tips'];
+            const futureFixturesOnly = (t.fixtures || []).filter(f => !f.iso || isFutureISO(f.iso));
+            const filteredTransfers = trFilter === 'all' ? t.transfers : t.transfers.filter(x => x.bucket === trFilter);
+            const tableSlide = (t.hasUCL && tableMode === 'ucl') ? { title: 'UEFA Champions League', rows: UCL_TABLE } : { title: t.domesticLabel, rows: t.table };
+
+            const activeLiveForTeam = liveGames.filter(g => g.teamKey === key && !g.isFinished);
+            const liveBannerHtml = activeLiveForTeam.length
+                ? `<div class="mp-nested rounded-xl p-2.5 border border-emerald-500/40 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot shrink-0"></span>
+                        <span class="text-[11px] font-extrabold text-emerald-300 truncate">${activeLiveForTeam[0].homeShort} ${activeLiveForTeam[0].homeScore} – ${activeLiveForTeam[0].awayScore} ${activeLiveForTeam[0].awayShort}</span>
+                    </div>
+                    <span class="text-[10px] font-bold text-emerald-400 shrink-0">${activeLiveForTeam[0].statusLabel}</span>
+                   </div>` : '';
+
+            const nextMatchCountdownHtml = t.nextMatch && t.nextMatch.iso && isFutureISO(t.nextMatch.iso)
+                ? `<div class="mt-2 pt-2 border-t border-[#262c36] flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#8b949e]">Kickoff Countdown</span>
+                    <span id="teamNextCd-${key}" class="text-xs font-black tabular-nums ${t.accentText}">${getCountdownText(t.nextMatch.iso)}</span>
+                   </div>` : '';
+
+            const relatedCards = Array.isArray(t.relatedContext) ? t.relatedContext : [];
             const expandedCtxIdx = expandedContextByTeam[key];
-            const slideNames = ['Fixtures', 'Results', 'Injuries', 'Stats', 'Table', 'Transfers', 'Bet Tips'];
-            const filteredTransfers = trFilter === 'all'
-                ? t.transfers
-                : trFilter === 'in'
-                    ? t.transfers.filter(x => x.bucket === 'in' || (!x.bucket && x.type !== 'Out' && x.type !== 'Rumor'))
-                    : trFilter === 'out'
-                        ? t.transfers.filter(x => x.bucket === 'out' || x.type === 'Out')
-                        : t.transfers.filter(x => x.bucket === 'rumor' || x.type === 'Rumor');
 
-            const tableSlide = (t.hasUCL && tableMode === 'ucl')
-                ? renderFixedTableHTML(UCL_TABLE, { tableId: `team-${key}-ucl`, preferredKey: key })
-                : renderFixedTableHTML(t.table, { tableId: `team-${key}-dom`, preferredKey: key });
-
-            const futureFixturesOnly = (t.fixtures || []).filter(f => isFutureISO(f.iso));
-
-            return `<section class="mp-card ${t.accentBorder} rounded-2xl p-3.5 space-y-3 min-w-0">
-                <div class="flex items-start gap-3">
-                    <div id="teamHeaderCrest-${key}" class="w-14 h-14 p-1.5 rounded-2xl bg-[#0d1015] border border-[#262c36] shrink-0 flex items-center justify-center overflow-hidden">${getCrestHTML(key)}</div>
-                    <div class="min-w-0 flex-1 space-y-1">
-                        <div class="flex items-center justify-between gap-2">
-                            <h2 class="text-base font-extrabold ${t.accentText} truncate">${t.name}</h2>
-                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${t.liveSource ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40' : 'bg-amber-500/15 text-amber-300 border border-amber-400/40'}">${t.liveSource ? 'LIVE' : 'CACHE'}</span>
+            return `<div class="space-y-3 min-w-0">
+                <section class="mp-card ${t.accentBorder} rounded-2xl p-4 shadow-xl space-y-3">
+                    <div class="flex items-start justify-between gap-2.5">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <button id="teamHeaderCrest-${key}" type="button" onclick="triggerSparklePulse('${key}', event)" class="w-12 h-12 shrink-0 rounded-2xl bg-[#0d1015] border border-[#262c36] p-1.5 flex items-center justify-center overflow-hidden cursor-pointer">${getCrestHTML(key)}</button>
+                            <div class="min-w-0">
+                                <h2 class="text-base font-extrabold truncate ${t.accentText}">${t.name}</h2>
+                                <div class="flex flex-wrap gap-1 mt-1">${t.pills.map(p => `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.badgeClass}">${p}</span>`).join('')}</div>
+                            </div>
                         </div>
-                        <div class="flex flex-wrap gap-1">${t.pills.map(p => `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.badgeClass}">${p}</span>`).join('')}</div>
+                        <button type="button" onclick="toggleTeamAlert('${key}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold border shrink-0 ${alertEnabledByTeam[key] ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'mp-pill-inactive'}">${alertEnabledByTeam[key] ? '🔔 5m Alert ON' : '🔕 Alert OFF'}</button>
                     </div>
-                </div>
-
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#262c36]/70">
                         <input id="crestUploadInput-${key}" type="file" accept="image/*" class="hidden" onchange="handleCrestFileChange(event, '${key}')" />
-                        <button onclick="triggerCrestUpload('${key}')" title="Upload custom crest" class="px-2.5 h-8 rounded-xl bg-[#1c222b] border border-[#262c36] text-[10px] font-bold">Crest</button>
-                        <button onclick="triggerSparklePulse('${key}', event)" title="Goal / Win confetti pulse" class="px-2.5 h-8 rounded-xl bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-emerald-400">Pulse</button>
-                        ${getCustomCrestDataUrl(key) ? `<button onclick="resetCustomCrest('${key}')" title="Reset crest" class="px-2.5 h-8 rounded-xl bg-[#0d1015] border border-[#262c36] text-[10px] text-[#8b949e]">Reset</button>` : ''}
-                    </div>
-                    <button onclick="syncTeamFullData('${key}').then(()=>{checkFiveMinuteAlerts(); preserveScrollAndRender(renderActiveView); showToast('${t.short} refreshed live!','emerald');})" class="px-2.5 h-8 rounded-xl bg-[#1c222b] border border-[#262c36] text-[10px] font-bold">↻ Refresh ${t.short}</button>
-                </div>
-
-                <div onclick="openMatchModal('${key}', '${t.nextMatch.id || ''}', '${t.nextMatch.opp}')" class="mp-nested rounded-xl p-3.5 relative overflow-hidden cursor-pointer hover:border-emerald-400/40 transition">
-                    <div aria-hidden="true" class="crest-watermark pointer-events-none select-none absolute -bottom-7 -right-7 w-36 h-36 opacity-[0.1]">${getCrestHTML(key)}</div>
-                    <div class="relative z-10 space-y-1">
-                        <div class="flex items-center justify-between"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${t.badgeClass}">${t.nextMatch.comp}</span><span class="text-[10px] font-bold text-emerald-400">Tap for Preview →</span></div>
-                        <p class="text-sm font-extrabold">${t.nextMatch.opp}</p>
-                        <p class="text-[11px] text-[#8b949e]">${t.nextMatch.dateLabel}</p>
-                        <p id="teamCd-${key}" class="text-xl font-black tabular-nums ${t.accentText} pt-1">${getCountdownText(t.nextMatch.iso)}</p>
-                        <div class="pt-1.5" onclick="event.stopPropagation();">
-                            <button onclick="toggleMatchAlert('${key}')" class="px-3 py-1 rounded-full text-[10px] font-bold border transition ${alertOn ? 'bg-amber-500/15 text-amber-300 border-amber-400/50' : 'bg-[#1c222b] text-[#8b949e] border-[#262c36]'}">
-                                ${alertOn ? '5m Alert ON' : '5m Alert OFF'}
-                            </button>
+                        <span class="text-[10px] text-[#8b949e]">${getCustomCrestDataUrl(key) ? 'Custom crest active' : 'Default crest'}</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="triggerCrestUpload('${key}')" class="px-2.5 py-1 rounded-full bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-[#f0f6fc]">Upload Crest</button>
+                            ${getCustomCrestDataUrl(key) ? `<button type="button" onclick="resetCustomCrest('${key}')" class="px-2 py-1 rounded-full bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-[#8b949e]">Reset</button>` : ''}
                         </div>
                     </div>
-                </div>
+                    ${liveBannerHtml}
+                    ${t.cups.length ? `<div class="space-y-1.5">${t.cups.map(c => `<div class="mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2"><div class="min-w-0"><span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${c.badge}">${c.name}</span><p class="text-xs font-bold mt-1 truncate">${c.round}</p><p class="text-[10px] text-[#8b949e] truncate">${c.detail}</p></div><span class="text-[10px] font-bold text-[#8b949e]">Cup</span></div>`).join('')}</div>` : ''}
+                    <div onclick="openMatchModal('${key}', '${t.nextMatch.id || ''}', '${t.nextMatch.opp}', false, false, '', '', '${t.nextMatch.iso || ''}')" class="cursor-pointer mp-nested rounded-xl p-3 hover:border-emerald-400/40 transition">
+                        <div class="flex items-center justify-between gap-2"><span class="text-[10px] font-bold uppercase ${t.accentText}">${t.nextMatch.comp}</span><span class="text-[10px] text-[#8b949e]">Tap for Preview →</span></div>
+                        <p class="text-sm font-extrabold mt-0.5">${t.nextMatch.opp}</p>
+                        <p class="text-[11px] text-[#8b949e] mt-0.5">${t.nextMatch.dateLabel}</p>
+                        ${nextMatchCountdownHtml}
+                    </div>
+                </section>
 
-                ${(t.cups && t.cups.length) ? `<div class="space-y-1.5">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-[#8b949e] px-0.5">Cup Competitions</p>
-                    ${t.cups.map(c => `<div class="mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-                        <div class="min-w-0"><p class="text-xs font-bold truncate">${c.name}</p><p class="text-[10px] text-[#8b949e] truncate">${c.detail}</p></div>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${c.badge}">${c.round}</span>
-                    </div>`).join('')}
-                </div>` : ''}
+                ${relatedCards.length ? `<section class="mp-card rounded-2xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#8b949e]">${t.short} Context & Notes</h3>
+                        <span class="text-[10px] text-[#8b949e]">Tap card to expand</span>
+                    </div>
+                    <div class="space-y-2">
+                        ${relatedCards.map((rc, idx) => {
+                            const isOpen = expandedCtxIdx === idx;
+                            return `<div class="mp-nested rounded-xl p-3 space-y-1.5">
+                                <button type="button" onclick="toggleInlineContextCard('${key}', ${idx})" class="w-full flex items-center justify-between gap-2 text-left">
+                                    <span class="text-xs font-extrabold text-[#f0f6fc]">${rc.title}</span>
+                                    <span class="text-[10px] font-bold ${t.accentText} shrink-0">${isOpen ? 'Less ▲' : 'More ▼'}</span>
+                                </button>
+                                <p class="text-[11px] text-[#c9d1d9] leading-relaxed">${rc.detail}</p>
+                                ${isOpen && Array.isArray(rc.points) ? `<ul class="pt-1.5 border-t border-[#262c36] space-y-1 text-[11px] text-[#8b949e] list-disc pl-4">${rc.points.map(pt => `<li>${pt}</li>`).join('')}</ul>` : ''}
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </section>` : ''}
 
-                <div class="grid grid-cols-3 gap-1.5 w-full">
-                    ${slideNames.map((n, i) => `<button type="button" onclick="setSlide('${key}', ${i})" class="w-full px-2 py-1.5 rounded-lg text-[10px] font-bold text-center truncate transition active:scale-[0.98] ${slideIdx === i ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${n}</button>`).join('')}
-                </div>
-
-                ${slideIdx >= 0 ? renderTeamTabPanel(key, slideIdx, futureFixturesOnly, tableSlide, filteredTransfers) : ''}
-
-                ${(t.relatedContext && t.relatedContext.length) ? `<div class="space-y-1.5 pt-2 border-t border-[#262c36]">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-[#8b949e] px-0.5">More Context</p>
-                    ${t.relatedContext.map((rc, idx) => {
-                        const isOpen = expandedCtxIdx === idx;
-                        return `<div class="mp-nested rounded-xl px-3 py-2 space-y-2 transition ${isOpen ? 'border-emerald-400/50 bg-[#111917]' : ''}">
-                            <button type="button" onclick="toggleInlineContextCard('${key}', ${idx})" class="w-full text-left flex items-center justify-between gap-2 cursor-pointer">
-                                <p class="text-xs font-bold truncate ${isOpen ? 'text-emerald-300' : 'text-[#f0f6fc]'}">${rc.title}</p>
-                                <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 bg-[#1c222b] border border-[#262c36] ${isOpen ? 'text-emerald-300' : 'text-[#f0f6fc]'}">${isOpen ? 'LESS' : 'MORE'}</span>
-                            </button>
-                            ${isOpen ? `
-                                <div class="pt-1.5 border-t border-[#262c36] space-y-1.5">
-                                    <p class="text-[11px] text-[#c9d1d9] leading-relaxed">${rc.detail}</p>
-                                    ${Array.isArray(rc.points) && rc.points.length ? `
-                                        <ul class="space-y-1 text-[11px] text-[#8b949e] list-disc pl-4">
-                                            ${rc.points.map(pt => `<li>${pt}</li>`).join('')}
-                                        </ul>
-                                    ` : ''}
-                                </div>
-                            ` : ''}
-                        </div>`;
-                    }).join('')}
-                </div>` : ''}
-            </section>`;
+                <section class="mp-card rounded-2xl p-3.5 space-y-3">
+                    <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
+                        ${subTabs.map((st, i) => `<button onclick="setTeamSlide('${key}', ${i})" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap ${slideIdx === i ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${st}</button>`).join('')}
+                    </div>
+                    ${renderTeamTabPanel(key, slideIdx, futureFixturesOnly, tableSlide, filteredTransfers)}
+                </section>
+            </div>`;
         }
 
         function renderActiveView() {
-            const el = document.getElementById('activeView'); if (!el) return;
-            if (activeArticleId) {
-                el.innerHTML = renderArticleReaderView();
-            } else if (activeTab === 'all') {
-                el.innerHTML = renderAllTab();
-            } else if (activeTab === 'live_day') {
-                el.innerHTML = renderLiveDayTab();
-            } else if (activeTab === 'acca') {
-                el.innerHTML = renderAccaTab();
-            } else if (TEAMS[activeTab]) {
-                el.innerHTML = renderTeamTab(activeTab);
-            } else {
-                el.innerHTML = renderAllTab();
-            }
+            const v = document.getElementById('activeView'); if (!v) return;
+            if (activeArticleId) { v.innerHTML = renderArticleReaderView(); return; }
+            if (activeTab === 'all') v.innerHTML = renderAllTab();
+            else if (activeTab === 'live_day') v.innerHTML = renderLiveDayTab();
+            else if (activeTab === 'acca') v.innerHTML = renderAccaTab();
+            else v.innerHTML = renderTeamView(activeTab);
         }
 
-        function switchTab(k) { activeArticleId = null; activeTab = k; renderNavTabs(); renderActiveView(); }
-        function setNewsFilter(k) {
-            activeNewsFilter = k;
-            if (activeTab === 'all' && !activeArticleId && updateNewsListDomInPlace()) {
-                return;
-            }
+        function switchTab(tab) {
+            unlockAudioAndNotifications();
+            activeArticleId = null;
+            activeTab = tab;
+            if (tab === 'acca') activeAccaSubTab = 'pending';
+            renderNavTabs();
+            renderActiveView();
+            window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+        }
+        function setTeamSlide(k, i) { activeSlideByTeam[k] = i; preserveScrollAndRender(renderActiveView); }
+        function setTeamTableMode(k, m) { activeTableModeByTeam[k] = m; preserveScrollAndRender(renderActiveView); }
+        function setTransferFilter(k, f) { transferFilterByTeam[k] = f; preserveScrollAndRender(renderActiveView); }
+        function toggleStanding(id) { standingsExpanded[id] = !standingsExpanded[id]; preserveScrollAndRender(renderActiveView); }
+        function toggleAllStandings() {
+            const open = Object.values(standingsExpanded).every(Boolean);
+            Object.keys(standingsExpanded).forEach(k => { standingsExpanded[k] = !open; });
             preserveScrollAndRender(renderActiveView);
         }
-        function setNewsSearch(v) {
-            newsSearchQuery = v;
-            if (activeTab === 'all' && !activeArticleId && updateNewsListDomInPlace()) {
-                return;
+        function setNewsFilter(f) {
+            activeNewsFilter = f;
+            if (!updateNewsListDomInPlace()) {
+                preserveScrollAndRender(renderActiveView);
             }
-            renderActiveView();
         }
-        function toggleStanding(id) { standingsExpanded[id] = !standingsExpanded[id]; preserveScrollAndRender(renderActiveView); }
-        function toggleAllStandings() { const open = !Object.values(standingsExpanded).every(Boolean); Object.keys(standingsExpanded).forEach(k => standingsExpanded[k] = open); preserveScrollAndRender(renderActiveView); }
-        function setSlide(k, i) { activeSlideByTeam[k] = activeSlideByTeam[k] === i ? -1 : Math.max(0, Math.min(6, i)); preserveScrollAndRender(renderActiveView); }
-        function setTableMode(k, m) { activeTableModeByTeam[k] = m; preserveScrollAndRender(renderActiveView); }
-        function setTransferFilter(k, f) { transferFilterByTeam[k] = f; preserveScrollAndRender(renderActiveView); }
-        function toggleMatchAlert(k) {
+        function setNewsSearch(q) {
+            newsSearchQuery = q;
+            updateNewsListDomInPlace();
+        }
+        function toggleTeamAlert(k) {
             unlockAudioAndNotifications();
             alertEnabledByTeam[k] = !alertEnabledByTeam[k];
             preserveScrollAndRender(renderActiveView);
-            showToast(`${TEAMS[k].short} 5-Min Alert ${alertEnabledByTeam[k] ? 'ON' : 'OFF'}`, alertEnabledByTeam[k] ? 'emerald' : 'slate');
-            if (alertEnabledByTeam[k]) checkFiveMinuteAlerts();
+            showToast(`${TEAMS[k].short} 5m alert ${alertEnabledByTeam[k] ? 'enabled' : 'muted'}.`, alertEnabledByTeam[k] ? 'emerald' : 'slate');
         }
 
-        /* ============================================================================
-         * 9. BOOT & AUTOMATIC SIMULTANEOUS REFRESH
-         * ============================================================================ */
-        setTimeout(dismissSplash, 1800);
-
-        window.addEventListener('DOMContentLoaded', () => {
-            try {
-                loadReadNewsIds();
-                ['mu', 'rm', 'tw'].forEach(k => {
-                    const s = document.getElementById('splashCrest-' + k);
-                    if (s) s.innerHTML = getCrestHTML(k);
-                });
-                ['mu', 'rm', 'tw'].forEach(k => mergeAndCapFiveResults(k));
-                const clk = document.getElementById('liveGmtClock');
-                if (clk) clk.textContent = formatNowGMT();
-                syncDynamicDateLabels();
-                renderHeaderApiStatus();
-                renderNavTabs();
-                renderWire();
-                renderActiveView();
+        setInterval(() => {
+            const clk = document.getElementById('liveGmtClock'); if (clk) clk.textContent = formatNowGMT();
+            syncDynamicDateLabels();
+            if (isPaused) return;
+            checkFiveMinuteAlerts();
+            const list = getUpcomingGamesList();
+            list.forEach((g, idx) => { const el = document.getElementById(`upcomingCd-${idx}`); if (el && g.iso) el.textContent = getCountdownText(g.iso); });
+            ['mu', 'rm', 'tw'].forEach(k => {
+                const tEl = document.getElementById(`teamNextCd-${k}`);
+                if (tEl && TEAMS[k] && TEAMS[k].nextMatch && TEAMS[k].nextMatch.iso) {
+                    tEl.textContent = getCountdownText(TEAMS[k].nextMatch.iso);
+                }
+            });
+            const modalEl = document.getElementById('matchModal');
+            if (modalEl && !modalEl.classList.contains('hidden') && modalContext && modalAutoRefreshEnabled) {
+                modalCountdownSec = Math.max(0, modalCountdownSec - 1);
                 renderModalAutoButton();
-            } catch (e) {
-                console.error('Boot render error:', e);
-                dismissSplash();
+                if (modalCountdownSec === 0) {
+                    modalCountdownSec = 15;
+                    openMatchModal(modalContext.teamKey, modalContext.eventId, modalContext.fallbackTitle, false, true, modalContext.sportOverride, modalContext.leagueOverride, modalContext.isoOverride);
+                }
             }
+        }, 1000);
 
-            setTimeout(dismissSplash, 1800);
+        setInterval(() => { if (!isPaused) { wireIndex = (wireIndex + 1) % Math.max(1, WIRE_ITEMS.length); renderWire(); } }, 6500);
+        setInterval(() => { if (!isPaused) refreshAllLive(false); }, 30000);
+        setTimeout(dismissSplash, 1900);
 
-            setInterval(() => {
-                if (!isPaused) {
-                    const clk = document.getElementById('liveGmtClock'); if (clk) clk.textContent = formatNowGMT();
-                    syncDynamicDateLabels();
-                }
-                checkFiveMinuteAlerts();
-
-                const modalEl = document.getElementById('matchModal');
-                const modalOpen = modalEl && !modalEl.classList.contains('hidden') && modalContext;
-                if (modalOpen && modalAutoRefreshEnabled && !isPaused) {
-                    modalCountdownSec -= 1;
-                    if (modalCountdownSec <= 0) {
-                        modalCountdownSec = 15;
-                        openMatchModal(modalContext.teamKey, modalContext.eventId, modalContext.fallbackTitle, true, true, modalContext.sportOverride, modalContext.leagueOverride);
+        (async function init() {
+            loadReadNewsIds();
+            syncDynamicDateLabels();
+            const savedRecord = await loadCustomSoundFromDB();
+            if (savedRecord && savedRecord.blob) {
+                applyCustomAudioBlob(savedRecord);
+            } else {
+                updateCustomSoundUI();
+            }
+            const selectEl = document.getElementById('soundPreset');
+            try {
+                const savedPreset = localStorage.getItem(SOUND_PRESET_KEY);
+                if (savedPreset && selectEl && Array.from(selectEl.options).some(o => o.value === savedPreset)) {
+                    if (savedPreset === 'custom' && !customAudioElement) {
+                        selectEl.value = 'horn';
+                    } else {
+                        selectEl.value = savedPreset;
                     }
+                } else if (selectEl) {
+                    selectEl.value = customAudioElement ? 'custom' : 'horn';
                 }
-                renderModalAutoButton();
-
-                if (activeTab === 'all' && !activeArticleId) {
-                    const curList = getActiveLiveMatches();
-                    curList.forEach((m, idx) => {
-                        if (m.iso) {
-                            const el = document.getElementById('currentMatchCd-' + idx);
-                            if (el) el.textContent = getCountdownText(m.iso);
-                        }
-                    });
-                    const list = getUpcomingGamesList();
-                    list.forEach((g, idx) => {
-                        if (g.iso) {
-                            const el = document.getElementById('upcomingCd-' + idx);
-                            if (el) el.textContent = getCountdownText(g.iso);
-                        }
-                    });
-                } else if (activeTab !== 'all' && activeTab !== 'acca' && activeTab !== 'live_day' && !activeArticleId && TEAMS[activeTab]) {
-                    const cd = document.getElementById('teamCd-' + activeTab);
-                    if (cd) cd.textContent = getCountdownText(TEAMS[activeTab].nextMatch.iso);
-                }
-            }, 1000);
-
-            setInterval(() => { if (!isPaused) nextWireItem(); }, 8000);
-
+            } catch {}
+            ['mu', 'rm', 'tw'].forEach(k => { const s = document.getElementById('splashCrest-' + k); if (s) s.innerHTML = getCrestHTML(k); });
+            const clk = document.getElementById('liveGmtClock'); if (clk) clk.textContent = formatNowGMT();
+            renderHeaderApiStatus(); renderWire(); renderNavTabs(); renderActiveView();
             refreshAllLive(false);
-            setInterval(() => { if (!isPaused) refreshAllLive(false); }, 30000);
-        });
+        })();
     </script>
 </body>
 </html>
