@@ -138,8 +138,8 @@
                 </button>
             </div>
 
-            <!-- Sound Preset + Test Ring -->
-            <div class="grid grid-cols-2 gap-2 min-w-0">
+            <!-- Sound Preset + Test Ring + Stop -->
+            <div class="grid grid-cols-[1fr_auto_auto] gap-2 min-w-0">
                 <div class="relative min-w-0">
                     <select id="soundPreset" aria-label="Alert sound preset" onchange="onSoundPresetChange(this.value)" class="w-full appearance-none bg-[#1c222b] border border-[#262c36] text-[#f0f6fc] text-xs font-medium rounded-full px-3.5 py-2.5 pr-8 focus:outline-none focus:border-emerald-400 truncate">
                         <option value="custom">🎵 Custom Ringtone</option>
@@ -150,9 +150,13 @@
                     </select>
                     <svg class="w-4 h-4 text-[#8b949e] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
                 </div>
-                <button onclick="prepareAlertsAndTest()" class="w-full flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 bg-white hover:bg-slate-100 text-[#0d1015] text-xs font-bold shadow-sm transition active:scale-[0.98] whitespace-nowrap">
+                <button type="button" onclick="prepareAlertsAndTest()" class="flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 bg-white hover:bg-slate-100 text-[#0d1015] text-xs font-bold shadow-sm transition active:scale-[0.98] whitespace-nowrap">
                     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
-                    <span>Test Ring Alert</span>
+                    <span>Test Ring</span>
+                </button>
+                <button id="stopAudioBtn" type="button" onclick="stopAllAudio(true)" title="Stop playing audio" aria-label="Stop playing audio" class="flex items-center justify-center gap-1 rounded-full px-3 py-2.5 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-300 text-xs font-bold transition active:scale-[0.98] whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                    <span>Stop</span>
                 </button>
             </div>
 
@@ -181,8 +185,8 @@
                         <span id="wireCounter" class="text-[11px] font-medium text-[#8b949e] tabular-nums shrink-0">(1/10)</span>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button onclick="nextWireItem()" class="px-3 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold text-[#f0f6fc] transition active:scale-95">Next</button>
-                        <button onclick="toggleWireExpanded()" aria-label="Expand or collapse headline" class="w-7 h-7 rounded-full hover:bg-[#1c222b] flex items-center justify-center text-[#8b949e] transition">
+                        <button type="button" onclick="nextWireItem()" class="px-3 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold text-[#f0f6fc] transition active:scale-95">Next</button>
+                        <button type="button" onclick="toggleWireExpanded()" aria-label="Expand or collapse headline" class="w-7 h-7 rounded-full hover:bg-[#1c222b] flex items-center justify-center text-[#8b949e] transition">
                             <svg id="wireChevron" class="w-4 h-4 transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
                         </button>
                     </div>
@@ -192,7 +196,7 @@
 
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#262c36] min-w-0">
                 <div id="headerApiStatus" class="flex items-center gap-2 min-w-0"></div>
-                <button onclick="refreshAllLive(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold text-[#f0f6fc] shrink-0 transition active:scale-95">
+                <button type="button" onclick="refreshAllLive(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold text-[#f0f6fc] shrink-0 transition active:scale-95">
                     <svg id="headerSyncIcon" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
                     </svg>
@@ -228,6 +232,13 @@
                 </div>
             </div>
             <div id="matchModalBody" class="space-y-3 text-xs text-[#c9d1d9]"></div>
+        </div>
+    </div>
+
+    <!-- Smooth Article Reader Modal -->
+    <div id="articleModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-2 sm:p-4" onclick="closeArticleReader()">
+        <div class="mp-card rounded-2xl w-full max-w-[460px] max-h-[85vh] overflow-y-auto ucl-scroll p-4 space-y-3 shadow-2xl" onclick="event.stopPropagation()">
+            <div id="articleModalBody" class="space-y-3"></div>
         </div>
     </div>
 
@@ -312,18 +323,41 @@
         }
 
         /* ============================================================================
-         * 2. CUSTOM AUDIO (INDEXEDDB), RING ALERT ENGINE FOR ALL GAMES, CONFETTI & TOAST
+         * 2. CUSTOM AUDIO (INDEXEDDB), SINGLE CONTROLLER, 15s CAP, CONFETTI & TOAST
          * ============================================================================ */
         let sharedAudioCtx = null;
         let customAudioElement = null;
         let customAudioObjectUrl = null;
         let customSoundMeta = { name: '', mime: 'audio/mpeg' };
+        let activeAudioStopTimer = null;
+        let activeSynthOscillators = [];
+        const CUSTOM_AUDIO_CAP_MS = 15000;
         const firedAlerts = new Set();
         const lastKnownLiveSnapshot = new Map();
         const FIVE_MIN_MS = 5 * 60 * 1000;
         const SOUND_PRESET_KEY = 'mp_sound_preset_v1';
         const IDB_NAME = 'MatchPulseAudioDB';
         const IDB_STORE = 'ringtones';
+
+        function stopAllAudio(showMsg = false) {
+            if (activeAudioStopTimer) {
+                clearTimeout(activeAudioStopTimer);
+                activeAudioStopTimer = null;
+            }
+            if (customAudioElement) {
+                try {
+                    customAudioElement.pause();
+                    customAudioElement.currentTime = 0;
+                } catch {}
+            }
+            if (activeSynthOscillators.length) {
+                activeSynthOscillators.forEach(osc => {
+                    try { osc.stop(); osc.disconnect(); } catch {}
+                });
+                activeSynthOscillators = [];
+            }
+            if (showMsg) showToast('Audio stopped.', 'slate');
+        }
 
         function openAudioDB() {
             return new Promise((resolve, reject) => {
@@ -382,6 +416,7 @@
         }
 
         function applyCustomAudioBlob(record) {
+            stopAllAudio(false);
             if (customAudioObjectUrl) {
                 try { URL.revokeObjectURL(customAudioObjectUrl); } catch {}
                 customAudioObjectUrl = null;
@@ -397,6 +432,7 @@
             customAudioElement = new Audio(customAudioObjectUrl);
             customAudioElement.preload = 'auto';
             customAudioElement.volume = 1.0;
+            customAudioElement.loop = false;
             updateCustomSoundUI();
         }
 
@@ -443,6 +479,7 @@
         }
 
         async function clearCustomSoundFile() {
+            stopAllAudio(false);
             await deleteCustomSoundFromDB();
             applyCustomAudioBlob(null);
             const selectEl = document.getElementById('soundPreset');
@@ -454,8 +491,8 @@
         }
 
         function onSoundPresetChange(val) {
+            stopAllAudio(false);
             try { localStorage.setItem(SOUND_PRESET_KEY, val); } catch {}
-            unlockAudioAndNotifications();
         }
 
         async function unlockAudioAndNotifications() {
@@ -493,7 +530,6 @@
         }
 
         function triggerSparklePulse(key, evt) {
-            unlockAudioAndNotifications();
             const badge = document.getElementById(`teamHeaderCrest-${key}`);
             if (badge) { badge.classList.remove('sparkle-pulse'); void badge.offsetWidth; badge.classList.add('sparkle-pulse'); }
             const x = evt ? evt.clientX : window.innerWidth / 2;
@@ -510,43 +546,56 @@
             playAlertSound(false); showToast(`${TEAMS[key].short} Goal / Win pulse!`, 'emerald');
         }
 
-        function playSynthPreset() {
+        function playSynthPreset(presetOverride = null) {
+            stopAllAudio(false);
             const AudioContextClass = window.AudioContext || window.webkitAudioContext;
             if (!sharedAudioCtx && AudioContextClass) sharedAudioCtx = new AudioContextClass();
             if (!sharedAudioCtx) return;
             if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
 
             const ctx = sharedAudioCtx;
-            const preset = (document.getElementById('soundPreset') || {}).value || 'horn';
+            const preset = presetOverride || (document.getElementById('soundPreset') || {}).value || 'horn';
             const now = ctx.currentTime;
-            const tones = preset === 'airhorn' ? [349.23, 440, 523.25] : preset === 'chime' ? [659.25, 987.77] : [220, 277.18, 329.63];
+
             if (preset === 'whistle') {
                 const o = ctx.createOscillator(), g = ctx.createGain();
                 o.type = 'sine'; o.frequency.setValueAtTime(2400, now); o.frequency.linearRampToValueAtTime(2850, now + 0.14);
                 g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
                 o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.4);
-            } else {
-                tones.forEach((f, i) => {
-                    const o = ctx.createOscillator(), g = ctx.createGain();
-                    o.type = preset === 'chime' ? 'triangle' : 'sawtooth';
-                    o.frequency.setValueAtTime(f, now + (preset === 'chime' ? i * 0.12 : 0));
-                    g.gain.setValueAtTime(preset === 'chime' ? 0.12 : 0.075, now + (preset === 'chime' ? i * 0.12 : 0));
-                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-                    o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.65);
-                });
+                activeSynthOscillators.push(o);
+                return;
             }
+
+            const tones = preset === 'airhorn' ? [349.23, 440, 523.25]
+                : preset === 'chime' ? [659.25, 987.77]
+                : [220, 277.18, 329.63];
+
+            tones.forEach((f, i) => {
+                const o = ctx.createOscillator(), g = ctx.createGain();
+                o.type = preset === 'chime' ? 'triangle' : 'sawtooth';
+                const startT = now + (preset === 'chime' ? i * 0.12 : 0);
+                o.frequency.setValueAtTime(f, startT);
+                g.gain.setValueAtTime(preset === 'chime' ? 0.12 : 0.075, startT);
+                g.gain.exponentialRampToValueAtTime(0.001, startT + 0.6);
+                o.connect(g); g.connect(ctx.destination); o.start(startT); o.stop(startT + 0.65);
+                activeSynthOscillators.push(o);
+            });
         }
 
         async function playAlertSound(showMsg = false) {
+            stopAllAudio(false);
             const preset = (document.getElementById('soundPreset') || {}).value || 'horn';
             let playedCustom = false;
 
             if (preset === 'custom' && customAudioElement) {
                 try {
-                    customAudioElement.pause();
                     customAudioElement.currentTime = 0;
+                    customAudioElement.loop = false;
                     await customAudioElement.play();
                     playedCustom = true;
+                    activeAudioStopTimer = setTimeout(() => {
+                        stopAllAudio(false);
+                    }, CUSTOM_AUDIO_CAP_MS);
                 } catch {
                     playedCustom = false;
                 }
@@ -554,15 +603,15 @@
 
             if (!playedCustom) {
                 try {
-                    playSynthPreset();
+                    playSynthPreset(preset === 'custom' ? 'horn' : preset);
                 } catch {}
             }
 
             if (showMsg) {
                 const detail = playedCustom
-                    ? `Playing custom audio: ${customSoundMeta.name}`
-                    : `Playing ${preset} ring alert`;
-                showToast(`${detail} (respects device volume/vibrate).`, 'emerald');
+                    ? `Playing custom audio (${CUSTOM_AUDIO_CAP_MS / 1000}s cap): ${customSoundMeta.name}`
+                    : `Playing ${preset === 'custom' ? 'horn' : preset} ring alert`;
+                showToast(detail, 'emerald');
             }
         }
 
@@ -924,13 +973,13 @@
         };
 
         /* ============================================================================
-         * DYNAMIC PENDING-ONLY ACCAS, ACCURATE BET RESULTS (NO FALSE "CAME IN"), & READ NEWS
+         * DYNAMIC SAME-DAY 10+ ACCAS, ACCURATE BET RESULTS, & READ NEWS
          * ============================================================================ */
         const READ_NEWS_STORAGE_KEY = 'mp_read_news_ids_v2';
         let readNewsIds = new Set();
         let showReadNews = false;
         let lastCompletedStorySnapshot = null;
-        let betResultSummaryFilter = 'all'; // 'all' | 'clean' | 'partial'
+        let betResultSummaryFilter = 'all';
         let accaShuffleSeed = 0;
 
         function loadReadNewsIds() {
@@ -1145,10 +1194,14 @@
         }
 
         function buildDynamicPendingAccas() {
-            const pending = getPendingUpcomingGamesPool();
-            if (!pending.length) {
+            const allPending = getPendingUpcomingGamesPool();
+            if (!allPending.length) {
                 return { pendingCount: 0, slips: [], legs: [] };
             }
+
+            const todayKey = new Date().toISOString().slice(0, 10);
+            const sameDayOnly = allPending.filter(g => g.iso && new Date(g.iso).toISOString().slice(0, 10) === todayKey);
+            const pending = sameDayOnly.length >= 2 ? sameDayOnly : allPending;
 
             const rotatedPool = accaShuffleSeed > 0
                 ? pending.map((_, idx) => pending[(idx + accaShuffleSeed * 3) % pending.length])
@@ -1180,50 +1233,22 @@
                 return chosen;
             };
 
-            const slips = [];
-            const core4 = pickCrossLeague(4, 'prob', 0);
-            if (core4.length >= 2) {
-                slips.push({
-                    id: 'pending-core-multi',
-                    title: `${core4.length}-Fold Cross-League High-Prob Slip`,
-                    badge: 'Best Prob • bet365 / Betfred',
-                    tone: 'emerald',
-                    legs: core4
-                });
-            }
+            const slipTemplates = [
+                { id: 'acca-1',  title: '4-Fold Cross-League High-Prob Slip',    badge: 'Best Prob • Core',        tone: 'emerald', count: 4, style: 'prob',   offset: 0 },
+                { id: 'acca-2',  title: '3-Fold Goals & Pace Slip',              badge: 'Balanced Return',         tone: 'sky',     count: 3, style: 'goals',  offset: 1 },
+                { id: 'acca-3',  title: '4-Fold Highest-Return Multi-Boost',     badge: 'Highest Return',          tone: 'amber',   count: 4, style: 'return', offset: 2 },
+                { id: 'acca-4',  title: '5-Fold Cross-League Value Accumulator', badge: 'Value Mix',               tone: 'emerald', count: 5, style: 'prob',   offset: 3 },
+                { id: 'acca-5',  title: '3-Fold Double Chance Safety Slip',      badge: 'Lower Risk',              tone: 'emerald', count: 3, style: 'prob',   offset: 4 },
+                { id: 'acca-6',  title: '4-Fold Both Teams To Score (BTTS) Mix', badge: 'Goals Focus',             tone: 'sky',     count: 4, style: 'goals',  offset: 5 },
+                { id: 'acca-7',  title: '3-Fold Result & Over 1.5 Boost',        badge: 'Boosted Return',          tone: 'amber',   count: 3, style: 'return', offset: 6 },
+                { id: 'acca-8',  title: '5-Fold Multi-Sport Combo',              badge: 'Football + NBA',          tone: 'sky',     count: 5, style: 'goals',  offset: 7 },
+                { id: 'acca-9',  title: '4-Fold Same-Day Express Slip',          badge: 'Same-Day Express',        tone: 'emerald', count: 4, style: 'prob',   offset: 8 },
+                { id: 'acca-10', title: '6-Fold Big-Return Mega Slip',           badge: 'Mega Return • High Risk', tone: 'amber',   count: 6, style: 'return', offset: 9 }
+            ];
 
-            const goals3 = pickCrossLeague(3, 'goals', 1);
-            if (goals3.length >= 2) {
-                slips.push({
-                    id: 'pending-goals-slip',
-                    title: `${goals3.length}-Fold Pending Goals & Pace Slip`,
-                    badge: 'Balanced Return',
-                    tone: 'sky',
-                    legs: goals3
-                });
-            }
-
-            const ret4 = pickCrossLeague(4, 'return', 2);
-            if (ret4.length >= 2) {
-                slips.push({
-                    id: 'pending-return-slip',
-                    title: `${ret4.length}-Fold Cross-League Highest-Return Slip`,
-                    badge: 'Highest Return • Multi-Boost',
-                    tone: 'amber',
-                    legs: ret4
-                });
-            }
-
-            const extra5 = pickCrossLeague(5, 'prob', 3);
-            if (extra5.length >= 3) {
-                slips.push({
-                    id: 'pending-fivefold-mix',
-                    title: `${extra5.length}-Fold Cross-League Value Accumulator`,
-                    badge: 'Extra Acca • Multi-Sport',
-                    tone: 'emerald',
-                    legs: extra5
-                });
-            }
+            const slips = slipTemplates
+                .map(tpl => ({ ...tpl, legs: pickCrossLeague(Math.min(tpl.count, pending.length), tpl.style, tpl.offset) }))
+                .filter(s => s.legs.length >= 2);
 
             const allLegs = pending.slice(0, 18).map((g, idx) => {
                 const mode = idx % 3 === 0 ? 'prob' : idx % 3 === 1 ? 'goals' : 'return';
@@ -2765,7 +2790,7 @@
         }
 
         /* ============================================================================
-         * 8. RENDERERS
+         * 8. RENDERERS & SMOOTH ARTICLE MODAL
          * ============================================================================ */
         function getActiveLiveMatches() {
             const items = [];
@@ -2812,7 +2837,7 @@
                     ${liveNowCollapsed ? '' : `
                         <div class="space-y-1.5">
                             ${liveNow.map((m, idx) => `
-                                <button onclick="openMatchModal('${m.teamKey}', '${m.id}', '${m.title}')" class="w-full text-left mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2 hover:border-emerald-400/50 transition">
+                                <button type="button" onclick="openMatchModal('${m.teamKey}', '${m.id}', '${m.title}')" class="w-full text-left mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2 hover:border-emerald-400/50 transition">
                                     <div class="flex items-center gap-2 min-w-0">
                                         <span class="w-6 h-6 shrink-0 flex items-center justify-center rounded-full overflow-hidden">${getCrestHTML(m.teamKey)}</span>
                                         <div class="min-w-0">
@@ -2882,8 +2907,8 @@
                             <span class="text-[10px] text-[#8b949e] tabular-nums">(${upcomingSlideIdx + 1}/${list.length})</span>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
-                            <button onclick="setUpcomingSlide(upcomingSlideIdx - 1)" aria-label="Previous upcoming game" class="px-2 py-0.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-[#f0f6fc]">‹ Prev</button>
-                            <button onclick="setUpcomingSlide(upcomingSlideIdx + 1)" aria-label="Next upcoming game" class="px-2 py-0.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-[#f0f6fc]">Next ›</button>
+                            <button type="button" onclick="setUpcomingSlide(upcomingSlideIdx - 1)" aria-label="Previous upcoming game" class="px-2 py-0.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-[#f0f6fc]">‹ Prev</button>
+                            <button type="button" onclick="setUpcomingSlide(upcomingSlideIdx + 1)" aria-label="Next upcoming game" class="px-2 py-0.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-[#f0f6fc]">Next ›</button>
                         </div>
                     </div>
                     <div class="overflow-hidden w-full min-w-0">
@@ -2938,6 +2963,7 @@
         function toggleClockAndWire() {
             unlockAudioAndNotifications();
             isPaused = !isPaused;
+            if (isPaused) stopAllAudio(false);
             renderModalAutoButton();
             const icon = document.getElementById('pauseToggleIcon'), badge = document.getElementById('oledLiveBadge'), dot = document.getElementById('oledLiveDot'), txt = document.getElementById('oledLiveText');
             if (icon) icon.innerHTML = isPaused ? '<path d="M8 5v14l11-7z"/>' : '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
@@ -3067,7 +3093,7 @@
                 { key: 'live_day', label: 'Live Day', crest: '' },
                 { key: 'acca', label: 'Acca', crest: '' }
             ];
-            nav.innerHTML = tabs.map(t => `<button onclick="switchTab('${t.key}')" class="flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-extrabold transition active:scale-95 whitespace-nowrap ${activeTab === t.key && !activeArticleId ? 'bg-[#f0f6fc] text-[#0d1015] border border-white' : 'mp-pill-inactive'}">
+            nav.innerHTML = tabs.map(t => `<button type="button" onclick="switchTab('${t.key}')" class="flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-extrabold transition active:scale-95 whitespace-nowrap ${activeTab === t.key ? 'bg-[#f0f6fc] text-[#0d1015] border border-white' : 'mp-pill-inactive'}">
                 ${t.crest ? `<span class="w-3.5 h-3.5 shrink-0 flex items-center justify-center overflow-hidden rounded-full">${t.crest}</span>` : ''}<span>${t.label}</span>
             </button>`).join('');
         }
@@ -3106,6 +3132,8 @@
             preserveScrollAndRender(renderActiveView);
         }
 
+        let compsToRenderGlobal = DAY_COMPETITION_FEEDS;
+
         function renderLiveDayTab() {
             const dateStr = formatTodayDateLabel();
             const isAllSelected = selectedLiveDayComps.size === 0;
@@ -3119,6 +3147,7 @@
             const compsToRender = isAllSelected
                 ? DAY_COMPETITION_FEEDS
                 : DAY_COMPETITION_FEEDS.filter(c => selectedLiveDayComps.has(c.id));
+            compsToRenderGlobal = compsToRender;
 
             let totalShown = 0;
             const anyCollapsed = compsToRender.some(c => !!collapsedDayComps[c.id]);
@@ -3220,8 +3249,6 @@
             </div>`;
         }
 
-        let compsToRenderGlobal = DAY_COMPETITION_FEEDS;
-
         function setAccaFilter(f) {
             activeAccaFilter = f;
             preserveScrollAndRender(renderActiveView);
@@ -3264,7 +3291,7 @@
                     <div class="flex items-center justify-between gap-2">
                         <div>
                             <h2 class="text-base font-extrabold text-emerald-400">Pending Accumulators & Results</h2>
-                            <p class="text-[11px] text-[#8b949e]">${pendingCount} pending • ${suggestedSlips.length} cross-league accas • ${lastSyncTimeStr}</p>
+                            <p class="text-[11px] text-[#8b949e]">${pendingCount} pending • ${slips.length} cross-league accas • ${lastSyncTimeStr}</p>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button type="button" onclick="shufflePendingAccas()" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-sky-300">⇄ Shuffle</button>
@@ -3408,48 +3435,53 @@
         }
 
         function openArticleReader(id) {
+            const item = NEWS_ITEMS.find(n => n.id === id);
+            if (!item) return;
             activeArticleId = id;
-            window.history.pushState({ mpReader: true }, '');
-            renderNavTabs();
-            renderActiveView();
-            window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+            const t = TEAMS[item.team] || TEAMS.mu;
+            const storyText = (item.fullText || item.body || '').split('\n\n').map(p => `<p class="mb-2.5 last:mb-0">${p}</p>`).join('');
+            const modal = document.getElementById('articleModal');
+            const body = document.getElementById('articleModalBody');
+            if (!modal || !body) return;
+
+            body.innerHTML = `
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#262c36]">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.badgeClass}">${item.tag}</span>
+                    <button type="button" onclick="closeArticleReader(false)" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold text-[#f0f6fc]">Close ✕</button>
+                </div>
+                ${item.image ? `<img src="${item.image}" class="w-full max-h-56 object-cover rounded-xl border border-[#262c36]" onerror="this.style.display='none'" />` : ''}
+                <h2 class="text-base font-extrabold leading-snug text-[#f0f6fc]">${item.title}</h2>
+                <div class="mp-nested rounded-xl p-3.5 text-sm text-[#c9d1d9] leading-relaxed">${storyText}</div>
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#262c36]">
+                    <button type="button" onclick="closeArticleReader(true)" class="px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-bold text-emerald-300">✓ Done & Mark Read</button>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="closeArticleReader(false); switchTab('${item.team}');" class="px-3 py-1.5 rounded-full bg-[#1c222b] border border-[#262c36] text-[11px] font-bold ${t.accentText}">${t.short} Hub →</button>
+                        ${item.link ? `<a href="${item.link}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-white text-[#0d1015] text-[11px] font-bold">Source ↗</a>` : ''}
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
-        function closeArticleReader(fromPop = false) {
+
+        function closeArticleReader(markRead = false) {
             const currentId = activeArticleId;
-            if (currentId) markStoryAsRead(currentId, true);
+            const modal = document.getElementById('articleModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
             activeArticleId = null;
-            activeTab = 'all';
-            renderNavTabs();
-            preserveScrollAndRender(renderActiveView);
-            if (!fromPop && window.history.state && window.history.state.mpReader) window.history.back();
+            if (markRead && currentId) {
+                markStoryAsRead(currentId, true);
+                updateNewsListDomInPlace();
+            }
         }
 
         function toggleInlineContextCard(teamKey, idx) {
             expandedContextByTeam[teamKey] = expandedContextByTeam[teamKey] === idx ? null : idx;
             preserveScrollAndRender(renderActiveView);
-        }
-
-        window.addEventListener('popstate', () => { if (activeArticleId) closeArticleReader(true); });
-
-        function renderArticleReaderView() {
-            const item = NEWS_ITEMS.find(n => n.id === activeArticleId);
-            if (!item) { activeArticleId = null; return renderAllTab(); }
-            const t = TEAMS[item.team];
-            const storyText = (item.fullText || item.body || '').split('\n\n').map(p => `<p class="mb-2.5 last:mb-0">${p}</p>`).join('');
-            return `<article onclick="closeArticleReader()" class="mp-card ${t.accentBorder} rounded-2xl p-4 shadow-xl space-y-3 cursor-pointer">
-                <div class="flex items-center justify-between gap-2">
-                    <button type="button" onclick="event.stopPropagation(); closeArticleReader();" class="px-3 py-1.5 rounded-full bg-[#1c222b] border border-[#262c36] text-[11px] font-bold">← Done & Mark Read</button>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.badgeClass}">${item.tag}</span>
-                </div>
-                ${item.image ? `<img src="${item.image}" class="w-full max-h-56 object-cover rounded-xl border border-[#262c36]" onerror="this.style.display='none'" />` : ''}
-                <h2 class="text-lg font-extrabold leading-snug">${item.title}</h2>
-                <div class="mp-nested rounded-xl p-3.5 text-sm text-[#c9d1d9] leading-relaxed">${storyText}</div>
-                <p class="text-[10px] text-[#8b949e]">Closing this story marks it as read so it disappears from your active feed.</p>
-                <div onclick="event.stopPropagation();" class="flex items-center justify-between gap-2 pt-2 border-t border-[#262c36]">
-                    <button type="button" onclick="switchTab('${item.team}')" class="px-3 py-1.5 rounded-full bg-[#1c222b] border border-[#262c36] text-[11px] font-bold ${t.accentText}">${t.short} Hub →</button>
-                    ${item.link ? `<a href="${item.link}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-bold text-emerald-400">Read on ${item.source || 'Source'} ↗</a>` : ''}
-                </div>
-            </article>`;
         }
 
         function getFilteredNewsList() {
@@ -3505,8 +3537,8 @@
                     <div class="flex items-center justify-between pt-2 border-t border-[#262c36] text-[10px] text-[#8b949e]">
                         <span>${item.source || 'Outlet'} • ${item.date}</span>
                         <div class="flex gap-3">
-                            <button onclick="openArticleReader('${item.id}')" class="font-bold text-emerald-400">Read story</button>
-                            <button onclick="switchTab('${item.team}')" class="font-bold ${t.accentText}">${t.short} Hub →</button>
+                            <button type="button" onclick="openArticleReader('${item.id}')" class="font-bold text-emerald-400">Read story</button>
+                            <button type="button" onclick="switchTab('${item.team}')" class="font-bold ${t.accentText}">${t.short} Hub →</button>
                         </div>
                     </div>
                 </article>`;
@@ -3548,10 +3580,10 @@
                 <section class="mp-card rounded-2xl p-3.5 space-y-2">
                     <div class="flex items-center justify-between">
                         <h2 class="text-sm font-extrabold">Live Standings</h2>
-                        <button onclick="toggleAllStandings()" class="px-2.5 py-1 rounded-full bg-[#1c222b] border border-[#262c36] text-[10px] font-bold">Toggle all</button>
+                        <button type="button" onclick="toggleAllStandings()" class="px-2.5 py-1 rounded-full bg-[#1c222b] border border-[#262c36] text-[10px] font-bold">Toggle all</button>
                     </div>
                     ${standingsRows.map(r => `<div class="rounded-xl bg-[#0d1015] border border-[#262c36] overflow-hidden">
-                        <button onclick="toggleStanding('${r.id}')" class="w-full px-3 py-2.5 flex items-center justify-between text-left hover:bg-[#161b22]">
+                        <button type="button" onclick="toggleStanding('${r.id}')" class="w-full px-3 py-2.5 flex items-center justify-between text-left hover:bg-[#161b22]">
                             <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ${r.dot}"></span><span class="text-xs font-bold">${r.title}</span><span class="text-[10px] text-[#8b949e]">${r.sub}</span></div>
                             <span class="text-[#8b949e] text-xs">${standingsExpanded[r.id] ? '▲' : '▼'}</span>
                         </button>
@@ -3645,7 +3677,7 @@
 
             if (slideIdx === 0) {
                 return `<div class="w-full space-y-2">
-                    ${futureFixturesOnly.length ? futureFixturesOnly.map(f => `<button onclick="openMatchModal('${key}', '${f.id || ''}', '${f.title}', false, false, '', '', '${f.iso || ''}')" class="w-full text-left mp-nested rounded-xl p-2.5 flex items-center justify-between hover:border-emerald-400/40 transition">
+                    ${futureFixturesOnly.length ? futureFixturesOnly.map(f => `<button type="button" onclick="openMatchModal('${key}', '${f.id || ''}', '${f.title}', false, false, '', '', '${f.iso || ''}')" class="w-full text-left mp-nested rounded-xl p-2.5 flex items-center justify-between hover:border-emerald-400/40 transition">
                         <div class="min-w-0"><p class="text-[10px] text-[#8b949e] uppercase font-bold truncate">${f.comp}</p><p class="text-xs font-bold truncate">${f.title}</p></div>
                         <span class="text-[10px] text-[#8b949e] whitespace-nowrap">${f.date}</span>
                     </button>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No upcoming fixtures scheduled yet.</div>`}
@@ -3654,237 +3686,228 @@
 
             if (slideIdx === 1) {
                 return `<div class="w-full space-y-2">
-                    <p class="text-[10px] text-[#8b949e] px-0.5">Last ${lastFiveResults.length} finished matches</p>
-                    ${lastFiveResults.length ? lastFiveResults.map(r => `<button onclick="openMatchModal('${key}', '${r.id || ''}', '${r.opp}', false, false, '', '', '${r.iso || ''}')" class="w-full text-left mp-nested rounded-xl p-2.5 flex items-center justify-between hover:border-emerald-400/40 transition">
+                    <p class="text-[10px] text-[#8b949e] px-0.5">Last ${lastFiveResults.length} completed matches (tap for box score)</p>
+                    ${lastFiveResults.map(r => `<button type="button" onclick="openMatchModal('${key}', '${r.id || ''}', '${r.opp} (${r.score})')" class="w-full text-left mp-nested rounded-xl p-2.5 flex items-center justify-between hover:border-emerald-400/40 transition">
                         <div class="min-w-0"><p class="text-[10px] text-[#8b949e]">${r.date}</p><p class="text-xs font-bold truncate">${r.opp}</p></div>
-                        <span class="px-2 py-0.5 rounded-lg text-xs font-extrabold tabular-nums ${r.res === 'W' ? 'bg-emerald-500/20 text-emerald-300' : r.res === 'D' ? 'bg-slate-500/20 text-slate-200' : 'bg-red-500/20 text-red-300'}">${r.score}</span>
-                    </button>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No finished results available yet.</div>`}
+                        <div class="flex items-center gap-2 shrink-0"><span class="text-xs font-extrabold tabular-nums">${r.score}</span><span class="w-5 h-5 rounded text-[10px] font-extrabold flex items-center justify-center ${r.res === 'W' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : r.res === 'D' ? 'bg-slate-500/20 text-slate-300 border border-slate-500/40' : 'bg-red-500/20 text-red-300 border border-red-500/40'}">${r.res}</span></div>
+                    </button>`).join('')}
                 </div>`;
             }
 
             if (slideIdx === 2) {
                 return `<div class="w-full space-y-2">
                     ${t.injuries.map(inj => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2">
-                        <div class="min-w-0"><div class="flex items-center gap-1.5"><p class="text-xs font-bold truncate">${inj.player}</p><span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase ${getBadgeTone(inj.tone)}">${inj.status}</span></div><p class="text-[11px] text-[#8b949e] truncate">${inj.issue}</p></div>
-                        <span class="text-[10px] font-bold text-[#c9d1d9] whitespace-nowrap">${inj.ret}</span>
+                        <div class="min-w-0"><p class="text-xs font-bold truncate">${inj.player}</p><p class="text-[11px] text-[#8b949e] truncate">${inj.issue} • Return: ${inj.ret}</p></div>
+                        <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase shrink-0 ${getBadgeTone(inj.tone)}">${inj.status}</span>
                     </div>`).join('')}
                 </div>`;
             }
 
             if (slideIdx === 3) {
                 return `<div class="w-full space-y-2">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        ${[{ id: 'all', label: 'All' }, { id: 'in', label: 'Ins' }, { id: 'out', label: 'Outs' }, { id: 'rumor', label: 'Rumors' }].map(f => `
-                            <button type="button" onclick="setTransferFilter('${key}', '${f.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold transition ${trFilter === f.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${f.label}</button>
-                        `).join('')}
+                    <div class="flex items-center gap-1.5">
+                        ${[{ id: 'all', label: 'All' }, { id: 'in', label: 'In' }, { id: 'out', label: 'Out' }, { id: 'rumor', label: 'Rumors' }].map(f => `<button type="button" onclick="setTransferFilter('${key}', '${f.id}')" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${trFilter === f.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${f.label}</button>`).join('')}
                     </div>
                     ${filteredTransfers.length ? filteredTransfers.map(tr => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2">
                         <div class="min-w-0"><p class="text-xs font-bold truncate">${tr.player}</p><p class="text-[11px] text-[#8b949e] truncate">${tr.move}</p></div>
-                        <div class="text-right shrink-0"><p class="text-xs font-extrabold ${t.accentText}">${tr.fee}</p><span class="inline-block mt-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase ${getBadgeTone(tr.tone)}">${tr.type}</span></div>
-                    </div>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No entries in this filter.</div>`}
+                        <div class="text-right shrink-0"><p class="text-xs font-bold">${tr.fee}</p><span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${getBadgeTone(tr.tone)}">${tr.type}</span></div>
+                    </div>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No transfers in this filter.</div>`}
                 </div>`;
             }
 
             if (slideIdx === 4) {
-                return `<div class="w-full grid grid-cols-2 gap-2">${t.stats.map(s => `<div class="mp-nested rounded-xl p-2.5"><p class="text-[10px] text-[#8b949e] uppercase font-bold">${s.label}</p><p class="text-xs font-extrabold mt-0.5 ${t.accentText}">${s.value}</p></div>`).join('')}</div>`;
+                return `<div class="w-full grid grid-cols-2 gap-2">
+                    ${t.stats.map(st => `<div class="mp-nested rounded-xl p-3"><p class="text-[10px] font-bold uppercase text-[#8b949e] truncate">${st.label}</p><p class="text-sm font-extrabold mt-0.5 truncate">${st.value}</p></div>`).join('')}
+                </div>`;
             }
 
             if (slideIdx === 5) {
                 return `<div class="w-full space-y-2">
-                    ${t.hasUCL ? `<div class="flex items-center gap-1.5">
+                    ${t.hasUCL ? `<div class="flex gap-1.5">
                         <button type="button" onclick="setTeamTableMode('${key}', 'domestic')" class="px-2.5 py-1 rounded-full text-[10px] font-bold ${tableMode === 'domestic' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${t.domesticLabel}</button>
                         <button type="button" onclick="setTeamTableMode('${key}', 'ucl')" class="px-2.5 py-1 rounded-full text-[10px] font-bold ${tableMode === 'ucl' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">UCL Table</button>
                     </div>` : ''}
-                    ${renderFixedTableHTML(tableSlide.rows, { tableId: `team-${key}-${tableMode}`, preferredKey: tableMode === 'ucl' ? '' : key })}
+                    ${renderFixedTableHTML(tableSlide.rows, { tableId: `team-${key}-${tableSlide.label.replace(/\W+/g, '')}`, preferredKey: key })}
                 </div>`;
             }
 
             return renderBetTipsPanel(key);
         }
 
-        function renderTeamView(key) {
-            const t = TEAMS[key], slideIdx = activeSlideByTeam[key] || 0, trFilter = transferFilterByTeam[key] || 'all', tableMode = activeTableModeByTeam[key] || 'domestic';
-            const subTabs = ['Fixtures', 'Results', 'Injuries', 'Transfers', 'Stats', 'Table', 'Bet Tips'];
-            const futureFixturesOnly = (t.fixtures || []).filter(f => !f.iso || isFutureISO(f.iso));
+        function renderTeamCard(key, compact = false) {
+            const t = TEAMS[key];
+            const slideIdx = activeSlideByTeam[key] || 0;
+            const tableMode = activeTableModeByTeam[key] || 'domestic';
+            const trFilter = transferFilterByTeam[key] || 'all';
+            const subTabs = ['Fixtures', 'Results', 'Injuries', 'Transfers', 'Stats', 'Table', 'Tips'];
+            const futureFixturesOnly = (t.fixtures || []).filter(f => isFutureISO(f.iso));
+            const nextCard = (t.nextMatch && isFutureISO(t.nextMatch.iso)) ? t.nextMatch : (futureFixturesOnly[0] ? { id: futureFixturesOnly[0].id || '', comp: futureFixturesOnly[0].comp, opp: futureFixturesOnly[0].title, dateLabel: futureFixturesOnly[0].date, iso: futureFixturesOnly[0].iso } : null);
+            const tableSlide = (t.hasUCL && tableMode === 'ucl') ? { label: 'UCL Table', rows: UCL_TABLE } : { label: t.domesticLabel, rows: t.table };
             const filteredTransfers = trFilter === 'all' ? t.transfers : t.transfers.filter(x => x.bucket === trFilter);
-            const tableSlide = (t.hasUCL && tableMode === 'ucl') ? { title: 'UEFA Champions League', rows: UCL_TABLE } : { title: t.domesticLabel, rows: t.table };
+            const alertOn = !!alertEnabledByTeam[key];
 
-            const activeLiveForTeam = liveGames.filter(g => g.teamKey === key && !g.isFinished);
-            const liveBannerHtml = activeLiveForTeam.length
-                ? `<div class="mp-nested rounded-xl p-2.5 border border-emerald-500/40 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-1.5 min-w-0">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot shrink-0"></span>
-                        <span class="text-[11px] font-extrabold text-emerald-300 truncate">${activeLiveForTeam[0].homeShort} ${activeLiveForTeam[0].homeScore} – ${activeLiveForTeam[0].awayScore} ${activeLiveForTeam[0].awayShort}</span>
-                    </div>
-                    <span class="text-[10px] font-bold text-emerald-400 shrink-0">${activeLiveForTeam[0].statusLabel}</span>
-                   </div>` : '';
-
-            const nextMatchCountdownHtml = t.nextMatch && t.nextMatch.iso && isFutureISO(t.nextMatch.iso)
-                ? `<div class="mt-2 pt-2 border-t border-[#262c36] flex items-center justify-between gap-2">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#8b949e]">Kickoff Countdown</span>
-                    <span id="teamNextCd-${key}" class="text-xs font-black tabular-nums ${t.accentText}">${getCountdownText(t.nextMatch.iso)}</span>
-                   </div>` : '';
-
-            const relatedCards = Array.isArray(t.relatedContext) ? t.relatedContext : [];
-            const expandedCtxIdx = expandedContextByTeam[key];
-
-            return `<div class="space-y-3 min-w-0">
-                <section class="mp-card ${t.accentBorder} rounded-2xl p-4 shadow-xl space-y-3">
-                    <div class="flex items-start justify-between gap-2.5">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <button id="teamHeaderCrest-${key}" type="button" onclick="triggerSparklePulse('${key}', event)" class="w-12 h-12 shrink-0 rounded-2xl bg-[#0d1015] border border-[#262c36] p-1.5 flex items-center justify-center overflow-hidden cursor-pointer">${getCrestHTML(key)}</button>
-                            <div class="min-w-0">
-                                <h2 class="text-base font-extrabold truncate ${t.accentText}">${t.name}</h2>
-                                <div class="flex flex-wrap gap-1 mt-1">${t.pills.map(p => `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.badgeClass}">${p}</span>`).join('')}</div>
-                            </div>
-                        </div>
-                        <button type="button" onclick="toggleTeamAlert('${key}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold border shrink-0 ${alertEnabledByTeam[key] ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'mp-pill-inactive'}">${alertEnabledByTeam[key] ? '🔔 5m Alert ON' : '🔕 Alert OFF'}</button>
-                    </div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#262c36]/70">
-                        <input id="crestUploadInput-${key}" type="file" accept="image/*" class="hidden" onchange="handleCrestFileChange(event, '${key}')" />
-                        <span class="text-[10px] text-[#8b949e]">${getCustomCrestDataUrl(key) ? 'Custom crest active' : 'Default crest'}</span>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="triggerCrestUpload('${key}')" class="px-2.5 py-1 rounded-full bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-[#f0f6fc]">Upload Crest</button>
-                            ${getCustomCrestDataUrl(key) ? `<button type="button" onclick="resetCustomCrest('${key}')" class="px-2 py-1 rounded-full bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-[#8b949e]">Reset</button>` : ''}
+            return `<section class="mp-card ${t.accentBorder} rounded-2xl p-3.5 shadow-xl space-y-3 min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div id="teamHeaderCrest-${key}" onclick="triggerSparklePulse('${key}', event)" title="Tap for goal/win pulse" class="w-11 h-11 p-1.5 rounded-2xl bg-[#0d1015] border border-[#262c36] flex items-center justify-center shrink-0 cursor-pointer overflow-hidden">${getCrestHTML(key)}</div>
+                        <div class="min-w-0">
+                            <h2 class="text-base font-extrabold leading-tight truncate">${t.name}</h2>
+                            <div class="flex flex-wrap gap-1 mt-1">${t.pills.map(p => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1c222b] border border-[#262c36] text-[#c9d1d9] whitespace-nowrap">${p}</span>`).join('')}</div>
                         </div>
                     </div>
-                    ${liveBannerHtml}
-                    ${t.cups.length ? `<div class="space-y-1.5">${t.cups.map(c => `<div class="mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2"><div class="min-w-0"><span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${c.badge}">${c.name}</span><p class="text-xs font-bold mt-1 truncate">${c.round}</p><p class="text-[10px] text-[#8b949e] truncate">${c.detail}</p></div><span class="text-[10px] font-bold text-[#8b949e]">Cup</span></div>`).join('')}</div>` : ''}
-                    <div onclick="openMatchModal('${key}', '${t.nextMatch.id || ''}', '${t.nextMatch.opp}', false, false, '', '', '${t.nextMatch.iso || ''}')" class="cursor-pointer mp-nested rounded-xl p-3 hover:border-emerald-400/40 transition">
-                        <div class="flex items-center justify-between gap-2"><span class="text-[10px] font-bold uppercase ${t.accentText}">${t.nextMatch.comp}</span><span class="text-[10px] text-[#8b949e]">Tap for Preview →</span></div>
-                        <p class="text-sm font-extrabold mt-0.5">${t.nextMatch.opp}</p>
-                        <p class="text-[11px] text-[#8b949e] mt-0.5">${t.nextMatch.dateLabel}</p>
-                        ${nextMatchCountdownHtml}
+                    <div class="flex flex-col items-end gap-1 shrink-0">
+                        <button type="button" onclick="toggleTeamAlert('${key}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold border whitespace-nowrap ${alertOn ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-[#1c222b] text-[#8b949e] border-[#262c36]'}">${alertOn ? '🔔 5m Alert' : '🔕 Off'}</button>
+                        <div class="flex items-center gap-1">
+                            <input id="crestUploadInput-${key}" type="file" accept="image/*" class="hidden" onchange="handleCrestFileChange(event, '${key}')" />
+                            <button type="button" onclick="triggerCrestUpload('${key}')" class="px-2 py-0.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[9px] font-bold text-[#c9d1d9]">Crest</button>
+                            ${getCustomCrestDataUrl(key) ? `<button type="button" onclick="resetCustomCrest('${key}')" class="px-1.5 py-0.5 rounded-full bg-[#1c222b] border border-[#262c36] text-[9px] font-bold text-[#8b949e]">Reset</button>` : ''}
+                        </div>
                     </div>
-                </section>
+                </div>
 
-                ${relatedCards.length ? `<section class="mp-card rounded-2xl p-3.5 space-y-2">
+                ${nextCard ? `<div onclick="openMatchModal('${key}', '${nextCard.id || ''}', '${nextCard.opp}', false, false, '', '', '${nextCard.iso || ''}')" class="mp-nested rounded-xl p-3 space-y-1.5 cursor-pointer hover:border-emerald-400/40 transition">
+                    <div class="flex items-center justify-between gap-2"><span class="text-[10px] font-extrabold uppercase tracking-wider ${t.accentText} truncate">Next • ${nextCard.comp}</span><span class="text-[10px] text-[#8b949e] shrink-0">Match center ›</span></div>
+                    <p class="text-sm font-extrabold truncate">${nextCard.opp}</p>
+                    <div class="flex items-center justify-between gap-2 pt-0.5"><span class="text-[11px] text-[#8b949e] truncate">${nextCard.dateLabel}</span><span id="countdown-${key}" class="text-xs font-extrabold tabular-nums whitespace-nowrap ${t.accentText}">${nextCard.iso ? getCountdownText(nextCard.iso) : 'TBD'}</span></div>
+                </div>` : ''}
+
+                <div class="grid grid-cols-4 gap-1">${subTabs.map((st, idx) => `<button type="button" onclick="setTeamSlide('${key}', ${idx})" class="py-1.5 px-1 rounded-xl text-[10px] font-bold truncate transition ${slideIdx === idx ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${st}</button>`).join('')}</div>
+
+                <div class="w-full min-w-0">
+                    ${renderTeamTabPanel(key, slideIdx, futureFixturesOnly, tableSlide, filteredTransfers)}
+                </div>
+
+                ${!compact ? `<div class="space-y-2 pt-2 border-t border-[#262c36]">
                     <div class="flex items-center justify-between">
                         <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#8b949e]">${t.short} Context & Notes</h3>
-                        <span class="text-[10px] text-[#8b949e]">Tap card to expand</span>
+                        <span class="text-[10px] text-[#8b949e]">Tap to expand</span>
                     </div>
-                    <div class="space-y-2">
-                        ${relatedCards.map((rc, idx) => {
-                            const isOpen = expandedCtxIdx === idx;
-                            return `<div class="mp-nested rounded-xl p-3 space-y-1.5">
-                                <button type="button" onclick="toggleInlineContextCard('${key}', ${idx})" class="w-full flex items-center justify-between gap-2 text-left">
-                                    <span class="text-xs font-extrabold text-[#f0f6fc]">${rc.title}</span>
-                                    <span class="text-[10px] font-bold ${t.accentText} shrink-0">${isOpen ? 'Less ▲' : 'More ▼'}</span>
-                                </button>
-                                <p class="text-[11px] text-[#c9d1d9] leading-relaxed">${rc.detail}</p>
-                                ${isOpen && Array.isArray(rc.points) ? `<ul class="pt-1.5 border-t border-[#262c36] space-y-1 text-[11px] text-[#8b949e] list-disc pl-4">${rc.points.map(pt => `<li>${pt}</li>`).join('')}</ul>` : ''}
-                            </div>`;
-                        }).join('')}
-                    </div>
-                </section>` : ''}
-
-                <section class="mp-card rounded-2xl p-3.5 space-y-3">
-                    <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
-                        ${subTabs.map((st, i) => `<button onclick="setTeamSlide('${key}', ${i})" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap ${slideIdx === i ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${st}</button>`).join('')}
-                    </div>
-                    ${renderTeamTabPanel(key, slideIdx, futureFixturesOnly, tableSlide, filteredTransfers)}
-                </section>
-            </div>`;
+                    ${(t.relatedContext || []).map((ctx, idx) => {
+                        const isOpen = expandedContextByTeam[key] === idx;
+                        return `<div class="mp-nested rounded-xl overflow-hidden">
+                            <button type="button" onclick="toggleInlineContextCard('${key}', ${idx})" class="w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[#161b22]">
+                                <span class="text-xs font-bold text-[#f0f6fc] truncate">${ctx.title}</span>
+                                <span class="text-[10px] font-bold text-emerald-400 shrink-0">${isOpen ? 'Hide ▲' : 'Read ▼'}</span>
+                            </button>
+                            ${isOpen ? `<div class="px-3 pb-3 pt-1 border-t border-[#262c36] space-y-1.5 text-xs text-[#c9d1d9]">
+                                <p class="leading-relaxed">${ctx.detail}</p>
+                                ${(ctx.points || []).map(pt => `<p class="text-[11px] text-[#8b949e]">• ${pt}</p>`).join('')}
+                            </div>` : ''}
+                        </div>`;
+                    }).join('')}
+                </div>` : `<button type="button" onclick="switchTab('${key}')" class="w-full py-2 rounded-xl bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-xs font-extrabold ${t.accentText}">Open full ${t.short} hub →</button>`}
+            </section>`;
         }
 
         function renderActiveView() {
-            const v = document.getElementById('activeView'); if (!v) return;
-            if (activeArticleId) { v.innerHTML = renderArticleReaderView(); return; }
-            if (activeTab === 'all') v.innerHTML = renderAllTab();
-            else if (activeTab === 'live_day') v.innerHTML = renderLiveDayTab();
-            else if (activeTab === 'acca') v.innerHTML = renderAccaTab();
-            else v.innerHTML = renderTeamView(activeTab);
+            const container = document.getElementById('activeView'); if (!container) return;
+            if (activeTab === 'all') container.innerHTML = renderAllTab();
+            else if (activeTab === 'live_day') container.innerHTML = renderLiveDayTab();
+            else if (activeTab === 'acca') container.innerHTML = renderAccaTab();
+            else container.innerHTML = renderTeamCard(activeTab, false);
         }
 
         function switchTab(tab) {
             unlockAudioAndNotifications();
-            activeArticleId = null;
             activeTab = tab;
-            if (tab === 'acca') activeAccaSubTab = 'pending';
             renderNavTabs();
             renderActiveView();
             window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
         }
-        function setTeamSlide(k, i) { activeSlideByTeam[k] = i; preserveScrollAndRender(renderActiveView); }
-        function setTeamTableMode(k, m) { activeTableModeByTeam[k] = m; preserveScrollAndRender(renderActiveView); }
-        function setTransferFilter(k, f) { transferFilterByTeam[k] = f; preserveScrollAndRender(renderActiveView); }
-        function toggleStanding(id) { standingsExpanded[id] = !standingsExpanded[id]; preserveScrollAndRender(renderActiveView); }
-        function toggleAllStandings() {
-            const open = Object.values(standingsExpanded).every(Boolean);
-            Object.keys(standingsExpanded).forEach(k => { standingsExpanded[k] = !open; });
-            preserveScrollAndRender(renderActiveView);
-        }
-        function setNewsFilter(f) {
-            activeNewsFilter = f;
-            if (!updateNewsListDomInPlace()) {
-                preserveScrollAndRender(renderActiveView);
-            }
-        }
-        function setNewsSearch(q) {
-            newsSearchQuery = q;
-            updateNewsListDomInPlace();
-        }
-        function toggleTeamAlert(k) {
+        function setTeamSlide(key, idx) { unlockAudioAndNotifications(); activeSlideByTeam[key] = idx; preserveScrollAndRender(renderActiveView); }
+        function setTeamTableMode(key, mode) { activeTableModeByTeam[key] = mode; preserveScrollAndRender(renderActiveView); }
+        function setTransferFilter(key, f) { transferFilterByTeam[key] = f; preserveScrollAndRender(renderActiveView); }
+        function toggleTeamAlert(key) {
             unlockAudioAndNotifications();
-            alertEnabledByTeam[k] = !alertEnabledByTeam[k];
-            preserveScrollAndRender(renderActiveView);
-            showToast(`${TEAMS[k].short} 5m alert ${alertEnabledByTeam[k] ? 'enabled' : 'muted'}.`, alertEnabledByTeam[k] ? 'emerald' : 'slate');
-        }
-
-        setInterval(() => {
-            const clk = document.getElementById('liveGmtClock'); if (clk) clk.textContent = formatNowGMT();
-            syncDynamicDateLabels();
-            if (isPaused) return;
-            checkFiveMinuteAlerts();
-            const list = getUpcomingGamesList();
-            list.forEach((g, idx) => { const el = document.getElementById(`upcomingCd-${idx}`); if (el && g.iso) el.textContent = getCountdownText(g.iso); });
-            ['mu', 'rm', 'tw'].forEach(k => {
-                const tEl = document.getElementById(`teamNextCd-${k}`);
-                if (tEl && TEAMS[k] && TEAMS[k].nextMatch && TEAMS[k].nextMatch.iso) {
-                    tEl.textContent = getCountdownText(TEAMS[k].nextMatch.iso);
-                }
-            });
-            const modalEl = document.getElementById('matchModal');
-            if (modalEl && !modalEl.classList.contains('hidden') && modalContext && modalAutoRefreshEnabled) {
-                modalCountdownSec = Math.max(0, modalCountdownSec - 1);
-                renderModalAutoButton();
-                if (modalCountdownSec === 0) {
-                    modalCountdownSec = 15;
-                    openMatchModal(modalContext.teamKey, modalContext.eventId, modalContext.fallbackTitle, false, true, modalContext.sportOverride, modalContext.leagueOverride, modalContext.isoOverride);
-                }
+            alertEnabledByTeam[key] = !alertEnabledByTeam[key];
+            if (alertEnabledByTeam[key]) {
+                ['mu', 'rm', 'tw'].forEach(k => {
+                    Array.from(firedAlerts).forEach(tag => {
+                        if (tag.includes(`|${key}|`) || tag.endsWith(`|${key}`)) firedAlerts.delete(tag);
+                    });
+                });
             }
+            preserveScrollAndRender(renderActiveView);
+            showToast(`${TEAMS[key].short} 5m & live alerts ${alertEnabledByTeam[key] ? 'enabled' : 'muted'}`, alertEnabledByTeam[key] ? 'emerald' : 'slate');
+        }
+        function toggleStanding(id) { standingsExpanded[id] = !standingsExpanded[id]; preserveScrollAndRender(renderActiveView); }
+        function toggleAllStandings() { const anyOpen = Object.values(standingsExpanded).some(Boolean); Object.keys(standingsExpanded).forEach(k => { standingsExpanded[k] = !anyOpen; }); preserveScrollAndRender(renderActiveView); }
+        function setNewsFilter(f) { activeNewsFilter = f; preserveScrollAndRender(renderActiveView); }
+        function setNewsSearch(q) { newsSearchQuery = q; updateNewsListDomInPlace(); }
+
+        /* ============================================================================
+         * 9. INTERVALS & BOOTSTRAP
+         * ============================================================================ */
+        setInterval(() => {
+            if (isPaused) return;
+            const c = document.getElementById('liveGmtClock');
+            if (c) c.textContent = formatNowGMT();
+
+            ['mu', 'rm', 'tw'].forEach(k => {
+                const el = document.getElementById('countdown-' + k);
+                const iso = TEAMS[k] && TEAMS[k].nextMatch && TEAMS[k].nextMatch.iso;
+                if (el && iso) el.textContent = getCountdownText(iso);
+            });
+
+            const upList = getUpcomingGamesList();
+            upList.forEach((g, idx) => {
+                const uEl = document.getElementById('upcomingCd-' + idx);
+                if (uEl && g.iso) uEl.textContent = getCountdownText(g.iso);
+            });
+
+            const curList = getActiveLiveMatches();
+            curList.forEach((m, idx) => {
+                const cEl = document.getElementById('currentMatchCd-' + idx);
+                if (cEl && m.iso) cEl.textContent = getCountdownText(m.iso);
+            });
+
+            if (modalContext && !document.getElementById('matchModal').classList.contains('hidden')) {
+                if (modalAutoRefreshEnabled) {
+                    modalCountdownSec -= 1;
+                    if (modalCountdownSec <= 0) {
+                        modalCountdownSec = 15;
+                        openMatchModal(modalContext.teamKey, modalContext.eventId, modalContext.fallbackTitle, true, true, modalContext.sportOverride, modalContext.leagueOverride, modalContext.isoOverride);
+                    }
+                }
+                renderModalAutoButton();
+            }
+
+            checkFiveMinuteAlerts();
         }, 1000);
 
-        setInterval(() => { if (!isPaused) { wireIndex = (wireIndex + 1) % Math.max(1, WIRE_ITEMS.length); renderWire(); } }, 6500);
-        setInterval(() => { if (!isPaused) refreshAllLive(false); }, 30000);
-        setTimeout(dismissSplash, 1900);
+        setInterval(() => { if (!isPaused) nextWireItem(); }, 6500);
+        setInterval(() => { if (!isPaused) refreshAllLive(false); }, 15000);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeArticleReader(false);
+                closeMatchModal();
+            }
+        });
 
         (async function init() {
-            loadReadNewsIds();
             syncDynamicDateLabels();
-            const savedRecord = await loadCustomSoundFromDB();
-            if (savedRecord && savedRecord.blob) {
-                applyCustomAudioBlob(savedRecord);
+            const gEl = document.getElementById('liveGmtClock');
+            if (gEl) gEl.textContent = formatNowGMT();
+            loadReadNewsIds();
+
+            try {
+                const savedPreset = localStorage.getItem(SOUND_PRESET_KEY);
+                const selectEl = document.getElementById('soundPreset');
+                if (savedPreset && selectEl) selectEl.value = savedPreset;
+            } catch {}
+
+            const savedRing = await loadCustomSoundFromDB();
+            if (savedRing && savedRing.blob) {
+                applyCustomAudioBlob(savedRing);
             } else {
                 updateCustomSoundUI();
             }
-            const selectEl = document.getElementById('soundPreset');
-            try {
-                const savedPreset = localStorage.getItem(SOUND_PRESET_KEY);
-                if (savedPreset && selectEl && Array.from(selectEl.options).some(o => o.value === savedPreset)) {
-                    if (savedPreset === 'custom' && !customAudioElement) {
-                        selectEl.value = 'horn';
-                    } else {
-                        selectEl.value = savedPreset;
-                    }
-                } else if (selectEl) {
-                    selectEl.value = customAudioElement ? 'custom' : 'horn';
-                }
-            } catch {}
+
             ['mu', 'rm', 'tw'].forEach(k => { const s = document.getElementById('splashCrest-' + k); if (s) s.innerHTML = getCrestHTML(k); });
-            const clk = document.getElementById('liveGmtClock'); if (clk) clk.textContent = formatNowGMT();
             renderHeaderApiStatus(); renderWire(); renderNavTabs(); renderActiveView();
-            refreshAllLive(false);
+            setTimeout(dismissSplash, 1800);
+            await refreshAllLive(false);
         })();
     </script>
 </body>
