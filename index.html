@@ -80,7 +80,7 @@
                 </div>
                 <h1 class="text-2xl font-black tracking-tight text-[#f0f6fc]">Match<span class="text-emerald-400">Pulse</span></h1>
             </div>
-            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v9</p>
+            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v10</p>
             <div class="grid grid-cols-3 gap-4 w-full mb-8">
                 <div class="flex flex-col items-center gap-1.5 splash-item-1">
                     <div id="splashCrest-mu" class="w-16 h-16 p-2 rounded-2xl bg-[#161b22] border border-[#262c36] shadow-lg flex items-center justify-center overflow-hidden"></div>
@@ -422,7 +422,7 @@
         }
 
         /* ============================================================================
-         * 3. TEAM DATA & SCHEDULE BUCKETING (IN-PLAY / UPCOMING / LAST 5 FINISHED)
+         * 3. TEAM DATA, TRANSFERS + RUMORS, & SCHEDULE BUCKETING
          * ============================================================================ */
         const MAX_RECENT_RESULTS = 5;
 
@@ -458,7 +458,7 @@
                         detail: 'Key defensive and midfield options remain on fitness watchlists. Check the Injuries tab above for live status updates on Leny Yoro, Carlos Baleba, Manuel Ugarte, and late fitness tests.',
                         points: [
                             'Tap Injuries on the tab bar above for return windows and status tags.',
-                            'Tap Transfers to review recent arrivals and departures.'
+                            'Tap Transfers to review arrivals, departures, and latest rumors.'
                         ]
                     }
                 ],
@@ -489,12 +489,15 @@
                     { player: 'Kobbie Mainoo', issue: 'Hamstring evaluation', status: 'Doubt', ret: '20/12/2026', tone: 'amber' }
                 ],
                 transfers: [
-                    { player: 'Carlos Baleba', move: 'In • from Brighton', fee: '£65m', type: 'Permanent', tone: 'emerald' },
-                    { player: 'Andrey Santos', move: 'In • from Chelsea', fee: 'Permanent', type: 'Permanent', tone: 'emerald' },
-                    { player: 'Youri Tielemans', move: 'In • from Aston Villa', fee: 'Permanent', type: 'Permanent', tone: 'emerald' },
-                    { player: 'Rasmus Højlund', move: 'Out • to Napoli', fee: '£38m', type: 'Out', tone: 'red' },
-                    { player: 'André Onana', move: 'Out • to Trabzonspor', fee: 'Transfer', type: 'Out', tone: 'red' },
-                    { player: 'Casemiro', move: 'Out • to Inter Miami', fee: 'Free', type: 'Out', tone: 'red' }
+                    { player: 'Carlos Baleba', move: 'In • from Brighton', fee: '£65m', type: 'Permanent', bucket: 'in', tone: 'emerald' },
+                    { player: 'Andrey Santos', move: 'In • from Chelsea', fee: 'Permanent', type: 'Permanent', bucket: 'in', tone: 'emerald' },
+                    { player: 'Youri Tielemans', move: 'In • from Aston Villa', fee: 'Permanent', type: 'Permanent', bucket: 'in', tone: 'emerald' },
+                    { player: 'Rasmus Højlund', move: 'Out • to Napoli', fee: '£38m', type: 'Out', bucket: 'out', tone: 'red' },
+                    { player: 'André Onana', move: 'Out • to Trabzonspor', fee: 'Transfer', type: 'Out', bucket: 'out', tone: 'red' },
+                    { player: 'Casemiro', move: 'Out • to Inter Miami', fee: 'Free', type: 'Out', bucket: 'out', tone: 'red' },
+                    { player: 'Milos Kerkez', move: 'Rumor • LB target tracked', fee: '£40m est.', type: 'Rumor', bucket: 'rumor', tone: 'amber' },
+                    { player: 'Ollie Watkins', move: 'Rumor • Striker shortlist link', fee: 'Rumored', type: 'Rumor', bucket: 'rumor', tone: 'amber' },
+                    { player: 'Álex Baena', move: 'Rumor • Attacking mid linked', fee: '£45m est.', type: 'Rumor', bucket: 'rumor', tone: 'amber' }
                 ],
                 stats: [
                     { label: 'PL Position', value: 'Live sync' },
@@ -556,12 +559,15 @@
                     { player: 'Dani Ceballos', issue: 'Fitness monitoring', status: 'Doubt', ret: '20/12/2026', tone: 'amber' }
                 ],
                 transfers: [
-                    { player: 'Marc Cucurella', move: 'In • from Chelsea', fee: 'Transfer', type: 'Permanent', tone: 'emerald' },
-                    { player: 'Ibrahima Konaté', move: 'In • from Liverpool', fee: 'Free', type: 'Free', tone: 'sky' },
-                    { player: 'Bernardo Silva', move: 'In • from Man City', fee: 'Transfer', type: 'Permanent', tone: 'emerald' },
-                    { player: 'Denzel Dumfries', move: 'In • from Inter Milan', fee: 'Transfer', type: 'Permanent', tone: 'emerald' },
-                    { player: 'Dani Carvajal', move: 'Out • to Getafe', fee: 'Free', type: 'Out', tone: 'red' },
-                    { player: 'David Alaba', move: 'Out • to Udinese', fee: 'Free', type: 'Out', tone: 'red' }
+                    { player: 'Marc Cucurella', move: 'In • from Chelsea', fee: 'Transfer', type: 'Permanent', bucket: 'in', tone: 'emerald' },
+                    { player: 'Ibrahima Konaté', move: 'In • from Liverpool', fee: 'Free', type: 'Free', bucket: 'in', tone: 'sky' },
+                    { player: 'Bernardo Silva', move: 'In • from Man City', fee: 'Transfer', type: 'Permanent', bucket: 'in', tone: 'emerald' },
+                    { player: 'Denzel Dumfries', move: 'In • from Inter Milan', fee: 'Transfer', type: 'Permanent', bucket: 'in', tone: 'emerald' },
+                    { player: 'Dani Carvajal', move: 'Out • to Getafe', fee: 'Free', type: 'Out', bucket: 'out', tone: 'red' },
+                    { player: 'David Alaba', move: 'Out • to Udinese', fee: 'Free', type: 'Out', bucket: 'out', tone: 'red' },
+                    { player: 'Florian Wirtz', move: 'Rumor • Summer/Winter link', fee: 'Rumored', type: 'Rumor', bucket: 'rumor', tone: 'amber' },
+                    { player: 'Franco Mastantuono', move: 'Rumor • Young prospect watched', fee: 'Rumored', type: 'Rumor', bucket: 'rumor', tone: 'amber' },
+                    { player: 'Castello Lukeba', move: 'Rumor • CB depth target', fee: 'Rumored', type: 'Rumor', bucket: 'rumor', tone: 'amber' }
                 ],
                 stats: [
                     { label: 'La Liga Pos', value: 'Live sync' },
@@ -625,12 +631,15 @@
                     { player: 'LaMelo Ball', issue: 'Wrist maintenance', status: 'Probable', ret: '20/12/2026', tone: 'sky' }
                 ],
                 transfers: [
-                    { player: 'LaMelo Ball', move: 'In • Trade acquisition', fee: 'Trade', type: 'Trade', tone: 'emerald' },
-                    { player: 'Jonathan Kuminga', move: 'In • Free Agency', fee: 'Multi-year', type: 'Free', tone: 'sky' },
-                    { player: 'Cody Williams', move: 'In • from Utah Jazz', fee: 'Trade', type: 'Trade', tone: 'emerald' },
-                    { player: 'Jaden McDaniels', move: 'Re-signed • Extension', fee: 'Extension', type: 'Extension', tone: 'sky' },
-                    { player: 'Naz Reid', move: 'Out • to Charlotte Hornets', fee: '4-team trade', type: 'Out', tone: 'red' },
-                    { player: 'Josh Green', move: 'Out • to Utah Jazz', fee: 'Trade', type: 'Out', tone: 'red' }
+                    { player: 'LaMelo Ball', move: 'In • Trade acquisition', fee: 'Trade', type: 'Trade', bucket: 'in', tone: 'emerald' },
+                    { player: 'Jonathan Kuminga', move: 'In • Free Agency', fee: 'Multi-year', type: 'Free', bucket: 'in', tone: 'sky' },
+                    { player: 'Cody Williams', move: 'In • from Utah Jazz', fee: 'Trade', type: 'Trade', bucket: 'in', tone: 'emerald' },
+                    { player: 'Jaden McDaniels', move: 'Re-signed • Extension', fee: 'Extension', type: 'Extension', bucket: 'in', tone: 'sky' },
+                    { player: 'Naz Reid', move: 'Out • to Charlotte Hornets', fee: '4-team trade', type: 'Out', bucket: 'out', tone: 'red' },
+                    { player: 'Josh Green', move: 'Out • to Utah Jazz', fee: 'Trade', type: 'Out', bucket: 'out', tone: 'red' },
+                    { player: 'Cam Johnson', move: 'Rumor • Trade deadline wing target', fee: 'Deadline Rumor', type: 'Rumor', bucket: 'rumor', tone: 'amber' },
+                    { player: 'Walker Kessler', move: 'Rumor • Frontcourt depth chatter', fee: 'Rumored', type: 'Rumor', bucket: 'rumor', tone: 'amber' },
+                    { player: 'Anfernee Simons', move: 'Rumor • Backcourt scoring link', fee: 'Rumored', type: 'Rumor', bucket: 'rumor', tone: 'amber' }
                 ],
                 stats: [
                     { label: 'Record (West)', value: 'Live sync' },
@@ -648,7 +657,7 @@
         /* ============================================================================
          * DYNAMIC PENDING-ONLY ACCUMULATORS & REMINDERS-STYLE READ NEWS STATE
          * ============================================================================ */
-        const READ_NEWS_STORAGE_KEY = 'mp_read_news_ids_v1';
+        const READ_NEWS_STORAGE_KEY = 'mp_read_news_ids_v2';
         let readNewsIds = new Set();
         let showReadNews = false;
         let lastCompletedStorySnapshot = null;
@@ -706,10 +715,12 @@
             renderActiveView();
         }
 
+        // Clearing read marks removes them from the saved read set cleanly without forcing old items back as unread
         function clearAllReadStories() {
             const count = readNewsIds.size;
             if (!count) return;
             readNewsIds.clear();
+            showReadNews = false;
             saveReadNewsIds();
             lastCompletedStorySnapshot = null;
             showToast(`Cleared ${count} read mark${count > 1 ? 's' : ''}`, 'slate');
@@ -873,10 +884,7 @@
                     seenComps.add(g.compId);
                     usedInCore.add(g.fixtureTitle + g.iso);
                     const angle = buildBookmakerAngleForGame(g, 'prob');
-                    crossLeagueCoreLegs.push({
-                        ...g,
-                        ...angle
-                    });
+                    crossLeagueCoreLegs.push({ ...g, ...angle });
                 }
             }
             for (const g of pending) {
@@ -979,35 +987,42 @@
 
         const INITIAL_EDITORIAL_STORIES = [
             {
-                id: 'ed-mu-1', team: 'mu', comp: 'pl', tag: 'MULTI-SOURCE • MUN', source: 'Football Desk',
-                title: 'Manchester United look to turn domestic form around ahead of Arsenal trip',
-                body: 'Manchester United head into Sunday’s Premier League test at the Emirates Stadium focused on sharpening midfield control, limiting transition errors, and managing key fitness tests.',
-                fullText: 'Manchester United head into Sunday’s Premier League test at the Emirates Stadium focused on sharpening midfield control, limiting transition errors, and managing key fitness tests. With domestic points crucial and cup and European ties approaching in January, squad rotation and recovery management remain central to United’s matchday plans.',
-                date: '20 Dec 2026', image: '', link: ''
+                id: 'ed-mu-1', team: 'mu', comp: 'pl', category: 'general', urgent: true,
+                tag: 'URGENT • MUN', source: 'Football Desk',
+                title: 'Manchester United matchday build-up & squad readiness ahead of Arsenal',
+                body: 'Latest matchday preparations for Manchester United ahead of Sunday’s Premier League fixture at the Emirates Stadium, including fitness checks and lineup considerations.',
+                fullText: 'Latest matchday preparations for Manchester United ahead of Sunday’s Premier League fixture at the Emirates Stadium, including fitness checks and lineup considerations. Coaching staff are finalizing gameplan details and monitoring late squad tests.',
+                date: '20 Dec 2026', publishedMs: Date.now(), image: '', link: ''
             },
             {
-                id: 'ed-rm-1', team: 'rm', comp: 'laliga', tag: 'MULTI-SOURCE • RMA', source: 'Spanish Football Desk',
+                id: 'ed-rm-1', team: 'rm', comp: 'laliga', category: 'general', urgent: false,
+                tag: 'LA LIGA • RMA', source: 'Spanish Football Desk',
                 title: 'Real Madrid shift focus to La Liga trip to Deportivo & Supercopa slate',
-                body: 'Following knockout action in the Copa del Rey, Real Madrid turn attention to La Liga duties away to Deportivo while keeping an eye on squad fitness ahead of February’s Supercopa semi-final.',
-                fullText: 'Following knockout action in the Copa del Rey, Real Madrid turn attention to La Liga duties away to Deportivo while keeping an eye on squad fitness ahead of February’s Supercopa semi-final. Managing minutes across league, cup, and Champions League commitments remains a priority as injuries to key defenders and attackers are monitored.',
-                date: '20 Dec 2026', image: '', link: ''
+                body: 'Real Madrid prepare for Sunday’s La Liga clash away to Deportivo while managing squad rotation across domestic, European, and Supercopa commitments.',
+                fullText: 'Real Madrid prepare for Sunday’s La Liga clash away to Deportivo while managing squad rotation across domestic, European, and Supercopa commitments.',
+                date: '20 Dec 2026', publishedMs: Date.now() - 1800000, image: '', link: ''
             },
             {
-                id: 'ed-tw-1', team: 'tw', comp: 'nba', tag: 'MULTI-SOURCE • MIN', source: 'NBA Desk',
+                id: 'ed-tw-1', team: 'tw', comp: 'nba', category: 'general', urgent: false,
+                tag: 'NBA • MIN', source: 'NBA Desk',
                 title: 'Timberwolves balance Western Conference push with injury recovery updates',
-                body: 'Minnesota continues to navigate Western Conference play while Anthony Edwards rehabs his right knee with a mid-to-late January target, leaning on secondary scorers and defensive discipline.',
-                fullText: 'Minnesota continues to navigate Western Conference play while Anthony Edwards rehabs his right knee with a mid-to-late January target, leaning on secondary scorers and defensive discipline. Role players and bench contributors have stepped into larger opportunities as the Wolves track status updates.',
-                date: '20 Dec 2026', image: '', link: ''
+                body: 'Minnesota continues Western Conference action while tracking recovery timelines and rotation roles across the squad.',
+                fullText: 'Minnesota continues Western Conference action while tracking recovery timelines and rotation roles across the squad.',
+                date: '20 Dec 2026', publishedMs: Date.now() - 3600000, image: '', link: ''
             }
         ];
 
         let NEWS_ITEMS = [...INITIAL_EDITORIAL_STORIES];
-        let WIRE_ITEMS = NEWS_ITEMS.map(n => `${TEAMS[n.team].short}: ${n.title}`);
+        let WIRE_ITEMS = NEWS_ITEMS.map(n => `[${n.source || 'News'}] ${TEAMS[n.team].short}: ${n.title}`);
         let liveGames = [];
         let dayFixturesByComp = {};
         let apiMode = 'snapshot';
         let lastSyncTimeStr = '--:--:-- GMT';
         let isSyncing = false;
+        let lastGeneralNewsSyncMs = 0;
+        let lastRumorsNewsSyncMs = 0;
+        const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
+        const ONE_HOUR_MS = 60 * 60 * 1000;
 
         /* ============================================================================
          * 4. UI STATE
@@ -1035,6 +1050,11 @@
         let modalAutoRefreshEnabled = true;
         let modalCountdownSec = 15;
         let modalStatsExpanded = false;
+
+        function isUserActivelyTypingSearch() {
+            const active = document.activeElement;
+            return !!(active && active.id === 'newsSearchInput');
+        }
 
         function renderModalAutoButton() {
             const btn = document.getElementById('modalAutoToggleBtn');
@@ -1476,7 +1496,7 @@
         }
 
         /* ============================================================================
-         * 6. MULTI-SOURCE NEWS AGGREGATOR (NON-ESPN OUTLETS)
+         * 6. MULTI-SOURCE NEWS AGGREGATOR (2H GENERAL / 1H RUMORS / URGENT PRIORITY)
          * ============================================================================ */
         function stripHtmlTags(html = '') {
             return String(html)
@@ -1499,8 +1519,21 @@
             return null;
         }
 
+        function classifyNewsItem(title, desc) {
+            const low = `${title} ${desc}`.toLowerCase();
+            const isRumor = /rumou?r|transfer|sign|target|bid|deal|loan|window|contract|linked|eyeing|shortlist|agent|free agent|trade/.test(low);
+            const isUrgent = /breaking|urgent|official|confirmed|injury|ruled out|sacked|appointed|live|kick-?off|alert/.test(low);
+            return {
+                category: isRumor ? 'rumor' : 'general',
+                urgent: isUrgent
+            };
+        }
+
         function parseRssXmlItems(xmlText, feedMeta) {
             const items = [];
+            const nowMs = Date.now();
+            const maxAgeMs = 48 * 60 * 60 * 1000;
+
             try {
                 const parser = new DOMParser();
                 const doc = parser.parseFromString(xmlText, 'text/xml');
@@ -1520,6 +1553,13 @@
                     const teamKey = detectTeamFromText(combined);
                     if (!teamKey) return;
 
+                    const pubDateRaw = pubEl ? pubEl.textContent.trim() : '';
+                    const parsedDate = pubDateRaw ? new Date(pubDateRaw) : null;
+                    const pubMs = parsedDate && !isNaN(parsedDate.getTime()) ? parsedDate.getTime() : nowMs;
+                    if (nowMs - pubMs > maxAgeMs) return;
+
+                    const cls = classifyNewsItem(title, rawDesc);
+
                     let linkHref = '';
                     if (linkEl) {
                         linkHref = (linkEl.getAttribute('href') || linkEl.textContent || '').trim();
@@ -1528,26 +1568,25 @@
                     const mediaEl = node.querySelector('thumbnail, content, enclosure');
                     const imgUrl = (mediaEl && (mediaEl.getAttribute('url') || mediaEl.getAttribute('href'))) || '';
 
-                    const pubDateRaw = pubEl ? pubEl.textContent.trim() : '';
-                    const parsedDate = pubDateRaw ? new Date(pubDateRaw) : null;
-                    const dateLabel = parsedDate && !isNaN(parsedDate.getTime())
-                        ? parsedDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-                        : formatTodayDateLabel();
+                    const dateLabel = new Date(pubMs).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
                     const summaryBody = rawDesc.length > 40
                         ? rawDesc
-                        : `${feedMeta.sourceName} report covering ${TEAMS[teamKey].name} (${title}). Open the article link or read the full dispatch in MatchPulse.`;
+                        : `${feedMeta.sourceName} report covering ${TEAMS[teamKey].name} (${title}).`;
 
                     items.push({
                         id: `rss-${feedMeta.sourceName.toLowerCase().replace(/\W+/g, '')}-${teamKey}-${idx}-${title.slice(0, 18).replace(/\W+/g, '')}`,
                         team: teamKey,
                         comp: feedMeta.comp,
-                        tag: `${feedMeta.sourceName.toUpperCase()} • ${TEAMS[teamKey].short}`,
+                        category: cls.category,
+                        urgent: cls.urgent,
+                        tag: `${cls.urgent ? 'URGENT • ' : ''}${feedMeta.sourceName.toUpperCase()} • ${TEAMS[teamKey].short}`,
                         source: feedMeta.sourceName,
                         title,
                         body: summaryBody,
                         fullText: `${summaryBody}\n\nSource outlet: ${feedMeta.sourceName} • Team focus: ${TEAMS[teamKey].name} • Published: ${dateLabel}.`,
                         date: dateLabel,
+                        publishedMs: pubMs,
                         image: imgUrl,
                         link: linkHref
                     });
@@ -1556,28 +1595,68 @@
             return items;
         }
 
-        async function syncLiveNewsFromAPI() {
-            const collected = [];
+        async function syncLiveNewsFromAPI(force = false) {
+            const nowMs = Date.now();
+            const shouldSyncGeneral = force || !lastGeneralNewsSyncMs || (nowMs - lastGeneralNewsSyncMs >= TWO_HOURS_MS);
+            const shouldSyncRumors = force || !lastRumorsNewsSyncMs || (nowMs - lastRumorsNewsSyncMs >= ONE_HOUR_MS);
 
+            if (!shouldSyncGeneral && !shouldSyncRumors) return;
+
+            const collected = [];
             await Promise.all(MULTI_OUTLET_NEWS_FEEDS.map(async feed => {
                 try {
                     const xmlText = await proxyFetchText(feed.url);
                     const parsed = parseRssXmlItems(xmlText, feed);
-                    collected.push(...parsed);
+                    parsed.forEach(item => {
+                        if (item.category === 'rumor' && shouldSyncRumors) collected.push(item);
+                        if (item.category !== 'rumor' && shouldSyncGeneral) collected.push(item);
+                    });
                 } catch {}
             }));
 
-            const seenTitles = new Set();
-            const merged = [...collected, ...INITIAL_EDITORIAL_STORIES].filter(item => {
-                const key = item.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-                if (!key || seenTitles.has(key)) return false;
-                seenTitles.add(key);
-                return true;
+            if (shouldSyncGeneral) lastGeneralNewsSyncMs = nowMs;
+            if (shouldSyncRumors) lastRumorsNewsSyncMs = nowMs;
+
+            const existingByKey = new Map();
+            NEWS_ITEMS.forEach(n => {
+                const k = n.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+                if (k) existingByKey.set(k, n);
             });
 
-            NEWS_ITEMS = merged.slice(0, 24);
-            WIRE_ITEMS = NEWS_ITEMS.map(n => `[${n.source || 'News'}] ${TEAMS[n.team].short}: ${n.title}`);
-            wireIndex = 0;
+            const incomingByKey = new Map();
+            [...collected, ...INITIAL_EDITORIAL_STORIES].forEach(item => {
+                const k = item.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+                if (!k) return;
+                if (shouldSyncRumors || item.category !== 'rumor') {
+                    if (shouldSyncGeneral || item.category === 'rumor') {
+                        incomingByKey.set(k, item);
+                    }
+                }
+            });
+
+            const nextList = [];
+            const seenKeys = new Set();
+
+            // Keep existing items in place unless they are urgent new items or expired
+            NEWS_ITEMS.forEach(item => {
+                const k = item.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+                if (!k || seenKeys.has(k)) return;
+                const fresh = incomingByKey.get(k);
+                seenKeys.add(k);
+                nextList.push(fresh || item);
+            });
+
+            // Append newly discovered items smoothly (urgent ones near top, others at end so feed doesn't jump wildly)
+            incomingByKey.forEach((item, k) => {
+                if (seenKeys.has(k)) return;
+                seenKeys.add(k);
+                if (item.urgent) nextList.unshift(item);
+                else nextList.push(item);
+            });
+
+            NEWS_ITEMS = nextList.slice(0, 28);
+            WIRE_ITEMS = NEWS_ITEMS.map(n => `${n.urgent ? '⚡ ' : ''}[${n.source || 'News'}] ${TEAMS[n.team].short}: ${n.title}`);
+            if (wireIndex >= WIRE_ITEMS.length) wireIndex = 0;
             renderWire();
         }
 
@@ -1589,7 +1668,7 @@
                 await Promise.allSettled([
                     syncLiveScoresFromAPI(),
                     syncDayFixturesAcrossCompetitions(),
-                    syncLiveNewsFromAPI(),
+                    syncLiveNewsFromAPI(manual),
                     syncTeamFullData('mu'),
                     syncTeamFullData('rm'),
                     syncTeamFullData('tw'),
@@ -1610,7 +1689,9 @@
             }
             isSyncing = false;
             renderHeaderApiStatus();
-            renderActiveView();
+            if (!activeArticleId && !isUserActivelyTypingSearch()) {
+                renderActiveView();
+            }
         }
 
         /* ============================================================================
@@ -1675,6 +1756,12 @@
             if (ratingNum >= 7.0) return 'bg-emerald-600/90 text-white shadow-sm';
             if (ratingNum >= 5.0) return 'bg-amber-400 text-[#0d1015] shadow-sm';
             return 'bg-rose-500/90 text-white shadow-sm';
+        }
+
+        function parseStatNum(val) {
+            if (val === undefined || val === null) return NaN;
+            const n = parseFloat(String(val).replace(/[^0-9.-]/g, ''));
+            return isNaN(n) ? NaN : n;
         }
 
         function computePlayerRatingFromStats(athleteEntry, posAbbrev = '', playerEvents = {}) {
@@ -1848,58 +1935,6 @@
                 });
             }
 
-            if (!lineups.length && Array.isArray(sum.boxscore && sum.boxscore.players)) {
-                sum.boxscore.players.forEach(bp => {
-                    const clubName = (bp.team && (bp.team.shortDisplayName || bp.team.displayName || bp.team.abbreviation)) || 'Team';
-                    const formation = bp.formation || '';
-                    const starters = [];
-                    const bench = [];
-                    (bp.statistics || []).forEach(grp => {
-                        const isSubGroup = /sub|bench/i.test(grp.name || grp.type || grp.text || '');
-                        (grp.athletes || []).forEach(a => {
-                            const displayName = (a.athlete && a.athlete.displayName) || 'Player';
-                            const shortName = (a.athlete && a.athlete.shortName) || displayName;
-                            const pos = (a.position && a.position.abbreviation) || (a.athlete && a.athlete.position && a.athlete.position.abbreviation) || '';
-                            const flags = eventFlags.get(displayName.toLowerCase()) || eventFlags.get(shortName.toLowerCase()) || {};
-                            const ratingObj = computePlayerRatingFromStats({
-                                ...a,
-                                labels: grp.labels || a.labels || []
-                            }, pos, flags);
-                            const item = buildStarterItem(a.jersey, shortName, pos, ratingObj, { ...flags, subbed: flags.subbed || isSubGroup });
-                            const label = `${item.jersey ? `#${item.jersey} ` : ''}${item.name}`;
-                            if (a.starter || !isSubGroup) starters.push(item);
-                            else bench.push(label);
-                        });
-                    });
-                    if (starters.length || bench.length) {
-                        lineups.push({ clubName, formation, starters, bench });
-                    }
-                });
-            }
-
-            if (!lineups.length && Array.isArray(sum.lineups)) {
-                sum.lineups.forEach(lu => {
-                    const clubName = (lu.team && (lu.team.shortDisplayName || lu.team.displayName || lu.team.abbreviation)) || 'Team';
-                    const formation = lu.formation || '';
-                    const starters = (lu.starters || lu.players || []).map(p => {
-                        const ath = p.athlete || p;
-                        const name = ath.shortName || ath.displayName || 'Player';
-                        const pos = (p.position && p.position.abbreviation) || '';
-                        const flags = eventFlags.get(name.toLowerCase()) || {};
-                        const ratingObj = computePlayerRatingFromStats(p, pos, flags);
-                        return buildStarterItem(p.jersey, name, pos, ratingObj, flags);
-                    });
-                    const bench = (lu.substitutes || lu.bench || []).map(p => {
-                        const ath = p.athlete || p;
-                        const name = ath.shortName || ath.displayName || 'Player';
-                        return p.jersey ? `#${p.jersey} ${name}` : name;
-                    });
-                    if (starters.length || bench.length) {
-                        lineups.push({ clubName, formation, starters, bench });
-                    }
-                });
-            }
-
             return lineups;
         }
 
@@ -1946,7 +1981,6 @@
                         </div>
                         ${lu.formation ? `<span class="px-2 py-0.5 rounded bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-emerald-300 shrink-0">${lu.formation}</span>` : `<span class="text-[10px] text-[#8b949e] shrink-0">XI (${lu.starters.length})</span>`}
                     </div>
-
                     ${pitchRows.length ? `
                         <div class="pitch-surface rounded-xl p-2.5 space-y-3 relative overflow-hidden">
                             ${pitchRows.map(row => `
@@ -1960,26 +1994,19 @@
                                                     <circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H4v-1z"/>
                                                 </svg>
                                             </div>
-
                                             ${pl.rating ? `
                                                 <div class="-mt-1.5 z-10 inline-flex items-center gap-0.5">
-                                                    <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black tabular-nums leading-none ${getRatingBadgeStyle(pl.ratingNum)}">
-                                                        ${pl.rating}
-                                                    </span>
+                                                    <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black tabular-nums leading-none ${getRatingBadgeStyle(pl.ratingNum)}">${pl.rating}</span>
                                                     ${pl.goals > 0 ? `<span class="px-1 py-0.5 rounded bg-black/75 text-[8px] font-extrabold text-emerald-300 leading-none">⚽${pl.goals > 1 ? pl.goals : ''}</span>` : ''}
                                                 </div>
                                             ` : ''}
-
-                                            <span class="mt-1 px-1.5 py-0.5 rounded bg-black/65 text-[9px] font-bold text-white truncate max-w-full leading-tight">
-                                                ${pl.jersey ? `${pl.jersey} ` : ''}${pl.name}
-                                            </span>
+                                            <span class="mt-1 px-1.5 py-0.5 rounded bg-black/65 text-[9px] font-bold text-white truncate max-w-full leading-tight">${pl.jersey ? `${pl.jersey} ` : ''}${pl.name}</span>
                                         </div>
                                     `).join('')}
                                 </div>
                             `).join('')}
                         </div>
                     ` : ''}
-
                     <div class="pt-1 border-t border-[#262c36] space-y-1">
                         <p class="text-[10px] font-bold uppercase text-[#8b949e]">Substitutes (${lu.bench.length})</p>
                         <p class="text-[11px] text-[#8b949e] leading-relaxed">${lu.bench.length ? lu.bench.join(' · ') : 'None listed'}</p>
@@ -1988,19 +2015,12 @@
             `;
         }
 
-        function parseStatNum(val) {
-            if (val === undefined || val === null) return NaN;
-            const n = parseFloat(String(val).replace(/[^0-9.-]/g, ''));
-            return isNaN(n) ? NaN : n;
-        }
-
         function buildComparableTeamsForStats(sum, comps) {
             const boxTeams = (sum.boxscore && sum.boxscore.teams) || [];
             if (Array.isArray(boxTeams) && boxTeams.length >= 2) {
                 const hasAny = (boxTeams[0].statistics && boxTeams[0].statistics.length) || (boxTeams[1].statistics && boxTeams[1].statistics.length);
                 if (hasAny) return boxTeams;
             }
-
             if (Array.isArray(comps) && comps.length >= 2) {
                 const compStats = comps.map(c => ({
                     team: c.team || {},
@@ -2010,27 +2030,6 @@
                     return compStats;
                 }
             }
-
-            const boxPlayers = (sum.boxscore && sum.boxscore.players) || [];
-            if (Array.isArray(boxPlayers) && boxPlayers.length >= 2) {
-                return boxPlayers.slice(0, 2).map(bp => {
-                    const totalsMap = new Map();
-                    (bp.statistics || []).forEach(grp => {
-                        const labels = grp.labels || [];
-                        (grp.totals || []).forEach((totVal, idx) => {
-                            const lbl = labels[idx];
-                            if (lbl && totVal !== undefined && totVal !== null && totVal !== '') {
-                                totalsMap.set(lbl, { name: lbl, label: lbl, displayValue: String(totVal) });
-                            }
-                        });
-                    });
-                    return {
-                        team: bp.team || {},
-                        statistics: Array.from(totalsMap.values())
-                    };
-                });
-            }
-
             return [];
         }
 
@@ -2044,7 +2043,6 @@
             const rightLogo = (rightTeam.team && rightTeam.team.logo) || '';
             const leftAbbr = (leftTeam.team && (leftTeam.team.abbreviation || leftTeam.team.shortDisplayName)) || 'HOME';
             const rightAbbr = (rightTeam.team && (rightTeam.team.abbreviation || rightTeam.team.shortDisplayName)) || 'AWAY';
-
             const leftStats = Array.isArray(leftTeam.statistics) ? leftTeam.statistics : [];
             const rightStats = Array.isArray(rightTeam.statistics) ? rightTeam.statistics : [];
             if (!leftStats.length && !rightStats.length) return '';
@@ -2063,7 +2061,6 @@
 
             const pairs = [];
             const usedKeys = new Set();
-
             const findStat = (arr, regex) => arr.find(s => regex.test(s.name || '') || regex.test(s.label || ''));
 
             priorityOrder.forEach(p => {
@@ -2105,32 +2102,21 @@
                 const rv = parseStatNum(row.right);
                 let leftWins = false, rightWins = false;
                 if (!isNaN(lv) && !isNaN(rv) && lv !== rv) {
-                    if (row.lowerIsBetter) {
-                        leftWins = lv < rv;
-                        rightWins = rv < lv;
-                    } else {
-                        leftWins = lv > rv;
-                        rightWins = rv > lv;
-                    }
+                    if (row.lowerIsBetter) { leftWins = lv < rv; rightWins = rv < lv; }
+                    else { leftWins = lv > rv; rightWins = rv > lv; }
                 }
                 const pillCls = 'inline-flex items-center justify-center min-w-[2.1rem] px-2 py-0.5 rounded-full bg-sky-400 text-[#0d1015] font-extrabold text-[11px] tabular-nums shadow-sm';
                 const plainCls = 'inline-flex items-center justify-center min-w-[2.1rem] px-1 py-0.5 text-[#f0f6fc] font-semibold text-xs tabular-nums';
-
                 return `
                     <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-1.5 px-1">
-                        <div class="text-left">
-                            <span class="${leftWins ? pillCls : plainCls}">${row.left}</span>
-                        </div>
+                        <div class="text-left"><span class="${leftWins ? pillCls : plainCls}">${row.left}</span></div>
                         <div class="text-center text-xs font-medium text-[#c9d1d9] px-1">${row.label}</div>
-                        <div class="text-right">
-                            <span class="${rightWins ? pillCls : plainCls}">${row.right}</span>
-                        </div>
+                        <div class="text-right"><span class="${rightWins ? pillCls : plainCls}">${row.right}</span></div>
                     </div>
                 `;
             };
 
             const syncBadgeText = (!modalAutoRefreshEnabled || isPaused) ? '15s paused' : `Live • ${modalCountdownSec}s`;
-
             return `
                 <div class="mp-nested rounded-2xl p-3 space-y-2.5 border border-sky-400/20">
                     <div class="flex items-center justify-between gap-2 pb-1">
@@ -2148,9 +2134,7 @@
                             ${rightLogo ? `<img src="${rightLogo}" alt="${rightAbbr}" class="w-5 h-5 object-contain" />` : ''}
                         </div>
                     </div>
-                    <div class="space-y-0.5">
-                        ${primaryPairs.map(renderRow).join('')}
-                    </div>
+                    <div class="space-y-0.5">${primaryPairs.map(renderRow).join('')}</div>
                     ${remainingPairs.length ? `
                         <div id="modalExtraStatsRows" class="${modalStatsExpanded ? '' : 'hidden'} space-y-0.5 border-t border-[#262c36]/60 pt-1">
                             ${remainingPairs.map(renderRow).join('')}
@@ -2165,19 +2149,10 @@
 
         function classifyBookingCard(ev) {
             const typeText = [
-                ev.type && ev.type.text,
-                ev.type && ev.type.id,
-                ev.text,
-                ev.shortText,
-                ev.detail
+                ev.type && ev.type.text, ev.type && ev.type.id, ev.text, ev.shortText, ev.detail
             ].filter(Boolean).join(' ').toLowerCase();
-
-            if (/red card|sending off|second yellow|yellow.*red|red.*yellow/.test(typeText)) {
-                return 'red';
-            }
-            if (/yellow card|caution|booking/.test(typeText)) {
-                return 'yellow';
-            }
+            if (/red card|sending off|second yellow|yellow.*red|red.*yellow/.test(typeText)) return 'red';
+            if (/yellow card|caution|booking/.test(typeText)) return 'yellow';
             return null;
         }
 
@@ -2186,122 +2161,71 @@
                 ...(Array.isArray(sum.keyEvents) ? sum.keyEvents : []),
                 ...(Array.isArray(sum.plays) ? sum.plays : [])
             ];
-
             const seen = new Set();
             const cards = [];
-
             rawEvents.forEach((ev, idx) => {
                 const cardColor = classifyBookingCard(ev);
                 if (!cardColor) return;
-
                 const minute = (ev.clock && ev.clock.displayValue) || ev.minute || '';
                 const teamId = ev.team && ev.team.id ? String(ev.team.id) : '';
                 const compMatch = Array.isArray(comps)
                     ? comps.find(c => (c.team && String(c.team.id) === teamId) || (c.id && String(c.id) === teamId))
                     : null;
                 const teamAbbr = (compMatch && compMatch.team && (compMatch.team.abbreviation || compMatch.team.shortDisplayName))
-                    || (ev.team && (ev.team.abbreviation || ev.team.shortDisplayName))
-                    || '';
-
+                    || (ev.team && (ev.team.abbreviation || ev.team.shortDisplayName)) || '';
                 const athleteName = (ev.participants && ev.participants[0] && ev.participants[0].athlete && (ev.participants[0].athlete.shortName || ev.participants[0].athlete.displayName))
-                    || (ev.athlete && (ev.athlete.shortName || ev.athlete.displayName))
-                    || '';
-
+                    || (ev.athlete && (ev.athlete.shortName || ev.athlete.displayName)) || '';
                 const summaryText = athleteName || ev.shortText || ev.text || 'Booked player';
                 const dedupKey = `${cardColor}|${minute}|${teamAbbr}|${summaryText}`.toLowerCase();
                 if (seen.has(dedupKey)) return;
                 seen.add(dedupKey);
-
                 cards.push({
                     id: ev.id || `card-${idx}`,
                     color: cardColor,
                     minute: minute ? (minute.endsWith("'") ? minute : `${minute}'`) : '',
                     teamAbbr,
-                    player: summaryText,
-                    detail: ev.shortText || ev.text || ''
+                    player: summaryText
                 });
             });
-
             return cards;
         }
 
         function renderBookingsSection(sum, comps) {
             const cards = extractBookingsFromSummary(sum, comps);
             const statTeams = buildComparableTeamsForStats(sum, comps);
-
             const leftComp = (statTeams[0] && statTeams[0].team) || (comps && comps[0] && comps[0].team) || {};
             const rightComp = (statTeams[1] && statTeams[1].team) || (comps && comps[1] && comps[1].team) || {};
             const leftAbbr = leftComp.abbreviation || leftComp.shortDisplayName || 'HOME';
             const rightAbbr = rightComp.abbreviation || rightComp.shortDisplayName || 'AWAY';
             const leftLogo = leftComp.logo || '';
             const rightLogo = rightComp.logo || '';
-
-            let leftYellow = 0, rightYellow = 0, leftRed = 0, rightRed = 0;
-            if (statTeams.length >= 2) {
-                const lStats = statTeams[0].statistics || [];
-                const rStats = statTeams[1].statistics || [];
-                const findNum = (arr, re) => {
-                    const found = arr.find(s => re.test(s.name || '') || re.test(s.label || ''));
-                    return found ? (parseStatNum(found.displayValue) || 0) : 0;
-                };
-                leftYellow = findNum(lStats, /yellowCards|yellow/i);
-                rightYellow = findNum(rStats, /yellowCards|yellow/i);
-                leftRed = findNum(lStats, /redCards|red/i);
-                rightRed = findNum(rStats, /redCards|red/i);
-            }
-
             const leftCards = cards.filter(c => c.teamAbbr && c.teamAbbr.toLowerCase() === leftAbbr.toLowerCase());
             const rightCards = cards.filter(c => c.teamAbbr && c.teamAbbr.toLowerCase() === rightAbbr.toLowerCase());
 
-            const renderTeamColumn = (abbr, logo, teamCards, yCount, rCount, alignRight = false) => {
-                const showYellow = teamCards.filter(c => c.color === 'yellow').length || yCount;
-                const showRed = teamCards.filter(c => c.color === 'red').length || rCount;
-                const total = showYellow + showRed;
-
-                return `
-                    <div class="space-y-1.5 min-w-0 ${alignRight ? 'text-right' : 'text-left'}">
-                        <div class="flex items-center justify-between gap-1.5 pb-1 border-b border-[#262c36] ${alignRight ? 'flex-row-reverse' : ''}">
-                            <div class="flex items-center gap-1.5 min-w-0 ${alignRight ? 'flex-row-reverse' : ''}">
-                                ${logo ? `<img src="${logo}" alt="${abbr}" class="w-4 h-4 object-contain shrink-0" />` : ''}
-                                <span class="text-[11px] font-extrabold text-[#f0f6fc] truncate">${abbr}</span>
-                            </div>
-                            <div class="flex items-center gap-1 text-[10px] font-bold tabular-nums shrink-0">
-                                <span class="inline-flex items-center gap-0.5 text-amber-300">
-                                    <span class="w-2 h-2.5 rounded-[1px] bg-amber-400 inline-block"></span>${showYellow}
-                                </span>
-                                <span class="inline-flex items-center gap-0.5 text-red-300">
-                                    <span class="w-2 h-2.5 rounded-[1px] bg-red-500 inline-block"></span>${showRed}
-                                </span>
-                            </div>
+            const renderCol = (abbr, logo, teamCards, alignRight) => `
+                <div class="space-y-1.5 min-w-0 ${alignRight ? 'text-right' : 'text-left'}">
+                    <div class="flex items-center justify-between gap-1.5 pb-1 border-b border-[#262c36] ${alignRight ? 'flex-row-reverse' : ''}">
+                        <div class="flex items-center gap-1.5 min-w-0 ${alignRight ? 'flex-row-reverse' : ''}">
+                            ${logo ? `<img src="${logo}" alt="${abbr}" class="w-4 h-4 object-contain shrink-0" />` : ''}
+                            <span class="text-[11px] font-extrabold text-[#f0f6fc] truncate">${abbr}</span>
                         </div>
-
-                        ${teamCards.length ? `
-                            <div class="space-y-1">
-                                ${teamCards.map(c => `
-                                    <div class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg bg-[#161b22]/80 border border-[#262c36]/60 text-[11px] ${alignRight ? 'flex-row-reverse' : ''}">
-                                        <div class="flex items-center gap-1.5 min-w-0 ${alignRight ? 'flex-row-reverse' : ''}">
-                                            <span class="w-2 h-3 rounded-[1px] shrink-0 ${c.color === 'red' ? 'bg-red-500' : 'bg-amber-400'}"></span>
-                                            <span class="font-semibold text-[#f0f6fc] truncate">${c.player}</span>
-                                        </div>
-                                        <span class="text-[10px] font-extrabold tabular-nums shrink-0 ${c.color === 'red' ? 'text-red-400' : 'text-amber-300'}">${c.minute || ''}</span>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        ` : `
-                            <p class="text-[10px] text-[#8b949e] py-1">
-                                ${total > 0 ? `${total} card${total > 1 ? 's' : ''} (no names yet)` : 'No cards'}
-                            </p>
-                        `}
+                        <span class="text-[10px] font-bold text-[#8b949e] tabular-nums">${teamCards.length}</span>
                     </div>
-                `;
-            };
+                    ${teamCards.length ? `<div class="space-y-1">${teamCards.map(c => `
+                        <div class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg bg-[#161b22]/80 border border-[#262c36]/60 text-[11px] ${alignRight ? 'flex-row-reverse' : ''}">
+                            <span class="font-semibold text-[#f0f6fc] truncate">${c.player}</span>
+                            <span class="text-[10px] font-extrabold tabular-nums shrink-0 ${c.color === 'red' ? 'text-red-400' : 'text-amber-300'}">${c.minute || ''}</span>
+                        </div>
+                    `).join('')}</div>` : `<p class="text-[10px] text-[#8b949e] py-1">No cards</p>`}
+                </div>
+            `;
 
             return `
                 <div class="mp-nested rounded-2xl p-3 space-y-2 border border-[#262c36]">
                     <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#f0f6fc]">Bookings</h3>
                     <div class="grid grid-cols-2 gap-3 items-start">
-                        ${renderTeamColumn(leftAbbr, leftLogo, leftCards, leftYellow, leftRed, false)}
-                        ${renderTeamColumn(rightAbbr, rightLogo, rightCards, rightYellow, rightRed, true)}
+                        ${renderCol(leftAbbr, leftLogo, leftCards, false)}
+                        ${renderCol(rightAbbr, rightLogo, rightCards, true)}
                     </div>
                 </div>
             `;
@@ -2358,7 +2282,7 @@
                 body.innerHTML = `
                     <div class="mp-nested rounded-xl p-3 text-center space-y-1">
                         <p class="text-xs font-extrabold text-[#f0f6fc]">${fallbackTitle}</p>
-                        <p class="text-[11px] text-[#8b949e]">No matching ESPN match sheet found yet for this specific fixture. Lineups & box score will appear once ESPN publishes this tie.</p>
+                        <p class="text-[11px] text-[#8b949e]">No matching ESPN match sheet found yet for this specific fixture.</p>
                     </div>
                     ${renderInjuriesSection()}
                 `;
@@ -2367,43 +2291,11 @@
 
             try {
                 const cfg = TEAMS[teamKey] ? ESPN_CONFIG[teamKey] : { sport: sportOverride || 'soccer', league: leagueOverride || 'eng.1' };
-                const summaryUrls = [
-                    `https://site.api.espn.com/apis/site/v2/sports/${cfg.sport}/${cfg.league}/summary?event=${resolvedId}`,
-                    ...(cfg.sport === 'soccer' && cfg.league !== 'esp.copa_del_rey'
-                        ? [`https://site.api.espn.com/apis/site/v2/sports/soccer/esp.copa_del_rey/summary?event=${resolvedId}`]
-                        : [])
-                ];
-
-                let sum = null;
-                for (const sUrl of summaryUrls) {
-                    try {
-                        const candidate = await espnFetch(sUrl);
-                        if (candidate && (candidate.header || candidate.rosters || candidate.boxscore)) {
-                            sum = candidate;
-                            break;
-                        }
-                    } catch {}
-                }
-                if (!sum) throw new Error('Summary unavailable');
-
+                const sum = await espnFetch(`https://site.api.espn.com/apis/site/v2/sports/${cfg.sport}/${cfg.league}/summary?event=${resolvedId}`);
                 const headerComp = sum.header && sum.header.competitions && sum.header.competitions[0];
                 const comps = headerComp ? headerComp.competitors : [];
-                const compNamesStr = comps.map(c => `${(c.team && c.team.displayName) || ''} ${(c.team && c.team.shortDisplayName) || ''} ${(c.team && c.team.abbreviation) || ''}`).join(' ');
-
-                if (fallbackTitle && normalizeTeamTokens(fallbackTitle).length && !eventMatchesOpponent(compNamesStr, fallbackTitle)) {
-                    body.innerHTML = `
-                        <div class="mp-nested rounded-xl p-3 text-center space-y-1">
-                            <p class="text-xs font-extrabold text-[#f0f6fc]">${fallbackTitle}</p>
-                            <p class="text-[11px] text-[#8b949e]">ESPN's event feed did not return this exact opponent matchup yet.${t ? ` Showing ${t.short} squad injuries & fitness instead.` : ''}</p>
-                        </div>
-                        ${renderInjuriesSection()}
-                    `;
-                    return;
-                }
-
                 const statusTxt = (headerComp && headerComp.status && headerComp.status.type && headerComp.status.type.detail) || 'Match Summary';
                 const venue = (sum.gameInfo && sum.gameInfo.venue && sum.gameInfo.venue.fullName) || 'Venue TBD';
-                const leaders = sum.leaders || [];
                 const lineups = extractLineupsFromSummary(sum);
                 if (t) recordActiveLineupPlayers(teamKey, lineups);
 
@@ -2415,38 +2307,19 @@
                         </div>
                         <p class="text-[11px] text-[#8b949e]">${venue}</p>
                     </div>
-
                     ${renderFotMobMatchStats(sum, comps)}
                     ${renderBookingsSection(sum, comps)}
-
                     ${lineups.length ? `
                         <div class="space-y-2">
                             <p class="text-[10px] font-bold uppercase text-emerald-400">Pitch Lineups & Substitutes</p>
                             ${lineups.map(lu => renderPitchLineupCard(lu)).join('')}
                         </div>
-                    ` : `
-                        <div class="mp-nested rounded-xl p-2.5 text-[11px] text-[#8b949e]">
-                            <strong class="text-[#f0f6fc]">Starting XI / Substitutes:</strong> Not published yet by ESPN for this fixture.
-                        </div>
-                    `}
-
-                    ${leaders.length ? `
-                        <div class="space-y-1.5">
-                            <p class="text-[10px] font-bold uppercase text-[#8b949e]">Top Performers</p>
-                            ${leaders.slice(0, 2).map(l => `
-                                <div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2">
-                                    <span class="font-bold text-[#f0f6fc]">${(l.team && l.team.abbreviation) || ''}</span>
-                                    <span class="text-[11px] text-[#8b949e] truncate">${(l.leaders && l.leaders[0] && l.leaders[0].leaders && l.leaders[0].leaders[0] && l.leaders[0].leaders[0].athlete && l.leaders[0].leaders[0].athlete.displayName) || '—'} · ${(l.leaders && l.leaders[0] && l.leaders[0].leaders && l.leaders[0].leaders[0] && l.leaders[0].leaders[0].displayValue) || ''}</span>
-                                </div>
-                            `).join('')}
-                        </div>
                     ` : ''}
-
                     ${renderInjuriesSection()}
                 `;
             } catch {
                 body.innerHTML = `
-                    <div class="mp-nested rounded-xl p-3 text-center text-amber-300">Unable to load live summary for this event right now.</div>
+                    <div class="mp-nested rounded-xl p-3 text-center text-amber-300">Unable to load live summary right now.</div>
                     ${renderInjuriesSection()}
                 `;
             }
@@ -2460,12 +2333,11 @@
         }
 
         /* ============================================================================
-         * 8. RENDERERS (LIVE MATCHES STAY ON FRONT PAGE UNTIL FINISHED)
+         * 8. RENDERERS
          * ============================================================================ */
         function getActiveLiveMatches() {
             const items = [];
             const seen = new Set();
-
             liveGames.forEach(g => {
                 if (g.isFinished) return;
                 const t = TEAMS[g.teamKey];
@@ -2484,7 +2356,6 @@
                     iso: ''
                 });
             });
-
             return items;
         }
 
@@ -2496,7 +2367,6 @@
         function renderCurrentMatchesFrontPage() {
             const liveNow = getActiveLiveMatches();
             if (!liveNow.length) return '';
-
             return `
                 <section class="mp-card rounded-2xl p-3 border border-emerald-500/40 space-y-2 min-w-0">
                     <button type="button" onclick="toggleLiveNowCollapsed()" class="w-full flex items-center justify-between gap-2 text-left">
@@ -2533,13 +2403,11 @@
         function getUpcomingGamesList() {
             const items = [];
             const seen = new Set();
-
             const makeDedupKey = (teamKey, opp, iso) => {
                 const tokens = normalizeTeamTokens(opp).sort().join('-');
                 const dayKey = iso ? new Date(iso).toISOString().slice(0, 10) : 'tbd';
                 return `${teamKey}|${tokens}|${dayKey}`;
             };
-
             ['rm', 'tw', 'mu'].forEach(key => {
                 const t = TEAMS[key];
                 const candidates = [
@@ -2551,14 +2419,12 @@
                     const k = makeDedupKey(key, c.opp, c.iso);
                     if (seen.has(k)) return;
                     seen.add(k);
-                    const ts = new Date(c.iso).getTime();
                     items.push({
                         teamKey: key, short: t.short, badgeClass: t.badgeClass, accentText: t.accentText,
-                        id: c.id, comp: c.comp, opp: c.opp, when: c.when, iso: c.iso, ts
+                        id: c.id, comp: c.comp, opp: c.opp, when: c.when, iso: c.iso, ts: new Date(c.iso).getTime()
                     });
                 });
             });
-
             items.sort((a, b) => a.ts - b.ts);
             return items;
         }
@@ -2588,7 +2454,7 @@
                             <button onclick="setUpcomingSlide(upcomingSlideIdx + 1)" aria-label="Next upcoming game" class="px-2 py-0.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-[#f0f6fc]">Next ›</button>
                         </div>
                     </div>
-                    <div class="overflow-hidden w-full min-w-0" ontouchstart="onUpcomingTouchStart(event)" ontouchend="onUpcomingTouchEnd(event)">
+                    <div class="overflow-hidden w-full min-w-0">
                         <div class="carousel-track" style="transform: translateX(-${upcomingSlideIdx * 100}%);">
                             ${list.map((g, idx) => `
                                 <div class="carousel-slide">
@@ -2614,15 +2480,6 @@
                     </div>
                 </section>
             `;
-        }
-
-        let upTouchX = 0;
-        function onUpcomingTouchStart(e) { upTouchX = e.changedTouches[0].screenX; }
-        function onUpcomingTouchEnd(e) {
-            const dx = e.changedTouches[0].screenX - upTouchX;
-            if (Math.abs(dx) < 35) return;
-            if (dx < 0) setUpcomingSlide(upcomingSlideIdx + 1);
-            if (dx > 0) setUpcomingSlide(upcomingSlideIdx - 1);
         }
 
         function renderHeaderApiStatus() {
@@ -2686,15 +2543,9 @@
             const topFiveSet = new Set(topFive);
             const hlIndex = list.findIndex(r => isHighlightedClubRow(r, preferredKey));
             if (hlIndex >= 0 && !topFiveSet.has(list[hlIndex])) {
-                return {
-                    rowsToShow: [...topFive, list[hlIndex]],
-                    hasGapBeforeHl: hlIndex > 5
-                };
+                return { rowsToShow: [...topFive, list[hlIndex]], hasGapBeforeHl: hlIndex > 5 };
             }
-            return {
-                rowsToShow: topFive,
-                hasGapBeforeHl: false
-            };
+            return { rowsToShow: topFive, hasGapBeforeHl: false };
         }
 
         function renderFixedTableHTML(rows, opts = {}) {
@@ -2789,9 +2640,6 @@
             </button>`).join('');
         }
 
-        /* ============================================================================
-         * LIVE DAY TAB (COLLAPSIBLE COMPETITION SECTIONS, NO LOWER ENGLISH LEAGUES)
-         * ============================================================================ */
         function setLiveDayFilter(compId) { activeLiveDayFilter = compId; renderActiveView(); }
         function setLiveDayStatusFilter(st) { liveDayStatusFilter = st; renderActiveView(); }
         function toggleDayCompCollapse(compId) {
@@ -2845,7 +2693,6 @@
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1c222b] border border-[#262c36] text-emerald-300">${isCollapsed ? 'Open ▼' : 'Close ▲'}</span>
                             </div>
                         </button>
-
                         ${isCollapsed ? '' : (filteredList.length ? `
                             <div class="space-y-2">
                                 ${filteredList.map(m => {
@@ -2854,7 +2701,6 @@
                                         : m.bucket === 'ft'
                                             ? 'bg-[#1c222b] text-[#c9d1d9] border border-[#262c36]'
                                             : 'bg-sky-500/15 text-sky-300 border border-sky-400/30';
-
                                     const scoreBox = (m.bucket === 'live' || m.bucket === 'ft')
                                         ? `<div class="flex flex-col items-center justify-center gap-1 shrink-0 tabular-nums">
                                                 <span class="w-6 h-6 rounded-md bg-[#161b22] border border-[#262c36] flex items-center justify-center text-xs font-black text-[#f0f6fc]">${m.homeScore || '0'}</span>
@@ -2863,16 +2709,13 @@
                                         : `<div class="shrink-0 text-right">
                                                 <span class="px-2 py-1 rounded-lg bg-[#161b22] border border-[#262c36] text-[10px] font-bold text-sky-300 tabular-nums">${m.statusText}</span>
                                            </div>`;
-
                                     return `
                                         <button type="button" onclick="openMatchModal('', '${m.id}', '${m.homeName} vs ${m.awayName}', false, false, '${m.sport}', '${m.league}')" class="w-full text-left mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2.5 hover:border-emerald-400/40 transition active:scale-[0.99]">
                                             <div class="min-w-0 flex-1 space-y-1.5">
-                                                <div class="flex items-center justify-between gap-2">
-                                                    <div class="flex items-center gap-2 min-w-0">
-                                                        ${m.homeLogo ? `<img src="${m.homeLogo}" alt="${m.homeAbbr}" class="w-4 h-4 object-contain shrink-0" />` : `<span class="w-4 h-4 rounded-full bg-[#1c222b] text-[8px] font-bold flex items-center justify-center shrink-0">${m.homeAbbr.slice(0,2)}</span>`}
-                                                        <span class="text-xs font-bold text-[#f0f6fc] truncate">${m.homeName}</span>
-                                                        ${m.isTracked ? `<span class="px-1.5 py-0.2 rounded text-[8px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/40">TRACKED</span>` : ''}
-                                                    </div>
+                                                <div class="flex items-center gap-2 min-w-0">
+                                                    ${m.homeLogo ? `<img src="${m.homeLogo}" alt="${m.homeAbbr}" class="w-4 h-4 object-contain shrink-0" />` : `<span class="w-4 h-4 rounded-full bg-[#1c222b] text-[8px] font-bold flex items-center justify-center shrink-0">${m.homeAbbr.slice(0,2)}</span>`}
+                                                    <span class="text-xs font-bold text-[#f0f6fc] truncate">${m.homeName}</span>
+                                                    ${m.isTracked ? `<span class="px-1.5 py-0.2 rounded text-[8px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/40">TRACKED</span>` : ''}
                                                 </div>
                                                 <div class="flex items-center gap-2 min-w-0">
                                                     ${m.awayLogo ? `<img src="${m.awayLogo}" alt="${m.awayAbbr}" class="w-4 h-4 object-contain shrink-0" />` : `<span class="w-4 h-4 rounded-full bg-[#1c222b] text-[8px] font-bold flex items-center justify-center shrink-0">${m.awayAbbr.slice(0,2)}</span>`}
@@ -2907,16 +2750,13 @@
                             <button type="button" onclick="refreshAllLive(true)" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-emerald-300">↻ Sync</button>
                         </div>
                     </div>
-
-                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    <div class="flex flex-wrap gap-1.5">
                         ${statusPills.map(s => `<button type="button" onclick="setLiveDayStatusFilter('${s.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${liveDayStatusFilter === s.id ? 'bg-sky-400 text-[#0d1015]' : 'mp-pill-inactive'}">${s.label}</button>`).join('')}
                     </div>
-
-                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    <div class="flex flex-wrap gap-1.5">
                         ${compPills.map(p => `<button type="button" onclick="setLiveDayFilter('${p.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${activeLiveDayFilter === p.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${p.label}</button>`).join('')}
                     </div>
                 </section>
-
                 ${sectionsHtml}
             </div>`;
         }
@@ -2949,7 +2789,6 @@
                         </div>
                         <button type="button" onclick="refreshAllLive(true)" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-emerald-300 shrink-0">↻ Refresh</button>
                     </div>
-
                     ${slips.length ? `
                         <div class="space-y-2">
                             ${slips.map(slip => `
@@ -2985,8 +2824,8 @@
                         <h3 class="text-sm font-extrabold text-[#f0f6fc]">Pending Match Angles (bet365 / Betfred)</h3>
                         <span class="text-[10px] text-[#8b949e]">${visibleLegs.length} pending</span>
                     </div>
-                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                        ${filterPills.map(p => `<button type="button" onclick="setAccaFilter('${p.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${activeAccaFilter === p.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${p.label}</button>`).join('')}
+                    <div class="flex flex-wrap gap-1.5">
+                        ${filterPills.map(p => `<button type="button" onclick="setAccaFilter('${p.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap transition ${activeAccaFilter === p.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${p.label}</button>`).join('')}
                     </div>
                     <div class="space-y-2">
                         ${visibleLegs.length ? visibleLegs.map(item => `
@@ -3045,6 +2884,70 @@
             </article>`;
         }
 
+        function getFilteredNewsList() {
+            const q = newsSearchQuery.trim().toLowerCase();
+            const basePool = showReadNews
+                ? NEWS_ITEMS
+                : NEWS_ITEMS.filter(n => !readNewsIds.has(n.id));
+
+            return basePool.filter(n => {
+                const matchFilter = activeNewsFilter === 'all'
+                    ? true
+                    : activeNewsFilter === 'rumor'
+                        ? n.category === 'rumor'
+                        : ['mu', 'rm', 'tw'].includes(activeNewsFilter)
+                            ? n.team === activeNewsFilter
+                            : n.comp === activeNewsFilter;
+                const matchQuery = !q || `${n.title} ${n.body} ${n.tag} ${n.source || ''}`.toLowerCase().includes(q);
+                return matchFilter && matchQuery;
+            });
+        }
+
+        function renderNewsCardsHTML(filtered) {
+            const readCount = readNewsIds.size;
+            if (!filtered.length) {
+                return `<div class="mp-card rounded-2xl p-4 text-center space-y-2 text-xs text-[#8b949e]">
+                    <p>${readCount && !showReadNews ? 'All matching stories have been marked as read.' : 'No matching stories. Try clearing your search.'}</p>
+                    ${readCount && !showReadNews ? `<button type="button" onclick="toggleShowReadNews()" class="px-3 py-1 rounded-full bg-[#1c222b] border border-[#262c36] text-[11px] font-bold text-emerald-300">Show Read Stories (${readCount})</button>` : ''}
+                </div>`;
+            }
+            return filtered.map(item => {
+                const t = TEAMS[item.team] || TEAMS.mu;
+                const isRead = readNewsIds.has(item.id);
+                return `<article class="mp-card ${t.accentBorder} rounded-2xl p-3.5 space-y-2 ${isRead ? 'opacity-65' : ''}">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.badgeClass}">${t.short}</span>
+                            <span class="text-[10px] font-bold text-[#8b949e] truncate">${item.tag}</span>
+                        </div>
+                        <button type="button" onclick="toggleStoryReadStatus('${item.id}')" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 transition active:scale-95 ${isRead ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-[#1c222b] hover:bg-emerald-500/15 text-[#c9d1d9] hover:text-emerald-300 border border-[#262c36] hover:border-emerald-500/40'}">
+                            <span>${isRead ? '✓ Read' : '○ Mark Read'}</span>
+                        </button>
+                    </div>
+                    <h3 onclick="openArticleReader('${item.id}')" class="text-sm font-extrabold leading-snug cursor-pointer hover:text-emerald-400">${item.title}</h3>
+                    <p class="text-xs text-[#c9d1d9] leading-relaxed">${item.body}</p>
+                    <div class="flex items-center justify-between pt-2 border-t border-[#262c36] text-[10px] text-[#8b949e]">
+                        <span>${item.source || 'Outlet'} • ${item.date}</span>
+                        <div class="flex gap-3">
+                            <button onclick="openArticleReader('${item.id}')" class="font-bold text-emerald-400">Read story</button>
+                            <button onclick="switchTab('${item.team}')" class="font-bold ${t.accentText}">${t.short} Hub →</button>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        function updateNewsListDomInPlace() {
+            const container = document.getElementById('newsCardsContainer');
+            const counter = document.getElementById('newsFeedCountLabel');
+            if (!container) return false;
+            const filtered = getFilteredNewsList();
+            const readCount = readNewsIds.size;
+            container.innerHTML = renderNewsCardsHTML(filtered);
+            if (counter) counter.textContent = `(${filtered.length}${readCount ? ` • ${readCount} read` : ''})`;
+            return true;
+        }
+
         function renderAllTab() {
             const currentMatchesSection = renderCurrentMatchesFrontPage();
 
@@ -3060,20 +2963,10 @@
 
             const filterPills = [
                 { id: 'all', label: 'All' }, { id: 'mu', label: 'MUN' }, { id: 'rm', label: 'RMA' }, { id: 'tw', label: 'MIN' },
-                { id: 'pl', label: 'Football' }, { id: 'nba', label: 'NBA' }
+                { id: 'rumor', label: 'Rumors' }, { id: 'pl', label: 'Football' }, { id: 'nba', label: 'NBA' }
             ];
 
-            const q = newsSearchQuery.trim().toLowerCase();
-            const basePool = showReadNews
-                ? NEWS_ITEMS
-                : NEWS_ITEMS.filter(n => !readNewsIds.has(n.id));
-
-            const filtered = basePool.filter(n => {
-                const matchFilter = activeNewsFilter === 'all' ? true : ['mu', 'rm', 'tw'].includes(activeNewsFilter) ? n.team === activeNewsFilter : n.comp === activeNewsFilter;
-                const matchQuery = !q || `${n.title} ${n.body} ${n.tag} ${n.source || ''}`.toLowerCase().includes(q);
-                return matchFilter && matchQuery;
-            });
-
+            const filtered = getFilteredNewsList();
             const readCount = readNewsIds.size;
 
             return `<div class="space-y-3 min-w-0">
@@ -3097,7 +2990,7 @@
                     <div class="flex items-center justify-between gap-2 px-0.5">
                         <div class="flex items-center gap-1.5 min-w-0">
                             <h2 class="text-sm font-extrabold truncate">${showReadNews ? 'All News (Incl. Read)' : 'Latest News Feed'}</h2>
-                            <span class="text-[10px] text-[#8b949e] tabular-nums shrink-0">(${filtered.length}${readCount ? ` • ${readCount} read` : ''})</span>
+                            <span id="newsFeedCountLabel" class="text-[10px] text-[#8b949e] tabular-nums shrink-0">(${filtered.length}${readCount ? ` • ${readCount} read` : ''})</span>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             ${lastCompletedStorySnapshot ? `<button type="button" onclick="undoLastReadStory()" class="px-2 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-[10px] font-bold text-amber-300">Undo</button>` : ''}
@@ -3105,38 +2998,12 @@
                             ${readCount ? `<button type="button" onclick="clearAllReadStories()" class="px-2 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-[#8b949e]">Clear Read</button>` : ''}
                         </div>
                     </div>
-                    <input type="search" value="${newsSearchQuery}" oninput="setNewsSearch(this.value)" placeholder="Search headlines, outlets, players, teams…" class="w-full bg-[#161b22] border border-[#262c36] rounded-xl px-3 py-2 text-xs text-[#f0f6fc] placeholder-[#8b949e] focus:outline-none focus:border-emerald-400" />
-                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    <input id="newsSearchInput" type="search" value="${newsSearchQuery}" oninput="setNewsSearch(this.value)" placeholder="Search headlines, outlets, players, teams…" class="w-full bg-[#161b22] border border-[#262c36] rounded-xl px-3 py-2 text-xs text-[#f0f6fc] placeholder-[#8b949e] focus:outline-none focus:border-emerald-400" />
+                    <div class="flex flex-wrap gap-1.5">
                         ${filterPills.map(p => `<button onclick="setNewsFilter('${p.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${activeNewsFilter === p.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${p.label}</button>`).join('')}
                     </div>
-                    <div class="space-y-2.5">
-                        ${filtered.length ? filtered.map(item => {
-                            const t = TEAMS[item.team];
-                            const isRead = readNewsIds.has(item.id);
-                            return `<article class="mp-card ${t.accentBorder} rounded-2xl p-3.5 space-y-2 ${isRead ? 'opacity-65' : ''}">
-                                <div class="flex items-center justify-between gap-2">
-                                    <div class="flex items-center gap-1.5 min-w-0">
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.badgeClass}">${item.short}</span>
-                                        <span class="text-[10px] font-bold text-[#8b949e] truncate">${item.tag}</span>
-                                    </div>
-                                    <button type="button" onclick="toggleStoryReadStatus('${item.id}')" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 transition active:scale-95 ${isRead ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-[#1c222b] hover:bg-emerald-500/15 text-[#c9d1d9] hover:text-emerald-300 border border-[#262c36] hover:border-emerald-500/40'}">
-                                        <span>${isRead ? '✓ Read' : '○ Mark Read'}</span>
-                                    </button>
-                                </div>
-                                <h3 onclick="openArticleReader('${item.id}')" class="text-sm font-extrabold leading-snug cursor-pointer hover:text-emerald-400">${item.title}</h3>
-                                <p class="text-xs text-[#c9d1d9] leading-relaxed">${item.body}</p>
-                                <div class="flex items-center justify-between pt-2 border-t border-[#262c36] text-[10px] text-[#8b949e]">
-                                    <span>${item.source || 'Outlet'} • ${item.date}</span>
-                                    <div class="flex gap-3">
-                                        <button onclick="openArticleReader('${item.id}')" class="font-bold text-emerald-400">Read story</button>
-                                        <button onclick="switchTab('${item.team}')" class="font-bold ${t.accentText}">${t.short} Hub →</button>
-                                    </div>
-                                </div>
-                            </article>`;
-                        }).join('') : `<div class="mp-card rounded-2xl p-4 text-center space-y-2 text-xs text-[#8b949e]">
-                            <p>${readCount && !showReadNews ? 'All matching stories have been marked as read.' : 'No matching stories. Try clearing your search.'}</p>
-                            ${readCount && !showReadNews ? `<button type="button" onclick="toggleShowReadNews()" class="px-3 py-1 rounded-full bg-[#1c222b] border border-[#262c36] text-[11px] font-bold text-emerald-300">Show Read Stories (${readCount})</button>` : ''}
-                        </div>`}
+                    <div id="newsCardsContainer" class="space-y-2.5">
+                        ${renderNewsCardsHTML(filtered)}
                     </div>
                 </section>
             </div>`;
@@ -3154,10 +3021,7 @@
             const recent = (t.results || []).slice(0, MAX_RECENT_RESULTS);
             const formSeq = recent.map(r => r.res).filter(Boolean);
             const wins = formSeq.filter(x => x === 'W').length;
-            const outNames = (t.injuries || [])
-                .filter(i => /out/i.test(i.status || ''))
-                .map(i => i.player)
-                .slice(0, 3);
+            const outNames = (t.injuries || []).filter(i => /out/i.test(i.status || '')).map(i => i.player).slice(0, 3);
             const nextOpp = (t.nextMatch && t.nextMatch.opp) || 'Next Fixture';
             const nextComp = (t.nextMatch && t.nextMatch.comp) || t.domesticLabel;
             const hlRow = (t.table || []).find(r => isHighlightedClubRow(r, key));
@@ -3165,53 +3029,17 @@
 
             if (key === 'tw') {
                 return [
-                    {
-                        market: 'Total Points / Game Pace Angle',
-                        lean: 'Watch Team & Game Total Lines',
-                        conf: 'Data Angle',
-                        tone: 'sky',
-                        rationale: `Minnesota ${nextOpp} (${nextComp}) enters at ${posLabel} with a ${formSeq.join('-') || 'recent'} run (${wins}/${recent.length || 5} W). Check late NBA injury tags (${outNames.join(', ') || 'rotation watch'}) before locking totals.`
-                    },
-                    {
-                        market: 'Moneyline / Spread Check',
-                        lean: wins >= 3 ? 'Backing Recent Form Trend' : 'Fade Heavy Favorites Until Lineups',
-                        conf: wins >= 3 ? 'Form Lean' : 'Caution',
-                        tone: wins >= 3 ? 'emerald' : 'amber',
-                        rationale: `Recent results show ${recent.map(r => `${r.res} ${r.score}`).slice(0, 3).join(' • ') || 'recent slate'}. Confirm starting five and probable/questionable statuses close to tip-off.`
-                    },
-                    {
-                        market: 'Player Prop & Rotation Angle',
-                        lean: 'Target Secondary Creators & Bigs',
-                        conf: 'Injury Note',
-                        tone: 'amber',
-                        rationale: `Absences like ${outNames.join(', ') || 'key starters'} shift usage and rebound/assist roles—compare alt lines rather than standard baselines.`
-                    }
+                    { market: 'Total Points / Game Pace Angle', lean: 'Watch Team & Game Total Lines', conf: 'Data Angle', tone: 'sky', rationale: `Minnesota ${nextOpp} (${nextComp}) enters at ${posLabel} with a ${formSeq.join('-') || 'recent'} run (${wins}/${recent.length || 5} W). Check late NBA injury tags (${outNames.join(', ') || 'rotation watch'}) before locking totals.` },
+                    { market: 'Moneyline / Spread Check', lean: wins >= 3 ? 'Backing Recent Form Trend' : 'Fade Heavy Favorites Until Lineups', conf: wins >= 3 ? 'Form Lean' : 'Caution', tone: wins >= 3 ? 'emerald' : 'amber', rationale: `Recent results show ${recent.map(r => `${r.res} ${r.score}`).slice(0, 3).join(' • ') || 'recent slate'}. Confirm starting five close to tip-off.` },
+                    { market: 'Player Prop & Rotation Angle', lean: 'Target Secondary Creators & Bigs', conf: 'Injury Note', tone: 'amber', rationale: `Absences like ${outNames.join(', ') || 'key starters'} shift usage and rebound/assist roles.` }
                 ];
             }
 
             const isHeavyWinner = wins >= 4;
             return [
-                {
-                    market: 'Match Result / Double Chance',
-                    lean: isHeavyWinner ? `${t.short} Win or Draw / DNB` : 'Double Chance / Draw No Bet',
-                    conf: isHeavyWinner ? 'Form Lean' : 'Value Angle',
-                    tone: isHeavyWinner ? 'emerald' : 'sky',
-                    rationale: `Heading into ${nextOpp} (${nextComp}) from ${posLabel}, ${t.short} has ${formSeq.join('-') || 'recent form'} across its last ${recent.length || 5} matches.`
-                },
-                {
-                    market: 'Both Teams to Score (BTTS) & Goals',
-                    lean: 'Check Recent Scorelines & Backline News',
-                    conf: 'Stat Angle',
-                    tone: 'amber',
-                    rationale: `Last results: ${recent.slice(0, 3).map(r => `${r.opp.replace(/^vs\s+/i, '')} (${r.score})`).join(' • ') || 'n/a'}. Review defensive fitness notes (${outNames.join(', ') || 'none listed'}) before backing clean sheets or BTTS.`
-                },
-                {
-                    market: 'Pre-Kickoff Line Check',
-                    lean: 'Wait for Confirmed Starting XI',
-                    conf: 'Discipline',
-                    tone: 'sky',
-                    rationale: `Team news and late fitness tests around kickoff frequently move team totals and corners—compare odds across books rather than chasing short prices.`
-                }
+                { market: 'Match Result / Double Chance', lean: isHeavyWinner ? `${t.short} Win or Draw / DNB` : 'Double Chance / Draw No Bet', conf: isHeavyWinner ? 'Form Lean' : 'Value Angle', tone: isHeavyWinner ? 'emerald' : 'sky', rationale: `Heading into ${nextOpp} (${nextComp}) from ${posLabel}, ${t.short} has ${formSeq.join('-') || 'recent form'} across its last ${recent.length || 5} matches.` },
+                { market: 'Both Teams to Score (BTTS) & Goals', lean: 'Check Recent Scorelines & Backline News', conf: 'Stat Angle', tone: 'amber', rationale: `Last results: ${recent.slice(0, 3).map(r => `${r.opp.replace(/^vs\s+/i, '')} (${r.score})`).join(' • ') || 'n/a'}. Review defensive fitness notes (${outNames.join(', ') || 'none listed'}).` },
+                { market: 'Pre-Kickoff Line Check', lean: 'Wait for Confirmed Starting XI', conf: 'Discipline', tone: 'sky', rationale: `Team news and late fitness tests around kickoff frequently move team totals and corners.` }
             ];
         }
 
@@ -3233,9 +3061,6 @@
                         <p class="text-[11px] text-[#c9d1d9] leading-relaxed">${tip.rationale}</p>
                     </div>
                 `).join('')}
-                <div class="mp-nested rounded-xl px-3 py-2 text-[10px] text-[#8b949e] leading-snug">
-                    <strong class="text-[#f0f6fc]">Note:</strong> Informational analysis only, not financial or betting advice. Only wager what you can afford to lose.
-                </div>
             </div>`;
         }
 
@@ -3291,8 +3116,8 @@
 
             if (slideIdx === 5) {
                 return `<div class="w-full space-y-2">
-                    <div class="flex gap-1.5">
-                        ${['all', 'in', 'out'].map(f => `<button onclick="setTransferFilter('${key}', '${f}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase ${trFilter === f ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${f}</button>`).join('')}
+                    <div class="flex flex-wrap gap-1.5">
+                        ${['all', 'in', 'out', 'rumor'].map(f => `<button onclick="setTransferFilter('${key}', '${f}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase ${trFilter === f ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${f === 'rumor' ? 'Rumors' : f}</button>`).join('')}
                     </div>
                     ${filteredTransfers.map(tr => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2">
                         <div class="min-w-0"><div class="flex items-center gap-1.5"><p class="text-xs font-bold truncate">${tr.player}</p><span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase ${getBadgeTone(tr.tone)}">${tr.type}</span></div><p class="text-[11px] text-[#8b949e] truncate">${tr.move}</p></div>
@@ -3316,7 +3141,14 @@
             const alertOn = !!alertEnabledByTeam[key];
             const expandedCtxIdx = expandedContextByTeam[key];
             const slideNames = ['Fixtures', 'Results', 'Injuries', 'Stats', 'Table', 'Transfers', 'Bet Tips'];
-            const filteredTransfers = trFilter === 'all' ? t.transfers : trFilter === 'in' ? t.transfers.filter(x => x.type !== 'Out') : t.transfers.filter(x => x.type === 'Out');
+            const filteredTransfers = trFilter === 'all'
+                ? t.transfers
+                : trFilter === 'in'
+                    ? t.transfers.filter(x => x.bucket === 'in' || (!x.bucket && x.type !== 'Out' && x.type !== 'Rumor'))
+                    : trFilter === 'out'
+                        ? t.transfers.filter(x => x.bucket === 'out' || x.type === 'Out')
+                        : t.transfers.filter(x => x.bucket === 'rumor' || x.type === 'Rumor');
+
             const tableSlide = (t.hasUCL && tableMode === 'ucl')
                 ? renderFixedTableHTML(UCL_TABLE, { tableId: `team-${key}-ucl`, preferredKey: key })
                 : renderFixedTableHTML(t.table, { tableId: `team-${key}-dom`, preferredKey: key });
@@ -3417,8 +3249,21 @@
         }
 
         function switchTab(k) { activeArticleId = null; activeTab = k; renderNavTabs(); renderActiveView(); }
-        function setNewsFilter(k) { activeNewsFilter = k; renderActiveView(); }
-        function setNewsSearch(v) { newsSearchQuery = v; renderActiveView(); }
+        function setNewsFilter(k) {
+            activeNewsFilter = k;
+            if (activeTab === 'all' && !activeArticleId && updateNewsListDomInPlace()) {
+                renderActiveView();
+                return;
+            }
+            renderActiveView();
+        }
+        function setNewsSearch(v) {
+            newsSearchQuery = v;
+            if (activeTab === 'all' && !activeArticleId && updateNewsListDomInPlace()) {
+                return;
+            }
+            renderActiveView();
+        }
         function toggleStanding(id) { standingsExpanded[id] = !standingsExpanded[id]; renderActiveView(); }
         function toggleAllStandings() { const open = !Object.values(standingsExpanded).every(Boolean); Object.keys(standingsExpanded).forEach(k => standingsExpanded[k] = open); renderActiveView(); }
         function setSlide(k, i) { activeSlideByTeam[k] = activeSlideByTeam[k] === i ? -1 : Math.max(0, Math.min(6, i)); renderActiveView(); }
