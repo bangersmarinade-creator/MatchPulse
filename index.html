@@ -644,7 +644,7 @@
                 ].filter(Boolean);
 
                 candidates.forEach(c => {
-                    if (!isFutureISO(c.iso)) return;
+                    if (!c.iso) return;
                     const k = `${key}|${c.iso}|${c.opp}`;
                     if (seen.has(k)) return;
                     seen.add(k);
@@ -655,7 +655,7 @@
             Object.values(dayFixturesByComp || {}).forEach(list => {
                 if (!Array.isArray(list)) return;
                 list.forEach(m => {
-                    if (!m.isTracked || m.bucket !== 'upcoming' || !isFutureISO(m.iso)) return;
+                    if (!m.isTracked || m.bucket === 'ft' || !m.iso) return;
                     const teamKey = m.homeAbbr === 'MUN' || m.awayAbbr === 'MUN' ? 'mu'
                         : (m.homeAbbr === 'RMA' || m.awayAbbr === 'RMA' ? 'rm' : 'tw');
                     const t = TEAMS[teamKey];
@@ -679,7 +679,7 @@
                 const kickoffMs = new Date(item.iso).getTime();
                 if (isNaN(kickoffMs)) return;
                 const diffMs = kickoffMs - now;
-                if (diffMs > -60000 && diffMs <= FIVE_MIN_MS) {
+                if (diffMs >= -120000 && diffMs <= FIVE_MIN_MS) {
                     const minsLeft = Math.max(0, Math.round(diffMs / 60000));
                     triggerGameRingAlert(
                         `kickoff5m|${item.teamKey}|${item.iso}|${item.opp}`,
@@ -695,25 +695,25 @@
                 if (!alertEnabledByTeam[g.teamKey]) return;
                 const t = TEAMS[g.teamKey] || { short: g.teamKey.toUpperCase(), name: g.teamKey.toUpperCase() };
                 const gameKey = `${g.teamKey}|${g.id || `${g.homeShort}-${g.awayShort}`}`;
-                const sig = `${g.homeScore}-${g.awayScore}|${g.statusLabel}`;
-                const prevSig = lastKnownLiveSnapshot.get(gameKey);
+                const scoreSig = `${g.homeScore}-${g.awayScore}`;
+                const prev = lastKnownLiveSnapshot.get(gameKey);
 
-                if (!prevSig) {
-                    lastKnownLiveSnapshot.set(gameKey, sig);
+                if (!prev) {
+                    lastKnownLiveSnapshot.set(gameKey, { scoreSig, statusLabel: g.statusLabel });
+                    showToast(`● ${t.short} Live: ${g.homeShort} ${g.homeScore} – ${g.awayScore} ${g.awayShort} (${g.statusLabel})`, 'emerald');
+                    return;
+                }
+
+                if (prev.scoreSig !== scoreSig) {
+                    lastKnownLiveSnapshot.set(gameKey, { scoreSig, statusLabel: g.statusLabel });
                     triggerGameRingAlert(
-                        `live-start|${gameKey}`,
-                        `⚽ ${t.short} Live Now`,
+                        `live-goal|${gameKey}|${scoreSig}`,
+                        `🚨 ${t.short} Goal / Score Change!`,
                         `${g.homeShort} ${g.homeScore} – ${g.awayScore} ${g.awayShort} (${g.statusLabel})`,
                         'emerald'
                     );
-                } else if (prevSig !== sig) {
-                    lastKnownLiveSnapshot.set(gameKey, sig);
-                    triggerGameRingAlert(
-                        `live-update|${gameKey}|${sig}`,
-                        `🚨 ${t.short} Score / Status Update`,
-                        `${g.homeShort} ${g.homeScore} – ${g.awayScore} ${g.awayShort} • ${g.statusLabel}`,
-                        'emerald'
-                    );
+                } else {
+                    lastKnownLiveSnapshot.set(gameKey, { scoreSig, statusLabel: g.statusLabel });
                 }
             });
         }
@@ -2269,11 +2269,12 @@
             return flagsByName;
         }
 
-        function buildStarterItem(jersey, name, pos, ratingObj = null, flags = {}) {
+        function buildStarterItem(jersey, name, pos, ratingObj = null, flags = {}, headshot = '') {
             return {
                 jersey: jersey ? String(jersey).replace(/^#/, '') : '',
                 name: name || 'Player',
                 pos: pos || '',
+                headshot: headshot || '',
                 rating: ratingObj ? ratingObj.value : '',
                 ratingNum: ratingObj ? parseFloat(ratingObj.value) : NaN,
                 isEstimatedRating: !!(ratingObj && ratingObj.isEstimated),
@@ -2341,7 +2342,10 @@
                             rating: p.rating || boxMatch.rating || ''
                         }, pos, flags);
 
-                        const item = buildStarterItem(p.jersey, shortName, pos, ratingObj, { ...flags, subbed: flags.subbed || !p.starter });
+                        const headshot = (p.athlete && p.athlete.headshot && (p.athlete.headshot.href || p.athlete.headshot))
+                            || (p.athlete && p.athlete.id ? `https://a.espncdn.com/i/headshots/soccer/players/full/${p.athlete.id}.png` : '');
+
+                        const item = buildStarterItem(p.jersey, shortName, pos, ratingObj, { ...flags, subbed: flags.subbed || !p.starter }, headshot);
                         const label = `${item.jersey ? `#${item.jersey} ` : ''}${item.name}${item.pos ? ` (${item.pos})` : ''}`;
                         if (p.starter) starters.push(item);
                         else bench.push(label);
@@ -2365,22 +2369,23 @@
             if (parsed.length >= 3 && sumParsed === outfield.length) {
                 const rows = [];
                 let cursor = 0;
-                parsed.slice().reverse().forEach(count => {
+                parsed.forEach(count => {
                     rows.push(outfield.slice(cursor, cursor + count));
                     cursor += count;
                 });
+                rows.reverse();
                 rows.push(gk);
                 return rows;
             }
 
             const total = outfield.length;
             if (total >= 8) {
+                const defCount = Math.min(4, Math.max(2, Math.floor(total * 0.4)));
                 const fwdCount = total >= 10 ? 3 : 2;
-                const defCount = Math.min(4, Math.max(2, Math.floor((total - fwdCount) / 2)));
-                const midCount = Math.max(1, total - fwdCount - defCount);
-                const fwd = outfield.slice(0, fwdCount);
-                const mid = outfield.slice(fwdCount, fwdCount + midCount);
-                const def = outfield.slice(fwdCount + midCount);
+                const midCount = Math.max(1, total - defCount - fwdCount);
+                const def = outfield.slice(0, defCount);
+                const mid = outfield.slice(defCount, defCount + midCount);
+                const fwd = outfield.slice(defCount + midCount);
                 return [fwd, mid, def, gk].filter(r => r.length);
             }
 
@@ -2404,12 +2409,19 @@
                                 <div class="flex items-center justify-around gap-1">
                                     ${row.map(pl => `
                                         <div class="flex flex-col items-center text-center min-w-0 max-w-[76px]">
-                                            <div class="relative w-9 h-9 rounded-full bg-[#111827] border border-white/40 flex items-center justify-center shadow">
-                                                ${pl.subbed ? `<span title="Subbed" class="absolute -top-1 -left-1 w-3.5 h-3.5 rounded-full bg-rose-500 text-white text-[8px] font-black flex items-center justify-center leading-none">↓</span>` : ''}
-                                                ${pl.red ? `<span title="Red card" class="absolute -top-1 -right-1 w-2.5 h-3.5 rounded-[1px] bg-red-500 border border-white/60"></span>` : pl.yellow ? `<span title="Yellow card" class="absolute -top-1 -right-1 w-2.5 h-3.5 rounded-[1px] bg-amber-400 border border-black/40"></span>` : ''}
-                                                <svg class="w-4 h-4 text-slate-300/90" viewBox="0 0 24 24" fill="currentColor">
-                                                    <circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H4v-1z"/>
-                                                </svg>
+                                            <div class="relative w-9 h-9 rounded-full bg-[#111827] border border-white/40 flex items-center justify-center shadow overflow-hidden">
+                                                ${pl.subbed ? `<span title="Subbed" class="absolute top-0 left-0 z-10 w-3.5 h-3.5 rounded-full bg-rose-500 text-white text-[8px] font-black flex items-center justify-center leading-none">↓</span>` : ''}
+                                                ${pl.red ? `<span title="Red card" class="absolute top-0 right-0 z-10 w-2.5 h-3.5 rounded-[1px] bg-red-500 border border-white/60"></span>` : pl.yellow ? `<span title="Yellow card" class="absolute top-0 right-0 z-10 w-2.5 h-3.5 rounded-[1px] bg-amber-400 border border-black/40"></span>` : ''}
+                                                ${pl.headshot ? `
+                                                    <img src="${pl.headshot}" alt="${pl.name}" class="w-full h-full object-cover object-top" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+                                                    <svg class="hidden w-4 h-4 text-slate-300/90" viewBox="0 0 24 24" fill="currentColor">
+                                                        <circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H4v-1z"/>
+                                                    </svg>
+                                                ` : `
+                                                    <svg class="w-4 h-4 text-slate-300/90" viewBox="0 0 24 24" fill="currentColor">
+                                                        <circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H4v-1z"/>
+                                                    </svg>
+                                                `}
                                             </div>
                                             ${pl.rating ? `
                                                 <div class="-mt-1.5 z-10 inline-flex items-center gap-0.5">
@@ -3679,236 +3691,232 @@
                 return `<div class="w-full space-y-2">
                     ${futureFixturesOnly.length ? futureFixturesOnly.map(f => `<button type="button" onclick="openMatchModal('${key}', '${f.id || ''}', '${f.title}', false, false, '', '', '${f.iso || ''}')" class="w-full text-left mp-nested rounded-xl p-2.5 flex items-center justify-between hover:border-emerald-400/40 transition">
                         <div class="min-w-0"><p class="text-[10px] text-[#8b949e] uppercase font-bold truncate">${f.comp}</p><p class="text-xs font-bold truncate">${f.title}</p></div>
-                        <span class="text-[10px] text-[#8b949e] whitespace-nowrap">${f.date}</span>
-                    </button>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No upcoming fixtures scheduled yet.</div>`}
+                        <span class="text-[11px] font-bold ${t.accentText} shrink-0 ml-2">${f.date}</span>
+                    </button>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No upcoming fixtures scheduled right now.</div>`}
                 </div>`;
             }
-
             if (slideIdx === 1) {
-                return `<div class="w-full space-y-2">
-                    <p class="text-[10px] text-[#8b949e] px-0.5">Last ${lastFiveResults.length} completed matches (tap for box score)</p>
+                return `<div class="w-full space-y-1.5">
+                    <p class="text-[10px] text-[#8b949e] px-0.5">Last ${lastFiveResults.length} completed results (tap any match for summary):</p>
                     ${lastFiveResults.map(r => `<button type="button" onclick="openMatchModal('${key}', '${r.id || ''}', '${r.opp} (${r.score})')" class="w-full text-left mp-nested rounded-xl p-2.5 flex items-center justify-between hover:border-emerald-400/40 transition">
-                        <div class="min-w-0"><p class="text-[10px] text-[#8b949e]">${r.date}</p><p class="text-xs font-bold truncate">${r.opp}</p></div>
-                        <div class="flex items-center gap-2 shrink-0"><span class="text-xs font-extrabold tabular-nums">${r.score}</span><span class="w-5 h-5 rounded text-[10px] font-extrabold flex items-center justify-center ${r.res === 'W' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : r.res === 'D' ? 'bg-slate-500/20 text-slate-300 border border-slate-500/40' : 'bg-red-500/20 text-red-300 border border-red-500/40'}">${r.res}</span></div>
+                        <div class="min-w-0"><p class="text-xs font-bold truncate">${r.opp}</p><p class="text-[10px] text-[#8b949e]">${r.date}</p></div>
+                        <div class="flex items-center gap-2 shrink-0"><span class="text-xs font-extrabold tabular-nums">${r.score}</span><span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${r.res === 'W' ? 'bg-emerald-500/20 text-emerald-300' : r.res === 'D' ? 'bg-slate-500/20 text-slate-300' : 'bg-red-500/20 text-red-300'}">${r.res}</span></div>
                     </button>`).join('')}
                 </div>`;
             }
-
             if (slideIdx === 2) {
-                return `<div class="w-full space-y-2">
+                return `<div class="w-full space-y-1.5">
                     ${t.injuries.map(inj => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2">
-                        <div class="min-w-0"><p class="text-xs font-bold truncate">${inj.player}</p><p class="text-[11px] text-[#8b949e] truncate">${inj.issue} • Return: ${inj.ret}</p></div>
-                        <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase shrink-0 ${getBadgeTone(inj.tone)}">${inj.status}</span>
+                        <div class="min-w-0"><p class="text-xs font-bold truncate">${inj.player}</p><p class="text-[10px] text-[#8b949e] truncate">${inj.issue} • Return: ${inj.ret}</p></div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shrink-0 ${getBadgeTone(inj.tone)}">${inj.status}</span>
                     </div>`).join('')}
                 </div>`;
             }
-
             if (slideIdx === 3) {
+                const trPills = [
+                    { id: 'all', label: 'All' },
+                    { id: 'in', label: key === 'tw' ? 'Ins & Ext' : 'Ins' },
+                    { id: 'out', label: 'Outs' },
+                    { id: 'rumor', label: 'Rumors' }
+                ];
                 return `<div class="w-full space-y-2">
-                    <div class="flex items-center gap-1.5">
-                        ${[{ id: 'all', label: 'All' }, { id: 'in', label: 'In' }, { id: 'out', label: 'Out' }, { id: 'rumor', label: 'Rumors' }].map(f => `<button type="button" onclick="setTransferFilter('${key}', '${f.id}')" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${trFilter === f.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${f.label}</button>`).join('')}
+                    <div class="flex flex-wrap gap-1.5 px-0.5">
+                        ${trPills.map(p => `<button type="button" onclick="setTransferFilter('${key}', '${p.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap transition ${trFilter === p.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${p.label}</button>`).join('')}
                     </div>
-                    ${filteredTransfers.length ? filteredTransfers.map(tr => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2">
-                        <div class="min-w-0"><p class="text-xs font-bold truncate">${tr.player}</p><p class="text-[11px] text-[#8b949e] truncate">${tr.move}</p></div>
-                        <div class="text-right shrink-0"><p class="text-xs font-bold">${tr.fee}</p><span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${getBadgeTone(tr.tone)}">${tr.type}</span></div>
-                    </div>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No transfers in this filter.</div>`}
+                    <div class="space-y-1.5">
+                        ${filteredTransfers.length ? filteredTransfers.map(tr => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2">
+                            <div class="min-w-0"><p class="text-xs font-bold truncate">${tr.player}</p><p class="text-[10px] text-[#8b949e] truncate">${tr.move}</p></div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shrink-0 ${getBadgeTone(tr.tone)}">${tr.fee}</span>
+                        </div>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No entries in this filter.</div>`}
+                    </div>
                 </div>`;
             }
-
             if (slideIdx === 4) {
                 return `<div class="w-full grid grid-cols-2 gap-2">
-                    ${t.stats.map(st => `<div class="mp-nested rounded-xl p-3"><p class="text-[10px] font-bold uppercase text-[#8b949e] truncate">${st.label}</p><p class="text-sm font-extrabold mt-0.5 truncate">${st.value}</p></div>`).join('')}
+                    ${t.stats.map(st => `<div class="mp-nested rounded-xl p-3"><p class="text-[10px] font-bold uppercase text-[#8b949e]">${st.label}</p><p class="text-sm font-extrabold mt-1 truncate">${st.value}</p></div>`).join('')}
                 </div>`;
             }
-
             if (slideIdx === 5) {
                 return `<div class="w-full space-y-2">
-                    ${t.hasUCL ? `<div class="flex gap-1.5">
-                        <button type="button" onclick="setTeamTableMode('${key}', 'domestic')" class="px-2.5 py-1 rounded-full text-[10px] font-bold ${tableMode === 'domestic' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${t.domesticLabel}</button>
-                        <button type="button" onclick="setTeamTableMode('${key}', 'ucl')" class="px-2.5 py-1 rounded-full text-[10px] font-bold ${tableMode === 'ucl' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">UCL Table</button>
+                    ${t.hasUCL ? `<div class="grid grid-cols-2 gap-1.5">
+                        <button type="button" onclick="setTableMode('${key}', 'domestic')" class="py-1.5 px-2.5 rounded-xl text-[11px] font-extrabold transition ${tableMode === 'domestic' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${t.domesticLabel}</button>
+                        <button type="button" onclick="setTableMode('${key}', 'ucl')" class="py-1.5 px-2.5 rounded-xl text-[11px] font-extrabold transition ${tableMode === 'ucl' ? 'bg-slate-200 text-[#0d1015]' : 'mp-pill-inactive'}">UCL Table</button>
                     </div>` : ''}
-                    ${renderFixedTableHTML(tableSlide.rows, { tableId: `team-${key}-${tableSlide.label.replace(/\W+/g, '')}`, preferredKey: key })}
+                    ${tableSlide.content}
                 </div>`;
             }
-
             return renderBetTipsPanel(key);
         }
 
-        function renderTeamCard(key, compact = false) {
-            const t = TEAMS[key];
-            const slideIdx = activeSlideByTeam[key] || 0;
+        function renderTeamView(key) {
+            const t = TEAMS[key], slideIdx = activeSlideByTeam[key] || 0, isAlertOn = !!alertEnabledByTeam[key];
+            const futureFixturesOnly = (t.fixtures || []).filter(f => isFutureISO(f.iso));
             const tableMode = activeTableModeByTeam[key] || 'domestic';
             const trFilter = transferFilterByTeam[key] || 'all';
-            const subTabs = ['Fixtures', 'Results', 'Injuries', 'Transfers', 'Stats', 'Table', 'Tips'];
-            const futureFixturesOnly = (t.fixtures || []).filter(f => isFutureISO(f.iso));
-            const nextCard = (t.nextMatch && isFutureISO(t.nextMatch.iso)) ? t.nextMatch : (futureFixturesOnly[0] ? { id: futureFixturesOnly[0].id || '', comp: futureFixturesOnly[0].comp, opp: futureFixturesOnly[0].title, dateLabel: futureFixturesOnly[0].date, iso: futureFixturesOnly[0].iso } : null);
-            const tableSlide = (t.hasUCL && tableMode === 'ucl') ? { label: 'UCL Table', rows: UCL_TABLE } : { label: t.domesticLabel, rows: t.table };
             const filteredTransfers = trFilter === 'all' ? t.transfers : t.transfers.filter(x => x.bucket === trFilter);
-            const alertOn = !!alertEnabledByTeam[key];
+            const tableSlide = (t.hasUCL && tableMode === 'ucl')
+                ? { title: 'UCL Table', content: renderFixedTableHTML(UCL_TABLE, { tableId: `team-${key}-ucl`, preferredKey: key }) }
+                : { title: t.domesticLabel, content: renderFixedTableHTML(t.table, { tableId: `team-${key}-dom`, preferredKey: key }) };
+            const tabs = [
+                { id: 0, label: 'Fixtures' },
+                { id: 1, label: 'Results' },
+                { id: 2, label: 'Injuries' },
+                { id: 3, label: 'Transfers' },
+                { id: 4, label: 'Stats' },
+                { id: 5, label: tableSlide.title },
+                { id: 6, label: 'Bet Tips' }
+            ];
 
-            return `<section class="mp-card ${t.accentBorder} rounded-2xl p-3.5 shadow-xl space-y-3 min-w-0">
-                <div class="flex items-start justify-between gap-2">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <div id="teamHeaderCrest-${key}" onclick="triggerSparklePulse('${key}', event)" title="Tap for goal/win pulse" class="w-11 h-11 p-1.5 rounded-2xl bg-[#0d1015] border border-[#262c36] flex items-center justify-center shrink-0 cursor-pointer overflow-hidden">${getCrestHTML(key)}</div>
-                        <div class="min-w-0">
-                            <h2 class="text-base font-extrabold leading-tight truncate">${t.name}</h2>
-                            <div class="flex flex-wrap gap-1 mt-1">${t.pills.map(p => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1c222b] border border-[#262c36] text-[#c9d1d9] whitespace-nowrap">${p}</span>`).join('')}</div>
+            return `<div class="space-y-3 min-w-0">
+                <section class="mp-card ${t.accentBorder} rounded-2xl p-4 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div id="teamHeaderCrest-${key}" onclick="triggerSparklePulse('${key}', event)" title="Tap for goal/win pulse" class="w-12 h-12 shrink-0 rounded-2xl bg-[#0d1015] border border-[#262c36] p-1.5 flex items-center justify-center cursor-pointer overflow-hidden">${getCrestHTML(key)}</div>
+                            <div class="min-w-0">
+                                <h2 class="text-base font-extrabold truncate">${t.name}</h2>
+                                <div class="flex flex-wrap gap-1 mt-1">${t.pills.map(p => `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.badgeClass}">${p}</span>`).join('')}</div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="toggleTeamAlert('${key}')" class="px-2.5 py-1.5 rounded-full text-[10px] font-bold shrink-0 border ${isAlertOn ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-[#1c222b] text-[#8b949e] border-[#262c36]'}">${isAlertOn ? '🔔 Alert ON' : '🔕 Alert OFF'}</button>
+                    </div>
+
+                    <div class="mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                        <input id="crestUploadInput-${key}" type="file" accept="image/*" class="hidden" onchange="handleCrestFileChange(event, '${key}')" />
+                        <span class="text-[10px] text-[#8b949e] truncate">${getCustomCrestDataUrl(key) ? 'Custom crest saved' : 'Default crest • upload custom'}</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="triggerCrestUpload('${key}')" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-[#f0f6fc]">Upload Crest</button>
+                            ${getCustomCrestDataUrl(key) ? `<button type="button" onclick="resetCustomCrest('${key}')" class="px-2 py-1 rounded-full bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-[#8b949e]">Reset</button>` : ''}
                         </div>
                     </div>
-                    <div class="flex flex-col items-end gap-1 shrink-0">
-                        <button type="button" onclick="toggleTeamAlert('${key}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold border whitespace-nowrap ${alertOn ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-[#1c222b] text-[#8b949e] border-[#262c36]'}">${alertOn ? '🔔 5m Alert' : '🔕 Off'}</button>
-                        <div class="flex items-center gap-1">
-                            <input id="crestUploadInput-${key}" type="file" accept="image/*" class="hidden" onchange="handleCrestFileChange(event, '${key}')" />
-                            <button type="button" onclick="triggerCrestUpload('${key}')" class="px-2 py-0.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[9px] font-bold text-[#c9d1d9]">Crest</button>
-                            ${getCustomCrestDataUrl(key) ? `<button type="button" onclick="resetCustomCrest('${key}')" class="px-1.5 py-0.5 rounded-full bg-[#1c222b] border border-[#262c36] text-[9px] font-bold text-[#8b949e]">Reset</button>` : ''}
+
+                    ${t.cups && t.cups.length ? `<div class="space-y-1.5">${t.cups.map(c => `<div class="mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-[10px] font-extrabold uppercase ${t.accentText}">${c.name} • ${c.round}</p><p class="text-xs font-semibold truncate">${c.detail}</p></div><span class="px-2 py-0.5 rounded-full text-[9px] font-bold shrink-0 ${c.badge}">Cup</span></div>`).join('')}</div>` : ''}
+
+                    ${key === 'tw' && t.lastFinal ? `<div class="mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2"><span class="text-[11px] font-bold text-slate-200 truncate">${t.lastFinal}</span><span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-blue-500/15 text-blue-300 border border-blue-400/30">FINAL</span></div>` : ''}
+
+                    ${t.nextMatch && isFutureISO(t.nextMatch.iso) ? `<div onclick="openMatchModal('${key}', '${t.nextMatch.id || ''}', '${t.nextMatch.opp}', false, false, '', '', '${t.nextMatch.iso}')" class="cursor-pointer mp-nested rounded-xl p-3 flex items-center justify-between gap-2 hover:border-emerald-400/40 transition">
+                        <div class="min-w-0"><p class="text-[10px] font-bold uppercase text-[#8b949e]">Next • ${t.nextMatch.comp}</p><p class="text-sm font-extrabold truncate">${t.nextMatch.opp}</p><p class="text-[11px] text-[#8b949e] truncate">${t.nextMatch.dateLabel}</p></div>
+                        <div class="text-right shrink-0"><p class="text-[10px] uppercase font-bold text-[#8b949e]">Kickoff</p><p id="teamCountdown-${key}" class="text-xs font-extrabold tabular-nums ${t.accentText}">${getCountdownText(t.nextMatch.iso)}</p></div>
+                    </div>` : ''}
+
+                    <div class="flex flex-wrap gap-1.5">${tabs.map(tb => `<button type="button" onclick="setTeamSlide('${key}', ${tb.id})" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap transition ${slideIdx === tb.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${tb.label}</button>`).join('')}</div>
+
+                    <div class="w-full min-w-0">
+                        ${renderTeamTabPanel(key, slideIdx, futureFixturesOnly, tableSlide, filteredTransfers)}
+                    </div>
+                </section>
+
+                ${(t.relatedContext && t.relatedContext.length) ? `
+                    <section class="mp-card rounded-2xl p-3.5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#f0f6fc]">${t.short} Context & Notes</h3>
+                            <span class="text-[10px] text-[#8b949e]">Tap to expand</span>
                         </div>
-                    </div>
-                </div>
-
-                ${nextCard ? `<div onclick="openMatchModal('${key}', '${nextCard.id || ''}', '${nextCard.opp}', false, false, '', '', '${nextCard.iso || ''}')" class="mp-nested rounded-xl p-3 space-y-1.5 cursor-pointer hover:border-emerald-400/40 transition">
-                    <div class="flex items-center justify-between gap-2"><span class="text-[10px] font-extrabold uppercase tracking-wider ${t.accentText} truncate">Next • ${nextCard.comp}</span><span class="text-[10px] text-[#8b949e] shrink-0">Match center ›</span></div>
-                    <p class="text-sm font-extrabold truncate">${nextCard.opp}</p>
-                    <div class="flex items-center justify-between gap-2 pt-0.5"><span class="text-[11px] text-[#8b949e] truncate">${nextCard.dateLabel}</span><span id="countdown-${key}" class="text-xs font-extrabold tabular-nums whitespace-nowrap ${t.accentText}">${nextCard.iso ? getCountdownText(nextCard.iso) : 'TBD'}</span></div>
-                </div>` : ''}
-
-                <div class="grid grid-cols-4 gap-1">${subTabs.map((st, idx) => `<button type="button" onclick="setTeamSlide('${key}', ${idx})" class="py-1.5 px-1 rounded-xl text-[10px] font-bold truncate transition ${slideIdx === idx ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${st}</button>`).join('')}</div>
-
-                <div class="w-full min-w-0">
-                    ${renderTeamTabPanel(key, slideIdx, futureFixturesOnly, tableSlide, filteredTransfers)}
-                </div>
-
-                ${!compact ? `<div class="space-y-2 pt-2 border-t border-[#262c36]">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#8b949e]">${t.short} Context & Notes</h3>
-                        <span class="text-[10px] text-[#8b949e]">Tap to expand</span>
-                    </div>
-                    ${(t.relatedContext || []).map((ctx, idx) => {
-                        const isOpen = expandedContextByTeam[key] === idx;
-                        return `<div class="mp-nested rounded-xl overflow-hidden">
-                            <button type="button" onclick="toggleInlineContextCard('${key}', ${idx})" class="w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[#161b22]">
-                                <span class="text-xs font-bold text-[#f0f6fc] truncate">${ctx.title}</span>
-                                <span class="text-[10px] font-bold text-emerald-400 shrink-0">${isOpen ? 'Hide ▲' : 'Read ▼'}</span>
-                            </button>
-                            ${isOpen ? `<div class="px-3 pb-3 pt-1 border-t border-[#262c36] space-y-1.5 text-xs text-[#c9d1d9]">
-                                <p class="leading-relaxed">${ctx.detail}</p>
-                                ${(ctx.points || []).map(pt => `<p class="text-[11px] text-[#8b949e]">• ${pt}</p>`).join('')}
-                            </div>` : ''}
-                        </div>`;
-                    }).join('')}
-                </div>` : `<button type="button" onclick="switchTab('${key}')" class="w-full py-2 rounded-xl bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-xs font-extrabold ${t.accentText}">Open full ${t.short} hub →</button>`}
-            </section>`;
+                        <div class="space-y-1.5">
+                            ${t.relatedContext.map((ctx, idx) => {
+                                const isOpen = expandedContextByTeam[key] === idx;
+                                return `
+                                    <div class="mp-nested rounded-xl overflow-hidden">
+                                        <button type="button" onclick="toggleInlineContextCard('${key}', ${idx})" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-[#161b22]/70 transition">
+                                            <span class="text-xs font-bold text-[#f0f6fc] truncate">${ctx.title}</span>
+                                            <span class="text-[10px] font-bold ${t.accentText} shrink-0">${isOpen ? 'Hide ▲' : 'Read ▼'}</span>
+                                        </button>
+                                        ${isOpen ? `
+                                            <div class="px-3 pb-3 pt-1 border-t border-[#262c36] space-y-1.5 text-[11px] text-[#c9d1d9] leading-relaxed">
+                                                <p>${ctx.detail}</p>
+                                                ${(ctx.points && ctx.points.length) ? `<ul class="list-disc pl-4 space-y-1 text-[10px] text-[#8b949e]">${ctx.points.map(pt => `<li>${pt}</li>`).join('')}</ul>` : ''}
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </section>
+                ` : ''}
+            </div>`;
         }
 
         function renderActiveView() {
-            const container = document.getElementById('activeView'); if (!container) return;
-            if (activeTab === 'all') container.innerHTML = renderAllTab();
-            else if (activeTab === 'live_day') container.innerHTML = renderLiveDayTab();
-            else if (activeTab === 'acca') container.innerHTML = renderAccaTab();
-            else container.innerHTML = renderTeamCard(activeTab, false);
+            const box = document.getElementById('activeView'); if (!box) return;
+            if (activeTab === 'all') box.innerHTML = renderAllTab();
+            else if (activeTab === 'live_day') box.innerHTML = renderLiveDayTab();
+            else if (activeTab === 'acca') box.innerHTML = renderAccaTab();
+            else box.innerHTML = renderTeamView(activeTab);
         }
 
-        function switchTab(tab) {
-            unlockAudioAndNotifications();
-            activeTab = tab;
-            renderNavTabs();
-            renderActiveView();
-            window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-        }
-        function setTeamSlide(key, idx) { unlockAudioAndNotifications(); activeSlideByTeam[key] = idx; preserveScrollAndRender(renderActiveView); }
-        function setTeamTableMode(key, mode) { activeTableModeByTeam[key] = mode; preserveScrollAndRender(renderActiveView); }
-        function setTransferFilter(key, f) { transferFilterByTeam[key] = f; preserveScrollAndRender(renderActiveView); }
-        function toggleTeamAlert(key) {
-            unlockAudioAndNotifications();
-            alertEnabledByTeam[key] = !alertEnabledByTeam[key];
-            if (alertEnabledByTeam[key]) {
-                ['mu', 'rm', 'tw'].forEach(k => {
-                    Array.from(firedAlerts).forEach(tag => {
-                        if (tag.includes(`|${key}|`) || tag.endsWith(`|${key}`)) firedAlerts.delete(tag);
-                    });
-                });
-            }
-            preserveScrollAndRender(renderActiveView);
-            showToast(`${TEAMS[key].short} 5m & live alerts ${alertEnabledByTeam[key] ? 'enabled' : 'muted'}`, alertEnabledByTeam[key] ? 'emerald' : 'slate');
-        }
+        function switchTab(t) { unlockAudioAndNotifications(); activeTab = t; renderNavTabs(); preserveScrollAndRender(renderActiveView); window.scrollTo({ top: 0, behavior: 'auto' }); }
+        function setTeamSlide(k, i) { activeSlideByTeam[k] = i; preserveScrollAndRender(renderActiveView); }
+        function setTableMode(k, m) { activeTableModeByTeam[k] = m; preserveScrollAndRender(renderActiveView); }
+        function setTransferFilter(k, f) { transferFilterByTeam[k] = f; preserveScrollAndRender(renderActiveView); }
+        function toggleTeamAlert(k) { unlockAudioAndNotifications(); alertEnabledByTeam[k] = !alertEnabledByTeam[k]; preserveScrollAndRender(renderActiveView); showToast(`${TEAMS[k].short} alerts ${alertEnabledByTeam[k] ? 'enabled' : 'muted'}`, 'emerald'); }
         function toggleStanding(id) { standingsExpanded[id] = !standingsExpanded[id]; preserveScrollAndRender(renderActiveView); }
-        function toggleAllStandings() { const anyOpen = Object.values(standingsExpanded).some(Boolean); Object.keys(standingsExpanded).forEach(k => { standingsExpanded[k] = !anyOpen; }); preserveScrollAndRender(renderActiveView); }
-        function setNewsFilter(f) { activeNewsFilter = f; preserveScrollAndRender(renderActiveView); }
-        function setNewsSearch(q) { newsSearchQuery = q; updateNewsListDomInPlace(); }
+        function toggleAllStandings() { const next = !Object.values(standingsExpanded).some(Boolean); Object.keys(standingsExpanded).forEach(k => { standingsExpanded[k] = next; }); preserveScrollAndRender(renderActiveView); }
+        function setNewsFilter(f) { activeNewsFilter = f; if (!updateNewsListDomInPlace()) preserveScrollAndRender(renderActiveView); }
+        function setNewsSearch(q) { newsSearchQuery = q; if (!updateNewsListDomInPlace()) preserveScrollAndRender(renderActiveView); }
 
         /* ============================================================================
-         * 9. INTERVALS & BOOTSTRAP
+         * 9. INITIALIZATION & LIVE LOOPS
          * ============================================================================ */
-        setInterval(() => {
-            if (isPaused) return;
-            const c = document.getElementById('liveGmtClock');
-            if (c) c.textContent = formatNowGMT();
-
-            ['mu', 'rm', 'tw'].forEach(k => {
-                const el = document.getElementById('countdown-' + k);
-                const iso = TEAMS[k] && TEAMS[k].nextMatch && TEAMS[k].nextMatch.iso;
-                if (el && iso) el.textContent = getCountdownText(iso);
-            });
-
-            const upList = getUpcomingGamesList();
-            upList.forEach((g, idx) => {
-                const uEl = document.getElementById('upcomingCd-' + idx);
-                if (uEl && g.iso) uEl.textContent = getCountdownText(g.iso);
-            });
-
-            const curList = getActiveLiveMatches();
-            curList.forEach((m, idx) => {
-                const cEl = document.getElementById('currentMatchCd-' + idx);
-                if (cEl && m.iso) cEl.textContent = getCountdownText(m.iso);
-            });
-
-            if (modalContext && !document.getElementById('matchModal').classList.contains('hidden')) {
-                if (modalAutoRefreshEnabled) {
-                    modalCountdownSec -= 1;
-                    if (modalCountdownSec <= 0) {
-                        modalCountdownSec = 15;
-                        openMatchModal(modalContext.teamKey, modalContext.eventId, modalContext.fallbackTitle, true, true, modalContext.sportOverride, modalContext.leagueOverride, modalContext.isoOverride);
-                    }
-                }
-                renderModalAutoButton();
-            }
-
-            checkFiveMinuteAlerts();
-        }, 1000);
-
-        setInterval(() => { if (!isPaused) nextWireItem(); }, 6500);
-        setInterval(() => { if (!isPaused) refreshAllLive(false); }, 15000);
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeArticleReader(false);
-                closeMatchModal();
-            }
-        });
-
-        (async function init() {
-            syncDynamicDateLabels();
-            const gEl = document.getElementById('liveGmtClock');
-            if (gEl) gEl.textContent = formatNowGMT();
+        document.addEventListener('DOMContentLoaded', async () => {
             loadReadNewsIds();
+            syncDynamicDateLabels();
 
             try {
                 const savedPreset = localStorage.getItem(SOUND_PRESET_KEY);
                 const selectEl = document.getElementById('soundPreset');
-                if (savedPreset && selectEl) selectEl.value = savedPreset;
+                if (savedPreset && selectEl && Array.from(selectEl.options).some(o => o.value === savedPreset)) {
+                    selectEl.value = savedPreset;
+                }
             } catch {}
 
-            const savedRing = await loadCustomSoundFromDB();
-            if (savedRing && savedRing.blob) {
-                applyCustomAudioBlob(savedRing);
+            const savedAudio = await loadCustomSoundFromDB();
+            if (savedAudio && savedAudio.blob) {
+                applyCustomAudioBlob(savedAudio);
             } else {
                 updateCustomSoundUI();
             }
 
             ['mu', 'rm', 'tw'].forEach(k => { const s = document.getElementById('splashCrest-' + k); if (s) s.innerHTML = getCrestHTML(k); });
-            renderHeaderApiStatus(); renderWire(); renderNavTabs(); renderActiveView();
-            setTimeout(dismissSplash, 1800);
-            await refreshAllLive(false);
-        })();
+            const clk = document.getElementById('liveGmtClock'); if (clk) clk.textContent = formatNowGMT();
+            renderHeaderApiStatus(); renderWire(); renderNavTabs(); renderActiveView(); renderModalAutoButton();
+
+            setTimeout(() => { if (!splashDismissed) dismissSplash(); }, 1850);
+            refreshAllLive(false);
+
+            setInterval(() => {
+                if (isPaused) return;
+                syncDynamicDateLabels();
+                const c = document.getElementById('liveGmtClock'); if (c) c.textContent = formatNowGMT();
+
+                const upList = getUpcomingGamesList();
+                upList.forEach((g, idx) => {
+                    const el = document.getElementById(`upcomingCd-${idx}`);
+                    if (el && g.iso) el.textContent = getCountdownText(g.iso);
+                });
+
+                ['mu', 'rm', 'tw'].forEach(k => {
+                    const el = document.getElementById(`teamCountdown-${k}`);
+                    if (el && TEAMS[k].nextMatch && TEAMS[k].nextMatch.iso) {
+                        el.textContent = getCountdownText(TEAMS[k].nextMatch.iso);
+                    }
+                });
+
+                checkFiveMinuteAlerts();
+
+                if (modalContext && !document.getElementById('matchModal').classList.contains('hidden') && modalAutoRefreshEnabled) {
+                    modalCountdownSec -= 1;
+                    if (modalCountdownSec <= 0) {
+                        modalCountdownSec = 15;
+                        openMatchModal(modalContext.teamKey, modalContext.eventId, modalContext.fallbackTitle, true, true, modalContext.sportOverride, modalContext.leagueOverride, modalContext.isoOverride);
+                    } else {
+                        renderModalAutoButton();
+                    }
+                }
+            }, 1000);
+
+            setInterval(() => {
+                if (!isPaused) refreshAllLive(false);
+            }, 30000);
+        });
     </script>
 </body>
 </html>
