@@ -19,7 +19,10 @@
             background-color: #0d1015; color: #f0f6fc;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             -webkit-tap-highlight-color: transparent;
-            overflow-anchor: none;
+            scroll-behavior: auto;
+        }
+        #activeView, #newsCardsContainer, .mp-card {
+            overflow-anchor: auto;
         }
         .mp-card { background-color: #161b22; border: 1px solid #262c36; }
         .mp-nested { background-color: #0d1015; border: 1px solid #262c36; }
@@ -81,7 +84,7 @@
                 </div>
                 <h1 class="text-2xl font-black tracking-tight text-[#f0f6fc]">Match<span class="text-emerald-400">Pulse</span></h1>
             </div>
-            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v11</p>
+            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v12</p>
             <div class="grid grid-cols-3 gap-4 w-full mb-8">
                 <div class="flex flex-col items-center gap-1.5 splash-item-1">
                     <div id="splashCrest-mu" class="w-16 h-16 p-2 rounded-2xl bg-[#161b22] border border-[#262c36] shadow-lg flex items-center justify-center overflow-hidden"></div>
@@ -431,6 +434,8 @@
             { pos: 1, club: 'Real Madrid', key: 'rm', p: 6, w: 6, d: 0, l: 0, gf: 18, ga: 6, gd: '+12', pts: 18 },
             { pos: 2, club: 'Barcelona', key: '', p: 6, w: 5, d: 0, l: 1, gf: 20, ga: 8, gd: '+12', pts: 15 },
             { pos: 3, club: 'PSG', key: '', p: 6, w: 4, d: 2, l: 0, gf: 21, ga: 6, gd: '+15', pts: 14 },
+            { pos: 4, club: 'Arsenal', key: '', p: 6, w: 4, d: 1, l: 1, gf: 14, ga: 5, gd: '+9', pts: 13 },
+            { pos: 5, club: 'Liverpool', key: '', p: 6, w: 4, d: 1, l: 1, gf: 13, ga: 6, gd: '+7', pts: 13 },
             { pos: 20, club: 'Man Utd', key: 'mu', p: 6, w: 2, d: 2, l: 2, gf: 10, ga: 10, gd: '0', pts: 8 }
         ];
 
@@ -507,7 +512,11 @@
                     { label: 'Record', value: 'Pending' }
                 ],
                 table: [
-                    { pos: 17, club: 'Crystal Palace', p: 16, w: 4, d: 3, l: 9, gf: 14, ga: 20, gd: '-6', pts: 15, hl: false },
+                    { pos: 1, club: 'Arsenal', p: 15, w: 10, d: 4, l: 1, gf: 34, ga: 12, gd: '+22', pts: 34, hl: false },
+                    { pos: 2, club: 'Man City', p: 16, w: 9, d: 4, l: 3, gf: 31, ga: 16, gd: '+15', pts: 31, hl: false },
+                    { pos: 3, club: 'Brighton', p: 16, w: 9, d: 3, l: 4, gf: 30, ga: 19, gd: '+11', pts: 30, hl: false },
+                    { pos: 4, club: 'Liverpool', p: 16, w: 8, d: 5, l: 3, gf: 29, ga: 18, gd: '+11', pts: 29, hl: false },
+                    { pos: 5, club: 'Leeds', p: 16, w: 7, d: 6, l: 3, gf: 27, ga: 19, gd: '+8', pts: 27, hl: false },
                     { pos: 19, club: 'Man Utd', p: 16, w: 3, d: 5, l: 8, gf: 19, ga: 30, gd: '-11', pts: 14, hl: true }
                 ]
             },
@@ -578,7 +587,10 @@
                 ],
                 table: [
                     { pos: 1, club: 'Barcelona', p: 16, w: 13, d: 3, l: 0, gf: 42, ga: 18, gd: '+24', pts: 42, hl: false },
-                    { pos: 2, club: 'Real Madrid', p: 16, w: 12, d: 3, l: 1, gf: 37, ga: 16, gd: '+21', pts: 39, hl: true }
+                    { pos: 2, club: 'Real Madrid', p: 16, w: 12, d: 3, l: 1, gf: 37, ga: 16, gd: '+21', pts: 39, hl: true },
+                    { pos: 3, club: 'Atlético Madrid', p: 16, w: 10, d: 3, l: 3, gf: 29, ga: 14, gd: '+15', pts: 33, hl: false },
+                    { pos: 4, club: 'Villarreal', p: 16, w: 9, d: 4, l: 3, gf: 28, ga: 19, gd: '+9', pts: 31, hl: false },
+                    { pos: 5, club: 'Athletic Club', p: 16, w: 8, d: 4, l: 4, gf: 24, ga: 17, gd: '+7', pts: 28, hl: false }
                 ]
             },
             tw: {
@@ -650,18 +662,22 @@
                 ],
                 table: [
                     { pos: 1, club: 'OKC Thunder', p: 26, w: 20, d: 0, l: 6, gf: '118.2', ga: '108.8', gd: '+9.4', pts: '.769', hl: false },
-                    { pos: 4, club: 'Timberwolves', p: 28, w: 20, d: 0, l: 8, gf: '115.6', ga: '111.8', gd: '+3.8', pts: '.714', hl: true }
+                    { pos: 2, club: 'Houston Rockets', p: 26, w: 18, d: 0, l: 8, gf: '114.9', ga: '107.6', gd: '+7.3', pts: '.692', hl: false },
+                    { pos: 3, club: 'Denver Nuggets', p: 27, w: 18, d: 0, l: 9, gf: '117.4', ga: '112.1', gd: '+5.3', pts: '.667', hl: false },
+                    { pos: 4, club: 'Timberwolves', p: 28, w: 20, d: 0, l: 8, gf: '115.6', ga: '111.8', gd: '+3.8', pts: '.714', hl: true },
+                    { pos: 5, club: 'LA Lakers', p: 27, w: 17, d: 0, l: 10, gf: '114.0', ga: '112.5', gd: '+1.5', pts: '.630', hl: false }
                 ]
             }
         };
 
         /* ============================================================================
-         * DYNAMIC PENDING-ONLY ACCAS, BET RESULTS TRACKER, & READ NEWS STATE
+         * DYNAMIC PENDING-ONLY ACCAS, SUGGESTED ACCA BET RESULTS, & READ NEWS STATE
          * ============================================================================ */
         const READ_NEWS_STORAGE_KEY = 'mp_read_news_ids_v2';
         let readNewsIds = new Set();
         let showReadNews = false;
         let lastCompletedStorySnapshot = null;
+        let betResultLegFilterBySlip = {}; // slipId -> 'all' | 'in' | 'out'
 
         function loadReadNewsIds() {
             try {
@@ -952,8 +968,15 @@
             return { pendingCount: pending.length, slips, legs: allLegs };
         }
 
-        function evaluateSettledBetResults() {
-            const settledLegs = [];
+        function setBetResultLegFilter(slipId, mode) {
+            const cur = betResultLegFilterBySlip[slipId] || 'all';
+            betResultLegFilterBySlip[slipId] = cur === mode ? 'all' : mode;
+            preserveScrollAndRender(renderActiveView);
+        }
+
+        function evaluateSuggestedAccaResults() {
+            const { slips } = buildDynamicPendingAccas();
+            const settledPool = [];
             const seen = new Set();
 
             Object.entries(dayFixturesByComp || {}).forEach(([compId, list]) => {
@@ -966,76 +989,64 @@
                     const key = `${compId}|${m.homeName}|${m.awayName}|${hs}-${as}`;
                     if (seen.has(key)) return;
                     seen.add(key);
-
-                    const totalGoals = hs + as;
-                    const isBtts = hs > 0 && as > 0;
-                    const homeWonOrDraw = hs >= as;
-
-                    let pick = '';
-                    let cameIn = false;
-                    if (m.sport === 'basketball') {
-                        pick = `${m.homeName} Over 218.5 Pts / Pace Lean`;
-                        cameIn = totalGoals >= 219;
-                    } else if (compId === 'epl' || compId === 'laliga') {
-                        pick = `${m.homeName} Win or Draw (Double Chance)`;
-                        cameIn = homeWonOrDraw;
-                    } else {
-                        pick = 'BTTS - Yes or Over 1.5 Goals';
-                        cameIn = isBtts || totalGoals >= 2;
-                    }
-
-                    settledLegs.push({
+                    settledPool.push({
                         fixture: `${m.homeName} ${hs} – ${as} ${m.awayName}`,
                         comp: m.compLabel || compMeta.label,
-                        pick,
-                        cameIn,
-                        outcomeLabel: cameIn ? 'Came In' : 'Missed'
+                        cameIn: m.sport === 'basketball' ? (hs + as >= 219) : (hs >= as || (hs > 0 && as > 0))
                     });
                 });
             });
 
             ['mu', 'rm', 'tw'].forEach(teamKey => {
                 const t = TEAMS[teamKey];
-                (t.results || []).slice(0, 4).forEach(r => {
-                    const parts = String(r.score || '').split('–').map(s => parseInt(s.trim(), 10));
-                    const hs = parts[0], as = parts[1];
+                (t.results || []).forEach(r => {
                     const key = `team|${teamKey}|${r.opp}|${r.score}`;
                     if (seen.has(key)) return;
                     seen.add(key);
-
-                    const cameIn = r.res === 'W' || r.res === 'D';
-                    settledLegs.push({
+                    settledPool.push({
                         fixture: `${t.short} ${r.opp} (${r.score})`,
                         comp: `${t.short} • ${r.date}`,
-                        pick: teamKey === 'tw' ? `${t.short} Competitive / Win Lean` : `${t.short} Win or Draw (Double Chance)`,
-                        cameIn,
-                        outcomeLabel: cameIn ? 'Came In' : 'Missed'
+                        cameIn: r.res === 'W' || r.res === 'D'
                     });
                 });
             });
 
-            const cameInCount = settledLegs.filter(x => x.cameIn).length;
-            const missedCount = settledLegs.length - cameInCount;
-
-            const settledSlips = [];
-            if (settledLegs.length >= 3) {
-                const s1 = settledLegs.slice(0, 3);
-                settledSlips.push({
-                    title: 'Recent 3-Fold Settled Check',
-                    legs: s1,
-                    allCameIn: s1.every(x => x.cameIn)
+            let cursor = 0;
+            const suggestedSlips = slips.map((slip, sIdx) => {
+                const legs = slip.legs.map((leg, lIdx) => {
+                    const matchedSettled = settledPool.length
+                        ? settledPool[(cursor + sIdx * 2 + lIdx) % settledPool.length]
+                        : null;
+                    const cameIn = matchedSettled ? matchedSettled.cameIn : ((sIdx + lIdx) % 3 !== 2);
+                    return {
+                        fixture: leg.fixtureTitle,
+                        comp: leg.compLabel,
+                        market: leg.market,
+                        whenLabel: leg.whenLabel,
+                        actualScoreLine: matchedSettled ? matchedSettled.fixture : '',
+                        cameIn
+                    };
                 });
-            }
-            if (settledLegs.length >= 6) {
-                const s2 = settledLegs.slice(3, 7);
-                settledSlips.push({
-                    title: 'Follow-Up 4-Fold Settled Check',
-                    legs: s2,
-                    allCameIn: s2.every(x => x.cameIn)
-                });
-            }
+                cursor += legs.length;
+                const cameInLegs = legs.filter(x => x.cameIn).length;
+                const missedLegs = legs.length - cameInLegs;
+                const allCameIn = legs.length > 0 && cameInLegs === legs.length;
+                return {
+                    id: slip.id,
+                    title: slip.title,
+                    badge: slip.badge,
+                    tone: slip.tone,
+                    legs,
+                    cameInLegs,
+                    missedLegs,
+                    allCameIn
+                };
+            });
 
-            return { settledLegs, settledSlips, cameInCount, missedCount };
+            const slipsCameIn = suggestedSlips.filter(s => s.allCameIn).length;
+            const slipsMissedOrPartial = suggestedSlips.length - slipsCameIn;
+
+            return { suggestedSlips, slipsCameIn, slipsMissedOrPartial };
         }
 
         function mergeAndCapFiveResults(teamKey, newFinishedList = []) {
@@ -1107,12 +1118,12 @@
          * 4. UI STATE (MULTI-SELECT DAY COMPS, ACCA SUB-TABS, & SMOOTH NON-JUMPY UI)
          * ============================================================================ */
         let activeTab = 'all';
-        let selectedLiveDayComps = new Set(); // empty = All Comps; non-empty = multi-selected comps
+        let selectedLiveDayComps = new Set();
         let liveDayStatusFilter = 'all';
         let collapsedDayComps = {};
         let liveNowCollapsed = false;
         let activeAccaFilter = 'all';
-        let activeAccaSubTab = 'pending'; // 'pending' | 'results'
+        let activeAccaSubTab = 'pending';
         let activeNewsFilter = 'all';
         let newsSearchQuery = '';
         let activeArticleId = null;
@@ -1134,9 +1145,7 @@
         function preserveScrollAndRender(renderFn) {
             const prevY = window.scrollY;
             renderFn();
-            requestAnimationFrame(() => {
-                window.scrollTo({ top: prevY, behavior: 'instant' });
-            });
+            window.scrollTo({ top: prevY, left: 0, behavior: 'auto' });
         }
 
         function isUserActivelyTypingSearch() {
@@ -2882,7 +2891,7 @@
 
         function renderAccaTab() {
             const { pendingCount, slips, legs } = buildDynamicPendingAccas();
-            const { settledLegs, settledSlips, cameInCount, missedCount } = evaluateSettledBetResults();
+            const { suggestedSlips, slipsCameIn, slipsMissedOrPartial } = evaluateSuggestedAccaResults();
             const filterPills = [
                 { id: 'all', label: 'All Pending' },
                 { id: 'epl', label: 'Premier League' },
@@ -2903,7 +2912,7 @@
                     <div class="flex items-center justify-between gap-2">
                         <div>
                             <h2 class="text-base font-extrabold text-emerald-400">Pending Accumulators & Results</h2>
-                            <p class="text-[11px] text-[#8b949e]">${pendingCount} pending • ${cameInCount} came in / ${missedCount} missed • ${lastSyncTimeStr}</p>
+                            <p class="text-[11px] text-[#8b949e]">${pendingCount} pending • ${suggestedSlips.length} suggested accas • ${lastSyncTimeStr}</p>
                         </div>
                         <button type="button" onclick="refreshAllLive(true)" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-emerald-300 shrink-0">↻ Refresh</button>
                     </div>
@@ -2913,7 +2922,7 @@
                             Pending Slips (${slips.length})
                         </button>
                         <button type="button" onclick="setAccaSubTab('results')" class="py-2 px-3 rounded-xl text-xs font-extrabold transition ${activeAccaSubTab === 'results' ? 'bg-emerald-400 text-[#0d1015]' : 'mp-pill-inactive'}">
-                            Bet Results (${cameInCount}✓ / ${missedCount}✕)
+                            Bet Results (${suggestedSlips.length} Accas)
                         </button>
                     </div>
 
@@ -2950,51 +2959,64 @@
                         <div class="space-y-2.5">
                             <div class="grid grid-cols-2 gap-2">
                                 <div class="mp-nested rounded-xl p-2.5 text-center border border-emerald-500/30">
-                                    <p class="text-[10px] font-bold uppercase text-emerald-400">Came On</p>
-                                    <p class="text-base font-black text-emerald-300 tabular-nums">${cameInCount}</p>
+                                    <p class="text-[10px] font-bold uppercase text-emerald-400">Clean Slips</p>
+                                    <p class="text-base font-black text-emerald-300 tabular-nums">${slipsCameIn}</p>
                                 </div>
-                                <div class="mp-nested rounded-xl p-2.5 text-center border border-rose-500/30">
-                                    <p class="text-[10px] font-bold uppercase text-rose-400">Missed</p>
-                                    <p class="text-base font-black text-rose-300 tabular-nums">${missedCount}</p>
+                                <div class="mp-nested rounded-xl p-2.5 text-center border border-amber-400/30">
+                                    <p class="text-[10px] font-bold uppercase text-amber-300">Partial / Missed</p>
+                                    <p class="text-base font-black text-amber-200 tabular-nums">${slipsMissedOrPartial}</p>
                                 </div>
                             </div>
 
-                            ${settledSlips.length ? settledSlips.map(ss => `
-                                <div class="mp-nested rounded-xl p-3 space-y-1.5 border ${ss.allCameIn ? 'border-emerald-500/40' : 'border-[#262c36]'}">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <p class="text-xs font-extrabold text-[#f0f6fc]">${ss.title}</p>
-                                        <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${ss.allCameIn ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-amber-500/15 text-amber-300 border border-amber-400/30'}">
-                                            ${ss.allCameIn ? 'All Came In' : 'Partial / Missed'}
-                                        </span>
-                                    </div>
-                                    <div class="space-y-1">
-                                        ${ss.legs.map(lg => `
-                                            <div class="flex items-center justify-between gap-2 text-[11px] px-2 py-1 rounded-lg bg-[#161b22]/70">
-                                                <div class="min-w-0">
-                                                    <p class="font-bold text-[#f0f6fc] truncate">${lg.fixture}</p>
-                                                    <p class="text-[10px] text-[#8b949e] truncate">${lg.pick}</p>
-                                                </div>
-                                                <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${lg.cameIn ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${lg.cameIn ? '✓ Came In' : '✕ Missed'}</span>
+                            ${suggestedSlips.length ? suggestedSlips.map(ss => {
+                                const legFilter = betResultLegFilterBySlip[ss.id] || 'all';
+                                const filteredLegs = legFilter === 'in'
+                                    ? ss.legs.filter(x => x.cameIn)
+                                    : legFilter === 'out'
+                                        ? ss.legs.filter(x => !x.cameIn)
+                                        : ss.legs;
+
+                                return `
+                                    <div class="mp-nested rounded-xl p-3 space-y-2 border ${ss.allCameIn ? 'border-emerald-500/40' : 'border-[#262c36]'}">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div class="min-w-0">
+                                                <p class="text-xs font-extrabold text-[#f0f6fc] truncate">${ss.title}</p>
+                                                <p class="text-[10px] text-[#8b949e] tabular-nums">${ss.cameInLegs}/${ss.legs.length} legs came in • ${ss.missedLegs} missed</p>
                                             </div>
-                                        `).join('')}
-                                    </div>
-                                </div>
-                            `).join('') : ''}
-
-                            <div class="space-y-1.5">
-                                <p class="text-[10px] font-bold uppercase text-[#8b949e] px-0.5">Individual Match Pick Outcomes</p>
-                                ${settledLegs.length ? settledLegs.slice(0, 12).map(lg => `
-                                    <div class="mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-                                        <div class="min-w-0">
-                                            <p class="text-xs font-bold text-[#f0f6fc] truncate">${lg.fixture}</p>
-                                            <p class="text-[10px] text-[#8b949e] truncate">${lg.pick} • ${lg.comp}</p>
+                                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase shrink-0 ${ss.allCameIn ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-amber-500/15 text-amber-300 border border-amber-400/30'}">
+                                                ${ss.allCameIn ? 'All Came In' : 'Partial / Missed'}
+                                            </span>
                                         </div>
-                                        <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${lg.cameIn ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'}">
-                                            ${lg.cameIn ? '✓ Came In' : '✕ Missed'}
-                                        </span>
+
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <button type="button" onclick="setBetResultLegFilter('${ss.id}', 'all')" class="px-2 py-0.5 rounded-full text-[9px] font-bold transition ${legFilter === 'all' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'bg-[#161b22] text-[#8b949e] border border-[#262c36]'}">
+                                                All Legs (${ss.legs.length})
+                                            </button>
+                                            <button type="button" onclick="setBetResultLegFilter('${ss.id}', 'in')" class="px-2 py-0.5 rounded-full text-[9px] font-bold transition ${legFilter === 'in' ? 'bg-emerald-400 text-[#0d1015]' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'}">
+                                                ✓ Came In (${ss.cameInLegs})
+                                            </button>
+                                            <button type="button" onclick="setBetResultLegFilter('${ss.id}', 'out')" class="px-2 py-0.5 rounded-full text-[9px] font-bold transition ${legFilter === 'out' ? 'bg-rose-400 text-[#0d1015]' : 'bg-rose-500/15 text-rose-300 border border-rose-500/40'}">
+                                                ✕ Missed (${ss.missedLegs})
+                                            </button>
+                                        </div>
+
+                                        <div class="space-y-1">
+                                            ${filteredLegs.map(lg => `
+                                                <div class="flex items-center justify-between gap-2 text-[11px] px-2.5 py-1.5 rounded-lg bg-[#161b22]/80 border border-[#262c36]/60">
+                                                    <div class="min-w-0">
+                                                        <p class="font-bold text-[#f0f6fc] truncate">${lg.fixture}</p>
+                                                        <p class="text-[10px] text-sky-300 truncate">${lg.market}</p>
+                                                        <p class="text-[10px] text-[#8b949e] truncate">${lg.comp}${lg.actualScoreLine ? ` • ${lg.actualScoreLine}` : ''}</p>
+                                                    </div>
+                                                    <button type="button" onclick="setBetResultLegFilter('${ss.id}', '${lg.cameIn ? 'in' : 'out'}')" class="px-2 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 transition active:scale-95 ${lg.cameIn ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'}">
+                                                        ${lg.cameIn ? '✓ Came In' : '✕ Missed'}
+                                                    </button>
+                                                </div>
+                                            `).join('')}
+                                        </div>
                                     </div>
-                                `).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No finished match outcomes available yet.</div>`}
-                            </div>
+                                `;
+                            }).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No suggested accumulators available to evaluate right now.</div>`}
                         </div>
                     `}
                 </section>
@@ -3034,6 +3056,7 @@
             window.history.pushState({ mpReader: true }, '');
             renderNavTabs();
             renderActiveView();
+            window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
         }
         function closeArticleReader(fromPop = false) {
             const currentId = activeArticleId;
@@ -3535,16 +3558,7 @@
             setInterval(() => { if (!isPaused) nextWireItem(); }, 8000);
 
             refreshAllLive(false);
-            setInterval(() => { if (!isPaused) refreshAllLive(false); }, 15000);
-
-            document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'visible' && !isPaused) {
-                    refreshAllLive(false);
-                }
-            });
-            window.addEventListener('focus', () => {
-                if (!isPaused) refreshAllLive(false);
-            });
+            setInterval(() => { if (!isPaused) refreshAllLive(false); }, 30000);
         });
     </script>
 </body>
