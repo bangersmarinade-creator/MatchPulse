@@ -84,7 +84,7 @@
                 </div>
                 <h1 class="text-2xl font-black tracking-tight text-[#f0f6fc]">Match<span class="text-emerald-400">Pulse</span></h1>
             </div>
-            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v13</p>
+            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v14</p>
             <div class="grid grid-cols-3 gap-4 w-full mb-8">
                 <div class="flex flex-col items-center gap-1.5 splash-item-1">
                     <div id="splashCrest-mu" class="w-16 h-16 p-2 rounded-2xl bg-[#161b22] border border-[#262c36] shadow-lg flex items-center justify-center overflow-hidden"></div>
@@ -127,7 +127,7 @@
                             </span>
                         </div>
                         <p class="text-[11px] text-[#8b949e] mt-1 truncate tabular-nums">
-                            <span id="liveGmtClock" class="text-[#f0f6fc] font-medium">--:--:-- GMT</span> · <span id="liveDateLabel">Sun, 20 Dec 2026</span>
+                            <span id="liveGmtClock" class="text-[#f0f6fc] font-medium">--:--:-- GMT</span> · <span id="liveDateLabel">Mon, 21 Dec 2026</span>
                         </p>
                     </div>
                 </div>
@@ -212,7 +212,7 @@
         <main id="activeView" class="min-w-0"></main>
 
         <footer id="mpFooter" class="text-center text-[11px] text-[#8b949e] pt-1 pb-4 px-2">
-            MatchPulse • ESPN Scores & Standings + Multi-Source News • <span id="footerDateLabel">Sun, 20 Dec 2026</span>
+            MatchPulse • ESPN Scores & Standings + Multi-Source News • <span id="footerDateLabel">Mon, 21 Dec 2026</span>
         </footer>
     </div>
 
@@ -247,7 +247,7 @@
 
     <script>
         /* ============================================================================
-         * 1. PROXY, TEAM IDS, DAY FIXTURES, CRESTS & MULTI-SOURCE NEWS FEEDS
+         * 1. PROXY, TEAM IDS, FOOTBALL FIXTURES, CRESTS & MULTI-SOURCE NEWS FEEDS
          * ============================================================================ */
         const PROXY_BASE = 'https://matchpulse-proxy.bangersmarinade.workers.dev/?url=';
 
@@ -257,6 +257,7 @@
             tw: { sport: 'basketball', league: 'nba', teamId: '16', match: ['MIN', 'Timberwolves'] }
         };
 
+        // Football-only competition feeds (NBA intentionally excluded from Acca tips)
         const DAY_COMPETITION_FEEDS = [
             { id: 'epl', label: 'Premier League', region: 'England', sport: 'soccer', league: 'eng.1', dot: 'bg-red-500' },
             { id: 'laliga', label: 'La Liga', region: 'Spain', sport: 'soccer', league: 'esp.1', dot: 'bg-amber-300' },
@@ -267,8 +268,7 @@
             { id: 'ucl', label: 'Champions League', region: 'Europe', sport: 'soccer', league: 'uefa.champions', dot: 'bg-slate-200' },
             { id: 'cdr', label: 'Copa del Rey', region: 'Spain', sport: 'soccer', league: 'esp.copa_del_rey', dot: 'bg-amber-400' },
             { id: 'supercopa', label: 'Supercopa de España', region: 'Spain', sport: 'soccer', league: 'esp.super_cup', dot: 'bg-sky-400' },
-            { id: 'facup', label: 'FA Cup', region: 'England', sport: 'soccer', league: 'eng.fa', dot: 'bg-red-400' },
-            { id: 'nba', label: 'NBA', region: 'Basketball', sport: 'basketball', league: 'nba', dot: 'bg-indigo-400' }
+            { id: 'facup', label: 'FA Cup', region: 'England', sport: 'soccer', league: 'eng.fa', dot: 'bg-red-400' }
         ];
 
         const CUP_SCOREBOARD_FEEDS = {
@@ -974,15 +974,61 @@
         };
 
         /* ============================================================================
-         * DYNAMIC FOOTBALL + NBA ACCAS, PERSISTENT SLIP LIFECYCLE, & READ NEWS
+         * FOOTBALL-ONLY ACCAS, PERSISTENT SLIPS & BET365-STYLE RESULTS
          * ============================================================================ */
         const READ_NEWS_STORAGE_KEY = 'mp_read_news_ids_v2';
+        const PERSISTED_ACCA_SLIPS_KEY = 'mp_persisted_acca_slips_v1';
         let readNewsIds = new Set();
         let showReadNews = false;
         let lastCompletedStorySnapshot = null;
         let betResultSummaryFilter = 'all';
-        let accaShuffleSeed = 0;
-        let lockedSlipRegistry = new Map();
+        let accaBatchNumber = 1;
+        let persistedAccaSlips = [];
+
+        function loadPersistedAccaSlips() {
+            try {
+                const raw = localStorage.getItem(PERSISTED_ACCA_SLIPS_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        persistedAccaSlips = parsed.filter(s => s && Array.isArray(s.legs) && s.legs.length >= 2);
+                    }
+                }
+            } catch {}
+        }
+
+        function savePersistedAccaSlips() {
+            try {
+                localStorage.setItem(PERSISTED_ACCA_SLIPS_KEY, JSON.stringify(persistedAccaSlips));
+            } catch {}
+        }
+
+        function deletePersistedSlip(slipId) {
+            persistedAccaSlips = persistedAccaSlips.filter(s => s.id !== slipId);
+            savePersistedAccaSlips();
+            preserveScrollAndRender(renderActiveView);
+            showToast('Slip deleted from history', 'slate');
+        }
+
+        function deleteAllSettledSlips() {
+            const { evaluatedSlips } = evaluateSuggestedAccaResults();
+            const settledIds = new Set(evaluatedSlips.filter(s => s.isFinalSettled).map(s => s.id));
+            if (!settledIds.size) return;
+            persistedAccaSlips = persistedAccaSlips.filter(s => !settledIds.has(s.id));
+            savePersistedAccaSlips();
+            preserveScrollAndRender(renderActiveView);
+            showToast(`Deleted ${settledIds.size} settled slip${settledIds.size > 1 ? 's' : ''}`, 'slate');
+        }
+
+        function getFoldWord(count) {
+            const words = {
+                2: 'Doubles', 3: 'Trebles', 4: 'Four-Folds', 5: 'Five-Folds',
+                6: 'Six-Folds', 7: 'Seven-Folds', 8: 'Eight-Folds', 9: 'Nine-Folds',
+                10: 'Ten-Folds', 11: 'Eleven-Folds', 12: 'Twelve-Folds', 13: 'Thirteen-Folds',
+                14: 'Fourteen-Folds'
+            };
+            return words[count] || `${count}-Folds`;
+        }
 
         function loadReadNewsIds() {
             try {
@@ -1053,9 +1099,10 @@
             renderActiveView();
         }
 
+        // Football-only pending pool (strictly soccer, no NBA, today & tomorrow)
         function getPendingUpcomingGamesPool() {
             const nowMs = Date.now();
-            const maxHorizonMs = nowMs + (48 * 60 * 60 * 1000); // Today & Tomorrow only
+            const maxHorizonMs = nowMs + (48 * 60 * 60 * 1000);
             const liveEventIds = new Set(
                 liveGames.filter(g => !g.isFinished).map(g => String(g.id || '').trim()).filter(Boolean)
             );
@@ -1065,9 +1112,11 @@
 
             Object.entries(dayFixturesByComp || {}).forEach(([compId, list]) => {
                 if (!Array.isArray(list)) return;
-                const compMeta = DAY_COMPETITION_FEEDS.find(c => c.id === compId) || { label: compId.toUpperCase(), sport: 'soccer', league: '' };
+                const compMeta = DAY_COMPETITION_FEEDS.find(c => c.id === compId);
+                if (!compMeta || compMeta.sport !== 'soccer' || compId === 'nba') return;
 
                 list.forEach(m => {
+                    if (m.sport !== 'soccer' || m.compId === 'nba') return;
                     if (m.bucket === 'live' || m.bucket === 'ft') return;
                     if (m.id && liveEventIds.has(String(m.id))) return;
 
@@ -1088,10 +1137,12 @@
                         compId,
                         compLabel: m.compLabel || compMeta.label,
                         region: m.region || compMeta.region || '',
-                        sport: m.sport || compMeta.sport,
+                        sport: 'soccer',
                         league: m.league || compMeta.league,
                         homeName: m.homeName,
                         awayName: m.awayName,
+                        homeLogo: m.homeLogo || '',
+                        awayLogo: m.awayLogo || '',
                         fixtureTitle: `${m.homeName} vs ${m.awayName}`,
                         bucket: m.bucket || 'upcoming',
                         iso: m.iso || '',
@@ -1102,7 +1153,6 @@
                 });
             });
 
-            // Sort each league chronologically, then round-robin across all leagues
             const compQueues = Object.values(byComp).map(arr => arr.sort((a, b) => a.startMs - b.startMs));
             const mixedPool = [];
             let added = true;
@@ -1123,69 +1173,48 @@
         }
 
         function buildBookmakerAngleForGame(game, style = 'prob') {
-            const compLow = (game.compLabel || '').toLowerCase();
-            if (compLow.includes('nba') || game.sport === 'basketball') {
-                if (style === 'return') {
-                    return {
-                        market: 'Alt Total Points + Moneyline Combo',
-                        bookmakerHint: 'bet365 Bet Builder / Betfred #PickYourPunt',
-                        probLabel: 'Lower Prob • Higher Return',
-                        tone: 'amber',
-                        note: 'Pending pre-tipoff game; carries through to Results once final.'
-                    };
-                }
-                return {
-                    market: 'Spread / Total Points Lean',
-                    bookmakerHint: 'bet365 / Betfred NBA Lines',
-                    probLabel: 'Balanced Prob',
-                    tone: 'sky',
-                    note: 'Check late injury tags before tip-off.'
-                };
-            }
-
             if (style === 'prob') {
                 return {
-                    market: `${game.homeName} Win or Draw (Double Chance)`,
+                    selection: `${game.homeName} or Draw`,
+                    odds: '4/7',
+                    market: 'Double Chance',
                     bookmakerHint: 'bet365 Double Chance / Betfred',
                     probLabel: 'Higher Prob • Core Leg',
                     tone: 'emerald',
-                    note: 'Football + NBA cross-league leg prior to kick-off.'
+                    note: 'Football accumulator leg prior to kick-off.'
                 };
             }
             if (style === 'goals') {
                 return {
-                    market: 'Both Teams to Score (BTTS - Yes) or Over 1.5 Goals',
-                    bookmakerHint: 'bet365 / Betfred Goals Market',
+                    selection: 'Yes',
+                    odds: '19/20',
+                    market: 'Both Teams to Score',
+                    bookmakerHint: 'bet365 / Betfred BTTS',
                     probLabel: 'Medium Prob • Solid Return',
                     tone: 'sky',
-                    note: 'Pending fixture; settles automatically at Full-Time.'
+                    note: 'Settles automatically at Full-Time.'
                 };
             }
             return {
-                market: `${game.homeName} Win & Over 1.5 Match Goals`,
-                bookmakerHint: 'bet365 / Betfred Result + Goals',
+                selection: game.homeName,
+                odds: '21/20',
+                market: 'Full Time Result',
+                bookmakerHint: 'bet365 / Betfred Match Result',
                 probLabel: 'Higher Return • Multi-Leg Boost',
                 tone: 'amber',
-                note: 'Higher multi-leg return angle; carries through to Results.'
+                note: 'Higher return angle; stays grouped in Results until deleted.'
             };
         }
 
-        function shufflePendingAccas() {
-            accaShuffleSeed = (accaShuffleSeed + 1) % 9999;
-            lockedSlipRegistry.clear();
-            preserveScrollAndRender(renderActiveView);
-            showToast('Shuffled cross-league football & NBA slips', 'emerald');
-        }
-
-        function buildDynamicPendingAccas() {
+        function generateFreshFootballBatch(showMsg = true) {
             const pending = getPendingUpcomingGamesPool();
             if (!pending.length) {
-                return { pendingCount: 0, slips: Array.from(lockedSlipRegistry.values()), legs: [] };
+                if (showMsg) showToast('No upcoming football fixtures available right now.', 'amber');
+                return;
             }
 
-            const rotatedPool = accaShuffleSeed > 0
-                ? pending.map((_, idx) => pending[(idx + accaShuffleSeed * 3) % pending.length])
-                : pending;
+            accaBatchNumber += 1;
+            const rotatedPool = pending.map((_, idx) => pending[(idx + accaBatchNumber * 3) % pending.length]);
 
             const pickCrossLeague = (count, style, offset = 0) => {
                 const chosen = [];
@@ -1214,41 +1243,63 @@
             };
 
             const slipTemplates = [
-                { id: 'acca-1',  baseLabel: 'Cross-League High-Prob Slip',    badge: 'Best Prob • Core',        tone: 'emerald', count: 4, style: 'prob',   offset: 0 },
-                { id: 'acca-2',  baseLabel: 'Goals & Pace Slip',              badge: 'Balanced Return',         tone: 'sky',     count: 3, style: 'goals',  offset: 1 },
-                { id: 'acca-3',  baseLabel: 'Highest-Return Multi-Boost',     badge: 'Highest Return',          tone: 'amber',   count: 4, style: 'return', offset: 2 },
-                { id: 'acca-4',  baseLabel: 'Cross-League Value Accumulator', badge: 'Value Mix',               tone: 'emerald', count: 5, style: 'prob',   offset: 3 },
-                { id: 'acca-5',  baseLabel: 'Double Chance Safety Slip',      badge: 'Lower Risk',              tone: 'emerald', count: 3, style: 'prob',   offset: 4 },
-                { id: 'acca-6',  baseLabel: 'Both Teams To Score (BTTS) Mix', badge: 'Goals Focus',             tone: 'sky',     count: 4, style: 'goals',  offset: 5 },
-                { id: 'acca-7',  baseLabel: 'Result & Over 1.5 Boost',        badge: 'Boosted Return',          tone: 'amber',   count: 3, style: 'return', offset: 6 },
-                { id: 'acca-8',  baseLabel: 'Football + NBA Combo Slip',      badge: 'Football + NBA',          tone: 'sky',     count: 5, style: 'goals',  offset: 7 },
-                { id: 'acca-9',  baseLabel: 'Same-Day Express Slip',          badge: 'Same-Day Express',        tone: 'emerald', count: 4, style: 'prob',   offset: 8 },
-                { id: 'acca-10', baseLabel: 'Big-Return Mega Slip',           badge: 'Mega Return • High Risk', tone: 'amber',   count: 6, style: 'return', offset: 9 }
+                { baseLabel: 'Football High-Prob Slip', badge: 'Best Prob • Core', tone: 'emerald', count: 4, style: 'prob', offset: 0 },
+                { baseLabel: 'BTTS & Goals Slip', badge: 'Balanced Return', tone: 'sky', count: 3, style: 'goals', offset: 1 },
+                { baseLabel: 'Full-Time Result Boost', badge: 'Highest Return', tone: 'amber', count: 4, style: 'return', offset: 2 },
+                { baseLabel: 'Cross-League Football Acca', badge: 'Value Mix', tone: 'emerald', count: 5, style: 'prob', offset: 3 },
+                { baseLabel: 'Six-Fold Football Acca', badge: '6-Leg Acca', tone: 'sky', count: 6, style: 'goals', offset: 4 }
             ];
 
-            const slips = slipTemplates
-                .map(tpl => {
+            const stamp = Date.now();
+            const newSlips = slipTemplates
+                .map((tpl, i) => {
                     const legs = pickCrossLeague(Math.min(tpl.count, pending.length), tpl.style, tpl.offset);
-                    const slipObj = {
-                        id: tpl.id,
-                        title: `${legs.length}-Fold ${tpl.baseLabel}`,
+                    return {
+                        id: `slip-b${accaBatchNumber}-${stamp}-${i}`,
+                        createdAt: stamp,
+                        foldLabel: getFoldWord(legs.length),
+                        title: `${getFoldWord(legs.length)} • ${tpl.baseLabel}`,
                         badge: tpl.badge,
                         tone: tpl.tone,
+                        stake: '£1.00',
                         legs
                     };
-                    if (!lockedSlipRegistry.has(tpl.id)) {
-                        lockedSlipRegistry.set(tpl.id, slipObj);
-                    }
-                    return lockedSlipRegistry.get(tpl.id);
                 })
                 .filter(s => s.legs.length >= 2);
+
+            if (newSlips.length) {
+                persistedAccaSlips = [...newSlips, ...persistedAccaSlips].slice(0, 30);
+                savePersistedAccaSlips();
+                preserveScrollAndRender(renderActiveView);
+                if (showMsg) showToast(`Saved ${newSlips.length} new football slips (locked until deleted)`, 'emerald');
+            }
+        }
+
+        function ensureInitialFootballSlips() {
+            if (persistedAccaSlips.length > 0) return;
+            const pending = getPendingUpcomingGamesPool();
+            if (!pending.length) return;
+            generateFreshFootballBatch(false);
+        }
+
+        function buildDynamicPendingAccas() {
+            ensureInitialFootballSlips();
+            const pending = getPendingUpcomingGamesPool();
+            const nowMs = Date.now();
+
+            const activeSlips = persistedAccaSlips.filter(slip =>
+                Array.isArray(slip.legs) && slip.legs.some(leg => {
+                    const startMs = leg.iso ? new Date(leg.iso).getTime() : NaN;
+                    return isNaN(startMs) || startMs > nowMs;
+                })
+            );
 
             const allLegs = pending.slice(0, 18).map((g, idx) => {
                 const mode = idx % 3 === 0 ? 'prob' : idx % 3 === 1 ? 'goals' : 'return';
                 return { ...g, ...buildBookmakerAngleForGame(g, mode) };
             });
 
-            return { pendingCount: pending.length, slips, legs: allLegs };
+            return { pendingCount: pending.length, slips: activeSlips, legs: allLegs };
         }
 
         function setBetResultSummaryFilter(mode) {
@@ -1257,71 +1308,81 @@
         }
 
         function evaluateSuggestedAccaResults() {
-            const { slips } = buildDynamicPendingAccas();
+            ensureInitialFootballSlips();
             const nowMs = Date.now();
             const finishedByFixtureKey = new Map();
 
             Object.entries(dayFixturesByComp || {}).forEach(([compId, list]) => {
                 if (!Array.isArray(list)) return;
-                list.filter(m => m.bucket === 'ft').forEach(m => {
+                list.filter(m => m.sport === 'soccer' && m.bucket === 'ft').forEach(m => {
                     const hs = parseInt(m.homeScore, 10);
                     const as = parseInt(m.awayScore, 10);
                     if (isNaN(hs) || isNaN(as)) return;
                     const tokens = normalizeTeamTokens(`${m.homeName} ${m.awayName}`).sort().join('|');
-                    const scoreLine = `${m.homeName} ${hs} – ${as} ${m.awayName}`;
-                    const cameIn = m.sport === 'basketball' ? (hs + as >= 219) : (hs >= as || (hs > 0 && as > 0));
-                    finishedByFixtureKey.set(`${compId}|${tokens}`, { scoreLine, cameIn });
-                });
-            });
-
-            ['mu', 'rm', 'tw'].forEach(teamKey => {
-                const t = TEAMS[teamKey];
-                (t.results || []).forEach(r => {
-                    if (!r.ts || r.ts > nowMs) return;
-                    const tokens = normalizeTeamTokens(r.opp).sort().join('|');
-                    finishedByFixtureKey.set(`team|${teamKey}|${tokens}`, {
-                        scoreLine: `${t.short} ${r.opp} (${r.score})`,
-                        cameIn: r.res === 'W' || r.res === 'D'
+                    finishedByFixtureKey.set(`${compId}|${tokens}`, {
+                        homeName: m.homeName,
+                        awayName: m.awayName,
+                        homeScore: hs,
+                        awayScore: as
                     });
                 });
             });
 
-            const suggestedSlips = slips.map((slip) => {
-                const legs = slip.legs.map((leg) => {
+            ['mu', 'rm'].forEach(teamKey => {
+                const t = TEAMS[teamKey];
+                (t.results || []).forEach(r => {
+                    if (!r.ts || r.ts > nowMs) return;
+                    const parts = (r.score || '').split('–').map(x => parseInt(x.trim(), 10));
+                    if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+                        const tokens = normalizeTeamTokens(r.opp).sort().join('|');
+                        finishedByFixtureKey.set(`team|${teamKey}|${tokens}`, {
+                            homeName: t.short,
+                            awayName: r.opp.replace(/^vs\s*/i, '').replace(/\s*\([HA]\).*/i, '').trim() || 'Opponent',
+                            homeScore: parts[0],
+                            awayScore: parts[1]
+                        });
+                    }
+                });
+            });
+
+            const evaluatedSlips = persistedAccaSlips.map((slip) => {
+                const legs = (slip.legs || []).map((leg) => {
                     const startMs = leg.iso ? new Date(leg.iso).getTime() : NaN;
                     const isUnplayed = leg.bucket !== 'ft' && (isNaN(startMs) || startMs > nowMs);
-
-                    if (isUnplayed) {
-                        return {
-                            fixture: leg.fixtureTitle,
-                            comp: leg.compLabel,
-                            market: leg.market,
-                            whenLabel: leg.whenLabel,
-                            actualScoreLine: '',
-                            statusState: 'pending'
-                        };
-                    }
-
                     const tokens = normalizeTeamTokens(leg.fixtureTitle).sort().join('|');
-                    const settled = finishedByFixtureKey.get(`${leg.compId}|${tokens}`)
-                        || Array.from(finishedByFixtureKey.values()).find(v => tokens && normalizeTeamTokens(v.scoreLine).some(tk => tokens.includes(tk)));
+                    const settled = (!isUnplayed)
+                        ? (finishedByFixtureKey.get(`${leg.compId}|${tokens}`)
+                            || Array.from(finishedByFixtureKey.values()).find(v => tokens && normalizeTeamTokens(`${v.homeName} ${v.awayName}`).some(tk => tokens.includes(tk))))
+                        : null;
 
                     if (settled) {
+                        const mkt = (leg.market || '').toLowerCase();
+                        let wonLeg = false;
+                        if (mkt.includes('both teams to score')) {
+                            wonLeg = settled.homeScore > 0 && settled.awayScore > 0;
+                        } else if (mkt.includes('double chance')) {
+                            wonLeg = settled.homeScore >= settled.awayScore;
+                        } else {
+                            wonLeg = settled.homeScore > settled.awayScore;
+                        }
+
                         return {
-                            fixture: leg.fixtureTitle,
-                            comp: leg.compLabel,
-                            market: leg.market,
-                            whenLabel: leg.whenLabel,
-                            actualScoreLine: settled.scoreLine,
-                            statusState: settled.cameIn ? 'won' : 'lost'
+                            ...leg,
+                            homeTeam: settled.homeName || leg.homeName,
+                            awayTeam: settled.awayName || leg.awayName,
+                            homeScore: String(settled.homeScore),
+                            awayScore: String(settled.awayScore),
+                            actualScoreLine: `${settled.homeName} ${settled.homeScore} – ${settled.awayScore} ${settled.awayName}`,
+                            statusState: wonLeg ? 'won' : 'lost'
                         };
                     }
 
                     return {
-                        fixture: leg.fixtureTitle,
-                        comp: leg.compLabel,
-                        market: leg.market,
-                        whenLabel: leg.whenLabel,
+                        ...leg,
+                        homeTeam: leg.homeName,
+                        awayTeam: leg.awayName,
+                        homeScore: '–',
+                        awayScore: '–',
                         actualScoreLine: '',
                         statusState: 'pending'
                     };
@@ -1333,20 +1394,18 @@
                 const isFinalSettled = !hasPending && legs.length > 0;
 
                 let slipCategory = 'pending';
-                let slipStatusLabel = 'Pending (Awaiting FT)';
+                let slipStatusLabel = 'Open';
                 if (allWon) {
                     slipCategory = 'clean';
-                    slipStatusLabel = 'Won (All Settled)';
+                    slipStatusLabel = 'Won';
                 } else if (hasLost) {
                     slipCategory = 'partial';
-                    slipStatusLabel = hasPending ? 'Partial (Leg Lost)' : 'Lost (Settled FT)';
+                    slipStatusLabel = 'Lost';
                 }
 
                 return {
-                    id: slip.id,
-                    title: slip.title,
-                    badge: slip.badge,
-                    tone: slip.tone,
+                    ...slip,
+                    foldLabel: slip.foldLabel || getFoldWord(legs.length),
                     legs,
                     slipCategory,
                     slipStatusLabel,
@@ -1354,11 +1413,81 @@
                 };
             });
 
-            const cleanSlipsCount = suggestedSlips.filter(s => s.slipCategory === 'clean').length;
-            const partialOrPendingCount = suggestedSlips.filter(s => s.slipCategory !== 'clean').length;
-            const completedResultsSlips = suggestedSlips.filter(s => s.isFinalSettled);
+            const cleanSlipsCount = evaluatedSlips.filter(s => s.slipCategory === 'clean').length;
+            const partialOrPendingCount = evaluatedSlips.filter(s => s.slipCategory !== 'clean').length;
+            const completedResultsSlips = evaluatedSlips.filter(s => s.isFinalSettled);
 
-            return { suggestedSlips, cleanSlipsCount, partialOrPendingCount, completedResultsSlips };
+            return { evaluatedSlips, cleanSlipsCount, partialOrPendingCount, completedResultsSlips };
+        }
+
+        function renderBet365StyleSlipCard(ss, showDelete = true) {
+            const overallPill = ss.slipStatusLabel === 'Won'
+                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                : ss.slipStatusLabel === 'Lost'
+                    ? 'bg-[#252b34] text-[#c9d1d9] border-[#38414d]'
+                    : 'bg-sky-500/15 text-sky-300 border-sky-400/35';
+
+            return `
+                <div class="mp-nested rounded-xl overflow-hidden border border-[#262c36] shadow-md">
+                    <!-- Slip Header (Stake + Fold + Overall Result + Delete) -->
+                    <div class="px-3.5 py-2.5 bg-[#12171e] border-b border-[#262c36] flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-sm font-black text-emerald-400 tabular-nums">${ss.stake || '£1.00'}</span>
+                            <span class="text-sm font-extrabold text-[#f0f6fc] truncate">${ss.foldLabel}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="px-3 py-1 rounded-md text-[11px] font-bold border ${overallPill}">${ss.slipStatusLabel}</span>
+                            ${showDelete ? `<button type="button" onclick="deletePersistedSlip('${ss.id}')" title="Delete this slip" class="px-2 py-1 rounded-md bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/35 text-[10px] font-bold text-rose-300 transition active:scale-95">Delete</button>` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Legs List -->
+                    <div class="divide-y divide-[#262c36]">
+                        ${ss.legs.map(lg => {
+                            const iconHtml = lg.statusState === 'won'
+                                ? `<span class="w-4 h-4 rounded-full bg-emerald-500 text-[#0d1015] text-[10px] font-black inline-flex items-center justify-center shrink-0">✓</span>`
+                                : lg.statusState === 'lost'
+                                    ? `<span class="w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-black inline-flex items-center justify-center shrink-0">✕</span>`
+                                    : `<span class="w-4 h-4 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/40 text-[9px] font-black inline-flex items-center justify-center shrink-0">•</span>`;
+
+                            const selColor = lg.statusState === 'won'
+                                ? 'text-emerald-300'
+                                : lg.statusState === 'lost'
+                                    ? 'text-rose-300'
+                                    : 'text-[#f0f6fc]';
+
+                            return `
+                                <div onclick="openMatchModal('', '${lg.id || ''}', '${lg.fixtureTitle}', false, false, 'soccer', '${lg.league || 'eng.1'}', '${lg.iso || ''}')" class="cursor-pointer px-3.5 py-2.5 bg-[#0e1218] hover:bg-[#141a22] transition space-y-1.5">
+                                    <div class="flex items-center gap-1.5 text-xs font-extrabold">
+                                        ${iconHtml}
+                                        <span class="${selColor}">${lg.selection || lg.market}</span>
+                                        ${lg.odds ? `<span class="text-[#8b949e] font-bold tabular-nums">${lg.odds}</span>` : ''}
+                                    </div>
+                                    <p class="text-[11px] font-medium text-[#8b949e] pl-5">${lg.market}</p>
+
+                                    <div class="pl-5 space-y-1 pt-0.5">
+                                        <div class="flex items-center justify-between gap-2 text-xs">
+                                            <span class="font-bold text-[#e6edf3] truncate">${lg.homeTeam || lg.homeName}</span>
+                                            <span class="w-6 h-5 rounded bg-[#1c222b] border border-[#262c36] text-[11px] font-extrabold text-[#f0f6fc] inline-flex items-center justify-center tabular-nums shrink-0">${lg.homeScore}</span>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2 text-xs">
+                                            <span class="font-bold text-[#e6edf3] truncate">${lg.awayTeam || lg.awayName}</span>
+                                            <span class="w-6 h-5 rounded bg-[#1c222b] border border-[#262c36] text-[11px] font-extrabold text-[#f0f6fc] inline-flex items-center justify-center tabular-nums shrink-0">${lg.awayScore}</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-[10px] text-[#8b949e] pl-5 truncate">${lg.compLabel} • ${lg.whenLabel}</p>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Slip Footer -->
+                    <div class="px-3.5 py-2 bg-[#12171e] border-t border-[#262c36] flex items-center justify-between text-[11px] text-[#8b949e] tabular-nums">
+                        <span>Stake <strong class="text-[#e6edf3]">${ss.stake || '£1.00'}</strong></span>
+                        <span>Status <strong class="${ss.slipStatusLabel === 'Won' ? 'text-emerald-400' : 'text-[#e6edf3]'}">${ss.slipStatusLabel}</strong></span>
+                    </div>
+                </div>
+            `;
         }
 
         function mergeAndCapFiveResults(teamKey, newFinishedList = []) {
@@ -1629,7 +1758,7 @@
         }
 
         async function syncDayFixturesAcrossCompetitions() {
-            const datesToFetch = [getUtcDateParam(0), getUtcDateParam(1)]; // Today + Tomorrow
+            const datesToFetch = [getUtcDateParam(0), getUtcDateParam(1)];
             const nextMap = {};
 
             await Promise.all(DAY_COMPETITION_FEEDS.map(async compMeta => {
@@ -1718,6 +1847,7 @@
             }));
 
             dayFixturesByComp = nextMap;
+            ensureInitialFootballSlips();
         }
 
         function sanitizeInjuriesForTeam(key, list) {
@@ -3279,9 +3409,9 @@
 
         function renderAccaTab() {
             const { pendingCount, slips, legs } = buildDynamicPendingAccas();
-            const { suggestedSlips, cleanSlipsCount, partialOrPendingCount, completedResultsSlips } = evaluateSuggestedAccaResults();
+            const { evaluatedSlips, cleanSlipsCount, partialOrPendingCount, completedResultsSlips } = evaluateSuggestedAccaResults();
             const filterPills = [
-                { id: 'all', label: 'All Pending' },
+                { id: 'all', label: 'All Football' },
                 { id: 'epl', label: 'Premier League' },
                 { id: 'laliga', label: 'La Liga' },
                 { id: 'seriea', label: 'Serie A' },
@@ -3291,8 +3421,7 @@
                 { id: 'ucl', label: 'UCL' },
                 { id: 'cdr', label: 'Copa del Rey' },
                 { id: 'supercopa', label: 'Supercopa' },
-                { id: 'facup', label: 'FA Cup' },
-                { id: 'nba', label: 'NBA' }
+                { id: 'facup', label: 'FA Cup' }
             ];
 
             const visibleLegs = activeAccaFilter === 'all'
@@ -3300,53 +3429,56 @@
                 : legs.filter(l => l.compId === activeAccaFilter);
 
             const filteredSuggestedSlips = betResultSummaryFilter === 'all'
-                ? suggestedSlips
+                ? evaluatedSlips
                 : betResultSummaryFilter === 'clean'
-                    ? suggestedSlips.filter(s => s.slipCategory === 'clean')
-                    : suggestedSlips.filter(s => s.slipCategory !== 'clean');
+                    ? evaluatedSlips.filter(s => s.slipCategory === 'clean')
+                    : evaluatedSlips.filter(s => s.slipCategory !== 'clean');
 
             return `<div class="space-y-3 min-w-0">
                 <section class="mp-card border-t-2 border-t-emerald-400 rounded-2xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <div>
-                            <h2 class="text-base font-extrabold text-emerald-400">Pending Accumulators & Results</h2>
-                            <p class="text-[11px] text-[#8b949e]">${pendingCount} pending • ${slips.length} slips • ${lastSyncTimeStr}</p>
+                            <h2 class="text-base font-extrabold text-emerald-400">Football Accumulators & Results</h2>
+                            <p class="text-[11px] text-[#8b949e]">${persistedAccaSlips.length} saved slips • Football only • Locked until deleted</p>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="shufflePendingAccas()" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-sky-300">⇄ Shuffle</button>
-                            <button type="button" onclick="refreshAllLive(true)" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-emerald-300">↻ Refresh</button>
+                            <button type="button" onclick="generateFreshFootballBatch(true)" class="px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">+ New Batch</button>
+                            <button type="button" onclick="refreshAllLive(true)" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-[#f0f6fc]">↻ Sync</button>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-3 gap-1.5">
                         <button type="button" onclick="setAccaSubTab('pending')" class="py-2 px-2 rounded-xl text-[11px] font-extrabold transition ${activeAccaSubTab === 'pending' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">
-                            Pending (${slips.length})
+                            Open (${slips.length})
                         </button>
                         <button type="button" onclick="setAccaSubTab('results')" class="py-2 px-2 rounded-xl text-[11px] font-extrabold transition ${activeAccaSubTab === 'results' ? 'bg-emerald-400 text-[#0d1015]' : 'mp-pill-inactive'}">
-                            Bet Status (${suggestedSlips.length})
+                            All Slips (${evaluatedSlips.length})
                         </button>
                         <button type="button" onclick="setAccaSubTab('settled')" class="py-2 px-2 rounded-xl text-[11px] font-extrabold transition ${activeAccaSubTab === 'settled' ? 'bg-sky-400 text-[#0d1015]' : 'mp-pill-inactive'}">
-                            Results (${completedResultsSlips.length} FT)
+                            Settled (${completedResultsSlips.length} FT)
                         </button>
                     </div>
 
                     ${activeAccaSubTab === 'pending' ? `
                         ${slips.length ? `
-                            <div class="space-y-2">
+                            <div class="space-y-3">
                                 ${slips.map(slip => `
                                     <div class="mp-nested rounded-xl p-3 space-y-2 border ${slip.tone === 'emerald' ? 'border-emerald-500/30' : slip.tone === 'sky' ? 'border-sky-400/30' : 'border-amber-400/30'}">
                                         <div class="flex items-center justify-between gap-2">
                                             <p class="text-xs font-extrabold text-[#f0f6fc]">${slip.title}</p>
-                                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase shrink-0 ${getBadgeTone(slip.tone)}">${slip.badge}</span>
+                                            <div class="flex items-center gap-1.5 shrink-0">
+                                                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${getBadgeTone(slip.tone)}">${slip.badge}</span>
+                                                <button type="button" onclick="deletePersistedSlip('${slip.id}')" class="px-2 py-0.5 rounded-full bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/35 text-[9px] font-bold text-rose-300">Delete</button>
+                                            </div>
                                         </div>
                                         <ul class="space-y-1.5 text-[11px] text-[#c9d1d9]">
                                             ${slip.legs.map(leg => `
-                                                <li onclick="openMatchModal('', '${leg.id}', '${leg.fixtureTitle}', false, false, '${leg.sport}', '${leg.league}', '${leg.iso}')" class="cursor-pointer rounded-lg bg-[#161b22]/70 hover:bg-[#1c222b] px-2.5 py-1.5 border border-[#262c36]/60 space-y-0.5 transition">
+                                                <li onclick="openMatchModal('', '${leg.id || ''}', '${leg.fixtureTitle}', false, false, 'soccer', '${leg.league || 'eng.1'}', '${leg.iso || ''}')" class="cursor-pointer rounded-lg bg-[#161b22]/70 hover:bg-[#1c222b] px-2.5 py-1.5 border border-[#262c36]/60 space-y-0.5 transition">
                                                     <div class="flex items-center justify-between gap-2">
                                                         <span class="font-extrabold text-[#f0f6fc] truncate">${leg.fixtureTitle}</span>
-                                                        <span class="text-[10px] font-bold text-emerald-300 shrink-0 tabular-nums">in ${leg.minsUntilKickoff}m</span>
+                                                        <span class="text-[10px] font-bold text-emerald-300 shrink-0 tabular-nums">${leg.odds ? `${leg.odds} • ` : ''}in ${leg.minsUntilKickoff}m</span>
                                                     </div>
-                                                    <p class="text-[11px] font-bold text-sky-300">${leg.market}</p>
+                                                    <p class="text-[11px] font-bold text-sky-300">${leg.selection ? `${leg.selection} (${leg.market})` : leg.market}</p>
                                                     <p class="text-[10px] text-[#8b949e]">${leg.compLabel} • ${leg.whenLabel} • ${leg.bookmakerHint}</p>
                                                 </li>
                                             `).join('')}
@@ -3355,8 +3487,9 @@
                                 `).join('')}
                             </div>
                         ` : `
-                            <div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">
-                                No unstarted pending fixtures available right now—live or completed games are excluded.
+                            <div class="mp-nested rounded-xl p-3.5 text-center space-y-2 text-xs text-[#8b949e]">
+                                <p>No open football slips right now.</p>
+                                <button type="button" onclick="generateFreshFootballBatch(true)" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-bold text-emerald-300">+ Generate Football Batch</button>
                             </div>
                         `}
                     ` : activeAccaSubTab === 'results' ? `
@@ -3364,98 +3497,32 @@
                             <div class="grid grid-cols-3 gap-1.5">
                                 <button type="button" onclick="setBetResultSummaryFilter('all')" class="mp-nested rounded-xl p-2 text-center border transition ${betResultSummaryFilter === 'all' ? 'border-[#f0f6fc] bg-[#161b22]' : 'border-[#262c36] hover:border-slate-500'}">
                                     <p class="text-[9px] font-bold uppercase text-[#8b949e]">All Slips</p>
-                                    <p class="text-sm font-black text-[#f0f6fc] tabular-nums">${suggestedSlips.length}</p>
+                                    <p class="text-sm font-black text-[#f0f6fc] tabular-nums">${evaluatedSlips.length}</p>
                                 </button>
                                 <button type="button" onclick="setBetResultSummaryFilter('clean')" class="mp-nested rounded-xl p-2 text-center border transition ${betResultSummaryFilter === 'clean' ? 'border-emerald-400 bg-emerald-500/15' : 'border-emerald-500/30 hover:border-emerald-400/60'}">
-                                    <p class="text-[9px] font-bold uppercase text-emerald-400">Clean Slips</p>
+                                    <p class="text-[9px] font-bold uppercase text-emerald-400">Won Slips</p>
                                     <p class="text-sm font-black text-emerald-300 tabular-nums">${cleanSlipsCount}</p>
                                 </button>
                                 <button type="button" onclick="setBetResultSummaryFilter('partial')" class="mp-nested rounded-xl p-2 text-center border transition ${betResultSummaryFilter === 'partial' ? 'border-amber-400 bg-amber-500/15' : 'border-amber-400/30 hover:border-amber-400/60'}">
-                                    <p class="text-[9px] font-bold uppercase text-amber-300">Partial / Pending</p>
+                                    <p class="text-[9px] font-bold uppercase text-amber-300">Lost / Open</p>
                                     <p class="text-sm font-black text-amber-200 tabular-nums">${partialOrPendingCount}</p>
                                 </button>
                             </div>
 
-                            ${filteredSuggestedSlips.length ? filteredSuggestedSlips.map(ss => {
-                                const badgeCls = ss.slipCategory === 'clean'
-                                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                                    : ss.slipCategory === 'partial'
-                                        ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
-                                        : 'bg-sky-500/15 text-sky-300 border border-sky-400/30';
-
-                                return `
-                                    <div class="mp-nested rounded-xl p-3 space-y-2 border ${ss.slipCategory === 'clean' ? 'border-emerald-500/40' : 'border-[#262c36]'}">
-                                        <div class="flex items-center justify-between gap-2">
-                                            <div class="min-w-0">
-                                                <p class="text-xs font-extrabold text-[#f0f6fc] truncate">${ss.title}</p>
-                                                <p class="text-[10px] text-[#8b949e]">${ss.legs.length} legs • Same slip order kept until FT</p>
-                                            </div>
-                                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase shrink-0 ${badgeCls}">
-                                                ${ss.slipStatusLabel}
-                                            </span>
-                                        </div>
-
-                                        <div class="space-y-1">
-                                            ${ss.legs.map(lg => {
-                                                const legStateLabel = lg.statusState === 'won'
-                                                    ? 'Won'
-                                                    : lg.statusState === 'lost'
-                                                        ? 'Lost'
-                                                        : 'Pending';
-                                                const legStateCls = lg.statusState === 'won'
-                                                    ? 'text-emerald-300'
-                                                    : lg.statusState === 'lost'
-                                                        ? 'text-rose-300'
-                                                        : 'text-sky-300';
-                                                return `
-                                                    <div class="flex items-center justify-between gap-2 text-[11px] px-2.5 py-1.5 rounded-lg bg-[#161b22]/80 border border-[#262c36]/60">
-                                                        <div class="min-w-0">
-                                                            <p class="font-bold text-[#f0f6fc] truncate">${lg.fixture}</p>
-                                                            <p class="text-[10px] text-[#c9d1d9] truncate">${lg.market}</p>
-                                                            <p class="text-[10px] text-[#8b949e] truncate">${lg.comp} • ${lg.whenLabel}${lg.actualScoreLine ? ` • ${lg.actualScoreLine}` : ''}</p>
-                                                        </div>
-                                                        <span class="text-[9px] font-extrabold uppercase shrink-0 ${legStateCls}">${legStateLabel}</span>
-                                                    </div>
-                                                `;
-                                            }).join('')}
-                                        </div>
-                                    </div>
-                                `;
-                            }).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No slips match this filter right now.</div>`}
+                            ${filteredSuggestedSlips.length ? filteredSuggestedSlips.map(ss => renderBet365StyleSlipCard(ss, true)).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No slips match this filter right now.</div>`}
                         </div>
                     ` : `
                         <div class="space-y-2.5">
-                            ${completedResultsSlips.length ? completedResultsSlips.map(ss => {
-                                const isWon = ss.slipCategory === 'clean';
-                                return `
-                                    <div class="mp-nested rounded-xl p-3 space-y-2 border ${isWon ? 'border-emerald-500/40' : 'border-rose-500/35'}">
-                                        <div class="flex items-center justify-between gap-2">
-                                            <div class="min-w-0">
-                                                <p class="text-xs font-extrabold text-[#f0f6fc] truncate">${ss.title}</p>
-                                                <p class="text-[10px] text-[#8b949e]">All ${ss.legs.length} legs finished at Full-Time</p>
-                                            </div>
-                                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase shrink-0 ${isWon ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'}">
-                                                ${isWon ? 'Won' : 'Not Won'}
-                                            </span>
-                                        </div>
-                                        <div class="space-y-1">
-                                            ${ss.legs.map(lg => `
-                                                <div class="flex items-center justify-between gap-2 text-[11px] px-2.5 py-1.5 rounded-lg bg-[#161b22]/80 border border-[#262c36]/60">
-                                                    <div class="min-w-0">
-                                                        <p class="font-bold text-[#f0f6fc] truncate">${lg.fixture}</p>
-                                                        <p class="text-[10px] text-[#c9d1d9] truncate">${lg.market}</p>
-                                                        <p class="text-[10px] text-[#8b949e] truncate">${lg.actualScoreLine || lg.whenLabel}</p>
-                                                    </div>
-                                                    <span class="text-[9px] font-extrabold uppercase shrink-0 ${lg.statusState === 'won' ? 'text-emerald-300' : 'text-rose-300'}">${lg.statusState === 'won' ? 'Won' : 'Lost'}</span>
-                                                </div>
-                                            `).join('')}
-                                        </div>
-                                    </div>
-                                `;
-                            }).join('') : `
+                            ${completedResultsSlips.length ? `
+                                <div class="flex items-center justify-between gap-2 px-0.5">
+                                    <span class="text-[10px] text-[#8b949e]">${completedResultsSlips.length} settled slip${completedResultsSlips.length > 1 ? 's' : ''} kept until deleted</span>
+                                    <button type="button" onclick="deleteAllSettledSlips()" class="px-2.5 py-1 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-[10px] font-bold text-rose-300">Delete All Settled</button>
+                                </div>
+                                ${completedResultsSlips.map(ss => renderBet365StyleSlipCard(ss, true)).join('')}
+                            ` : `
                                 <div class="mp-nested rounded-xl p-3.5 text-center space-y-1 text-xs text-[#8b949e]">
-                                    <p class="font-bold text-[#f0f6fc]">No completed slip results yet</p>
-                                    <p class="text-[11px]">Slips appear here automatically once every leg in the slip finishes (Won or Not Won) in the exact same slip order.</p>
+                                    <p class="font-bold text-[#f0f6fc]">No settled slip results yet</p>
+                                    <p class="text-[11px]">Once every leg in a saved slip finishes Full-Time, it stays grouped here in this layout until you delete it.</p>
                                 </div>
                             `}
                         </div>
@@ -3465,27 +3532,27 @@
                 ${activeAccaSubTab === 'pending' ? `
                     <section class="mp-card rounded-2xl p-3.5 space-y-2.5">
                         <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-sm font-extrabold text-[#f0f6fc]">Pending Match Angles (bet365 / Betfred)</h3>
-                            <span class="text-[10px] text-[#8b949e]">${visibleLegs.length} pending</span>
+                            <h3 class="text-sm font-extrabold text-[#f0f6fc]">Football Angles (${pendingCount} upcoming)</h3>
+                            <span class="text-[10px] text-[#8b949e]">${visibleLegs.length} shown</span>
                         </div>
                         <div class="flex flex-wrap gap-1.5">
                             ${filterPills.map(p => `<button type="button" onclick="setAccaFilter('${p.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap transition ${activeAccaFilter === p.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${p.label}</button>`).join('')}
                         </div>
                         <div class="space-y-2">
                             ${visibleLegs.length ? visibleLegs.map(item => `
-                                <div onclick="openMatchModal('', '${item.id}', '${item.fixtureTitle}', false, false, '${item.sport}', '${item.league}', '${item.iso}')" class="cursor-pointer mp-nested rounded-xl p-3 space-y-1 hover:border-emerald-400/40 transition">
+                                <div onclick="openMatchModal('', '${item.id || ''}', '${item.fixtureTitle}', false, false, 'soccer', '${item.league || 'eng.1'}', '${item.iso || ''}')" class="cursor-pointer mp-nested rounded-xl p-3 space-y-1 hover:border-emerald-400/40 transition">
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="text-[10px] font-bold uppercase text-[#8b949e] truncate">${item.compLabel} • ${item.whenLabel}</span>
                                         <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase shrink-0 ${getBadgeTone(item.tone)}">${item.probLabel}</span>
                                     </div>
                                     <p class="text-xs font-extrabold text-[#f0f6fc]">${item.fixtureTitle}</p>
-                                    <p class="text-xs font-bold text-emerald-300">${item.market}</p>
+                                    <p class="text-xs font-bold text-emerald-300">${item.selection} (${item.odds}) • ${item.market}</p>
                                     <p class="text-[10px] text-[#8b949e] leading-snug">${item.bookmakerHint} • ${item.note}</p>
                                 </div>
-                            `).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No pending games in this league filter right now.</div>`}
+                            `).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No pending football games in this league filter right now.</div>`}
                         </div>
                         <div class="mp-nested rounded-xl px-3 py-2 text-[10px] text-[#8b949e] leading-snug">
-                            <strong class="text-[#f0f6fc]">Note:</strong> Market suggestions are informational, not financial or betting advice; verify live prices on bet365 or Betfred and gamble responsibly.
+                            <strong class="text-[#f0f6fc]">Note:</strong> Football selections are for tracking and informational purposes only; verify live odds and gamble responsibly.
                         </div>
                     </section>
                 ` : ''}
@@ -3656,286 +3723,262 @@
                             <span id="newsFeedCountLabel" class="text-[10px] text-[#8b949e] tabular-nums shrink-0">(${filtered.length}${readCount ? ` • ${readCount} read` : ''})</span>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            ${lastCompletedStorySnapshot ? `<button type="button" onclick="undoLastReadStory()" class="px-2 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-[10px] font-bold text-amber-300">Undo</button>` : ''}
-                            ${readCount ? `<button type="button" onclick="toggleShowReadNews()" class="px-2 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-emerald-300">${showReadNews ? 'Hide Read' : `Show Read (${readCount})`}</button>` : ''}
-                            ${readCount ? `<button type="button" onclick="clearAllReadStories()" class="px-2 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-[#8b949e]">Clear Read</button>` : ''}
+                            ${lastCompletedStorySnapshot ? `<button type="button" onclick="undoLastReadStory()" class="px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">Undo</button>` : ''}
+                            ${readCount ? `
+                                <button type="button" onclick="toggleShowReadNews()" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-[#c9d1d9]">${showReadNews ? 'Hide Read' : `Read (${readCount})`}</button>
+                                <button type="button" onclick="clearAllReadStories()" class="px-2 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-[#8b949e]">Reset</button>
+                            ` : ''}
                         </div>
                     </div>
-                    <input id="newsSearchInput" type="search" value="${newsSearchQuery}" oninput="setNewsSearch(this.value)" placeholder="Search headlines, outlets, players, teams…" class="w-full bg-[#161b22] border border-[#262c36] rounded-xl px-3 py-2 text-xs text-[#f0f6fc] placeholder-[#8b949e] focus:outline-none focus:border-emerald-400" />
-                    <div id="newsFilterPillsBox" class="flex flex-wrap gap-1.5">
-                        ${renderNewsFilterPillsHTML()}
-                    </div>
-                    <div id="newsCardsContainer" class="space-y-2.5">
-                        ${renderNewsCardsHTML(filtered)}
-                    </div>
+                    <input id="newsSearchInput" type="text" value="${newsSearchQuery}" oninput="onNewsSearchInput(this.value)" placeholder="Search news, transfers, injuries..." class="w-full bg-[#161b22] border border-[#262c36] rounded-full px-3.5 py-2 text-xs text-[#f0f6fc] placeholder-[#8b949e] focus:outline-none focus:border-emerald-400" />
+                    <div id="newsFilterPillsBox" class="flex flex-wrap gap-1.5">${renderNewsFilterPillsHTML()}</div>
+                    <div id="newsCardsContainer" class="space-y-2.5">${renderNewsCardsHTML(filtered)}</div>
                 </section>
             </div>`;
         }
 
-        function getBadgeTone(tone) {
-            return tone === 'red' ? 'bg-red-500/15 text-red-300 border border-red-500/30'
-                : tone === 'amber' ? 'bg-amber-500/15 text-amber-300 border border-amber-400/30'
-                : tone === 'sky' ? 'bg-sky-500/15 text-sky-300 border border-sky-400/30'
-                : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        function getBadgeTone(t) {
+            return t === 'red' ? 'bg-red-500/20 text-red-300 border border-red-500/40'
+                : t === 'amber' ? 'bg-amber-500/20 text-amber-200 border border-amber-400/40'
+                : t === 'sky' ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40'
+                : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
         }
 
-        function buildDynamicBetTips(key) {
-            const t = TEAMS[key];
-            const recent = (t.results || []).slice(0, MAX_RECENT_RESULTS);
-            const formSeq = recent.map(r => r.res).filter(Boolean);
-            const wins = formSeq.filter(x => x === 'W').length;
-            const outNames = (t.injuries || []).filter(i => /out/i.test(i.status || '')).map(i => i.player).slice(0, 3);
-            const doubtNames = (t.injuries || []).filter(i => /doubt|questionable/i.test(i.status || '')).map(i => i.player).slice(0, 2);
-            const nextOpp = (t.nextMatch && t.nextMatch.opp) || 'next fixture';
-            const nextComp = (t.nextMatch && t.nextMatch.comp) || t.domesticLabel;
-            const formStr = formSeq.length ? formSeq.join('-') : 'N/A';
-
-            if (key === 'tw') {
-                return [
-                    { title: `NBA Total Points / Pace Angle (${nextOpp})`, badge: 'NBA • Pace', tone: 'sky', body: `${t.short} recent form (${formStr}, ${wins}/${formSeq.length || 5} W) and absence list (${outNames.length ? outNames.join(', ') : 'none listed'}) shape possessions; compare team totals on bet365/Betfred.` },
-                    { title: `Spread & Moneyline Check (${nextComp})`, badge: 'Line Value', tone: 'emerald', body: `Verify late injury designations (${doubtNames.length ? doubtNames.join(', ') : 'check pre-tip report'}) before locking NBA spreads.` }
-                ];
-            }
-
-            return [
-                { title: `Match Result / Double Chance (${nextOpp})`, badge: nextComp, tone: 'emerald', body: `${t.name} enter ${nextComp} off ${formStr} across their last ${formSeq.length || 5} matches; cross-check home/away splits and team news.` },
-                { title: `Goals & BTTS Market Watch`, badge: 'Goals Angle', tone: 'amber', body: `Squad absences (${outNames.length ? outNames.join(', ') : 'check latest team sheet'}) and recent scorelines inform Over/Under goals and BTTS pricing.` }
-            ];
-        }
-
-        function toggleTeamAlert(key) {
-            unlockAudioAndNotifications();
-            alertEnabledByTeam[key] = !alertEnabledByTeam[key];
-            if (alertEnabledByTeam[key]) {
-                showToast(`${TEAMS[key].short} 5m Kickoff & Live Goal Ring ON`, 'emerald');
-            } else {
-                showToast(`${TEAMS[key].short} Alerts Muted`, 'slate');
-            }
-            preserveScrollAndRender(renderActiveView);
-        }
-
-        function setTransferFilter(key, bucket) {
-            transferFilterByTeam[key] = bucket;
+        function setTransferFilter(key, f) {
+            transferFilterByTeam[key] = f;
             preserveScrollAndRender(renderActiveView);
         }
 
         function renderTeamTab(key) {
             const t = TEAMS[key];
-            const isAlertOn = !!alertEnabledByTeam[key];
-            const slideIdx = activeSlideByTeam[key] || 0;
-            const slides = ['Fixtures', 'Results', 'Injuries', 'Transfers', 'Tips'];
-            const tf = transferFilterByTeam[key] || 'all';
-            const live = liveGames.find(g => g.teamKey === key && !g.isFinished);
-            const tMode = activeTableModeByTeam[key] || 'domestic';
-            const tableData = (t.hasUCL && tMode === 'ucl') ? UCL_TABLE : t.table;
-            const dynamicTips = buildDynamicBetTips(key);
-            const recentFive = (t.results || []).slice(0, MAX_RECENT_RESULTS);
-            const upcomingFixtures = (t.fixtures || []).filter(f => !f.iso || isFutureISO(f.iso));
-            const allTransfers = t.transfers || [];
-            const filteredTransfers = tf === 'all' ? allTransfers : allTransfers.filter(tr => (tr.bucket || 'in') === tf);
-            const countIn = allTransfers.filter(x => (x.bucket || 'in') === 'in').length;
-            const countOut = allTransfers.filter(x => x.bucket === 'out').length;
-            const countRumor = allTransfers.filter(x => x.bucket === 'rumor').length;
-            const openCtxIdx = expandedContextByTeam[key];
+            const slide = activeSlideByTeam[key] || 0;
+            const tableMode = activeTableModeByTeam[key] || 'domestic';
+            const transferFilter = transferFilterByTeam[key] || 'all';
+            const expandedCtxIdx = expandedContextByTeam[key];
+            const slides = ['Overview', 'Fixtures', 'Results', 'Injuries', 'Transfers', 'Table', 'Stats'];
 
-            return `<div class="space-y-3 min-w-0">
-                <section class="relative overflow-hidden mp-card ${t.accentBorder} rounded-2xl p-3.5 space-y-3">
-                    <div class="pointer-events-none select-none absolute -top-2 -right-3 w-36 h-36 opacity-[0.06] crest-watermark">${getCrestHTML(key)}</div>
-                    <div class="relative z-10 flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <button id="teamHeaderCrest-${key}" type="button" onclick="triggerSparklePulse('${key}', event)" class="w-11 h-11 p-1.5 rounded-xl bg-[#0d1015] border border-[#262c36] flex items-center justify-center shrink-0 overflow-hidden">${getCrestHTML(key)}</button>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <h2 class="text-base font-extrabold ${t.accentText} truncate">${t.name}</h2>
-                                    <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold ${t.liveSource ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-[#1c222b] text-[#8b949e]'}">${t.liveSource ? 'LIVE API' : 'CACHED'}</span>
-                                </div>
-                                <div class="flex flex-wrap gap-1 mt-1">${t.pills.map(p => `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-[#1c222b] text-[#c9d1d9] border border-[#262c36]">${p}</span>`).join('')}</div>
-                            </div>
-                        </div>
-                        <button type="button" onclick="toggleTeamAlert('${key}')" class="px-2.5 py-1 rounded-full border text-[10px] font-bold shrink-0 transition active:scale-95 ${isAlertOn ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : 'bg-[#1c222b] border-[#262c36] text-[#8b949e]'}">
-                            ${isAlertOn ? '🔔 Alert ON' : '🔕 Alert OFF'}
-                        </button>
-                    </div>
-                    <div class="relative z-10 flex items-center justify-between gap-2 pt-2 border-t border-[#262c36]">
-                        <input id="crestUploadInput-${key}" type="file" accept="image/*" class="hidden" onchange="handleCrestFileChange(event, '${key}')" />
-                        <span class="text-[10px] text-[#8b949e]">Custom crest (${t.short})</span>
-                        <div class="flex gap-1.5">
-                            <button type="button" onclick="triggerCrestUpload('${key}')" class="px-2 py-0.5 rounded-full bg-[#1c222b] border border-[#262c36] text-[10px] font-bold">Upload</button>
-                            ${getCustomCrestDataUrl(key) ? `<button type="button" onclick="resetCustomCrest('${key}')" class="px-2 py-0.5 rounded-full bg-[#1c222b] border border-[#262c36] text-[10px] text-[#8b949e]">Reset</button>` : ''}
-                        </div>
-                    </div>
-                    <div onclick="openMatchModal('${key}', '${live ? live.id : (t.nextMatch.id || '')}', '${t.nextMatch.opp}', false, false, '', '', '${live ? '' : (t.nextMatch.iso || '')}')" class="relative z-10 cursor-pointer mp-nested rounded-xl p-3 space-y-1 hover:border-emerald-400/50 transition">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-[10px] font-bold uppercase ${live ? 'text-emerald-400' : 'text-[#8b949e]'}">${live ? `● LIVE • ${live.statusLabel}` : `Next • ${t.nextMatch.comp}`}</span>
-                            <span class="text-[10px] font-bold text-emerald-400">Tap for match stats ↗</span>
-                        </div>
-                        <p class="text-sm font-black">${live ? `${live.homeShort} ${live.homeScore} – ${live.awayScore} ${live.awayShort}` : t.nextMatch.opp}</p>
-                        <div class="flex items-center justify-between gap-2">
-                            <p class="text-[11px] text-[#8b949e] truncate">${live ? 'Tap to view live stats, lineups & bookings' : t.nextMatch.dateLabel}</p>
-                            ${!live ? `<p id="teamCd-${key}" class="text-xs font-extrabold tabular-nums ${t.accentText} shrink-0">${getCountdownText(t.nextMatch.iso)}</p>` : ''}
-                        </div>
-                    </div>
-                    <div class="relative z-10 grid grid-cols-2 gap-2">${t.stats.map(s => `<div class="mp-nested rounded-xl px-2.5 py-2"><p class="text-[10px] text-[#8b949e]">${s.label}</p><p class="text-xs font-extrabold mt-0.5 truncate">${s.value}</p></div>`).join('')}</div>
-                </section>
+            const filteredTransfers = (t.transfers || []).filter(tr => {
+                if (transferFilter === 'all') return true;
+                return (tr.bucket || 'in') === transferFilter;
+            });
 
-                <section class="mp-card rounded-2xl p-3.5 space-y-2.5">
-                    <div class="flex items-center justify-between gap-1 flex-wrap">
-                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#f0f6fc]">${slides[slideIdx]}</h3>
-                        <div class="flex flex-wrap gap-1">${slides.map((s, i) => `<button type="button" onclick="setTeamSlide('${key}', ${i})" class="px-2 py-0.5 rounded-full text-[10px] font-bold ${slideIdx === i ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${s}</button>`).join('')}</div>
-                    </div>
-                    <div class="overflow-hidden w-full min-w-0">
-                        <div class="carousel-track" style="transform: translateX(-${slideIdx * 100}%);">
-                            <div class="carousel-slide space-y-1.5">
-                                ${upcomingFixtures.length ? upcomingFixtures.map(f => `<div onclick="openMatchModal('${key}', '${f.id || ''}', '${f.title}', false, false, '', '', '${f.iso || ''}')" class="cursor-pointer mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2 hover:border-emerald-400/40"><div class="min-w-0"><p class="text-[10px] text-[#8b949e]">${f.comp}</p><p class="text-xs font-bold truncate">${f.title}</p></div><span class="text-[10px] font-semibold text-[#c9d1d9] shrink-0">${f.date}</span></div>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No upcoming unplayed fixtures listed yet.</div>`}
-                            </div>
-                            <div class="carousel-slide space-y-1.5">
-                                <p class="text-[10px] text-[#8b949e] px-0.5">Last ${recentFive.length} completed results (newest first)</p>
-                                ${recentFive.map(r => `<div onclick="openMatchModal('${key}', '${r.id || ''}', '${r.opp}', false, false, '', '', '${r.iso || ''}')" class="cursor-pointer mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2 hover:border-emerald-400/40"><div class="min-w-0"><p class="text-[10px] text-[#8b949e]">${r.date}</p><p class="text-xs font-bold truncate">${r.opp}</p></div><div class="flex items-center gap-1.5 shrink-0"><span class="text-xs font-extrabold tabular-nums">${r.score}</span><span class="w-5 h-5 rounded-md text-[10px] font-black flex items-center justify-center ${r.res === 'W' ? 'bg-emerald-500/20 text-emerald-400' : r.res === 'L' ? 'bg-red-500/20 text-red-400' : 'bg-[#1c222b] text-[#c9d1d9]'}">${r.res}</span></div></div>`).join('')}
-                            </div>
-                            <div class="carousel-slide space-y-1.5">
-                                ${t.injuries.map(inj => `<div class="mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold truncate">${inj.player}</p><p class="text-[10px] text-[#8b949e] truncate">${inj.issue}</p></div><div class="text-right shrink-0"><span class="px-2 py-0.5 rounded text-[9px] font-bold uppercase ${getBadgeTone(inj.tone)}">${inj.status}</span><p class="text-[9px] text-[#8b949e] mt-0.5">${inj.ret}</p></div></div>`).join('')}
-                            </div>
-                            <div class="carousel-slide space-y-2">
-                                <div class="flex flex-wrap gap-1.5">
-                                    <button type="button" onclick="setTransferFilter('${key}', 'all')" class="px-2 py-0.5 rounded-full text-[10px] font-bold ${tf === 'all' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">All (${allTransfers.length})</button>
-                                    <button type="button" onclick="setTransferFilter('${key}', 'in')" class="px-2 py-0.5 rounded-full text-[10px] font-bold ${tf === 'in' ? 'bg-emerald-400 text-[#0d1015]' : 'mp-pill-inactive'}">In (${countIn})</button>
-                                    <button type="button" onclick="setTransferFilter('${key}', 'out')" class="px-2 py-0.5 rounded-full text-[10px] font-bold ${tf === 'out' ? 'bg-red-400 text-[#0d1015]' : 'mp-pill-inactive'}">Out (${countOut})</button>
-                                    <button type="button" onclick="setTransferFilter('${key}', 'rumor')" class="px-2 py-0.5 rounded-full text-[10px] font-bold ${tf === 'rumor' ? 'bg-amber-400 text-[#0d1015]' : 'mp-pill-inactive'}">Rumors (${countRumor})</button>
-                                </div>
-                                ${filteredTransfers.length ? filteredTransfers.map(tr => `<div class="mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold truncate">${tr.player}</p><p class="text-[10px] text-[#8b949e] truncate">${tr.move}</p></div><div class="text-right shrink-0"><span class="px-2 py-0.5 rounded text-[9px] font-bold uppercase ${getBadgeTone(tr.tone)}">${tr.type}</span><p class="text-[9px] text-[#8b949e] mt-0.5">${tr.fee}</p></div></div>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No entries in this filter.</div>`}
-                            </div>
-                            <div class="carousel-slide space-y-2">
-                                ${dynamicTips.map(tip => `<div class="mp-nested rounded-xl p-3 space-y-1"><div class="flex items-center justify-between gap-2"><p class="text-xs font-extrabold">${tip.title}</p><span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${getBadgeTone(tip.tone)}">${tip.badge}</span></div><p class="text-[11px] text-[#c9d1d9] leading-snug">${tip.body}</p></div>`).join('')}
-                            </div>
-                        </div>
-                    </div>
-                </section>
+            const recentFiveResults = (t.results || []).slice(0, MAX_RECENT_RESULTS);
+            const futureFixturesOnly = (t.fixtures || []).filter(f => isFutureISO(f.iso));
 
-                ${(t.relatedContext && t.relatedContext.length) ? `
-                    <section class="mp-card rounded-2xl p-3.5 space-y-2">
-                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#f0f6fc]">${t.short} Related Updates</h3>
-                        <div class="space-y-1.5">
-                            ${t.relatedContext.map((ctx, idx) => {
-                                const isOpen = openCtxIdx === idx;
+            let panel = '';
+            if (slide === 0) {
+                panel = `<div class="space-y-2.5">
+                    <div class="mp-nested rounded-xl p-3 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2"><span class="text-[10px] font-extrabold uppercase ${t.accentText}">${t.nextMatch.comp}</span><span id="teamCountdown-${key}" class="text-[11px] font-bold text-emerald-400 tabular-nums">${isFutureISO(t.nextMatch.iso) ? getCountdownText(t.nextMatch.iso) : 'Check Schedule'}</span></div>
+                        <p onclick="openMatchModal('${key}', '${t.nextMatch.id || ''}', '${t.nextMatch.opp}', false, false, '', '', '${t.nextMatch.iso || ''}')" class="cursor-pointer text-sm font-extrabold hover:text-emerald-400">${t.name} ${t.nextMatch.opp}</p>
+                        <p class="text-[11px] text-[#8b949e]">${t.nextMatch.dateLabel}</p>
+                    </div>
+                    ${t.cups.length ? `<div class="space-y-1.5">${t.cups.map(c => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2"><div><p class="text-xs font-bold">${c.name} • <span class="${t.accentText}">${c.round}</span></p><p class="text-[11px] text-[#8b949e]">${c.detail}</p></div><span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${c.badge}">Active</span></div>`).join('')}</div>` : ''}
+                    ${(t.relatedContext || []).length ? `
+                        <div class="space-y-1.5 pt-1">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#8b949e] px-0.5">Related Context & Notes</p>
+                            ${(t.relatedContext || []).map((ctx, idx) => {
+                                const isOpen = expandedCtxIdx === idx;
                                 return `
-                                    <div class="mp-nested rounded-xl overflow-hidden border ${isOpen ? 'border-emerald-400/40' : 'border-[#262c36]'}">
+                                    <div class="mp-nested rounded-xl overflow-hidden border border-[#262c36]">
                                         <button type="button" onclick="toggleInlineContextCard('${key}', ${idx})" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-[#161b22] transition">
                                             <span class="text-xs font-bold text-[#f0f6fc] truncate">${ctx.title}</span>
-                                            <span class="text-[10px] font-bold text-emerald-300 shrink-0">${isOpen ? 'Close ▲' : 'Read ▼'}</span>
+                                            <span class="text-[10px] font-bold text-emerald-300 shrink-0">${isOpen ? 'Hide ▲' : 'Read ▼'}</span>
                                         </button>
                                         ${isOpen ? `
-                                            <div class="px-3 pb-3 pt-1.5 border-t border-[#262c36] space-y-1.5 text-[11px] text-[#c9d1d9] leading-relaxed">
+                                            <div class="px-3 pb-3 pt-1 border-t border-[#262c36] space-y-2 text-[11px] text-[#c9d1d9] leading-relaxed">
                                                 <p>${ctx.detail}</p>
-                                                ${(ctx.points && ctx.points.length) ? `<ul class="list-disc list-inside space-y-1 text-[#8b949e]">${ctx.points.map(pt => `<li>${pt}</li>`).join('')}</ul>` : ''}
+                                                ${(ctx.points || []).length ? `
+                                                    <ul class="space-y-1 text-[10px] text-[#8b949e] list-disc pl-4">
+                                                        ${ctx.points.map(pt => `<li>${pt}</li>`).join('')}
+                                                    </ul>
+                                                ` : ''}
                                             </div>
                                         ` : ''}
                                     </div>
                                 `;
                             }).join('')}
                         </div>
-                    </section>
-                ` : ''}
-
-                <section class="mp-card rounded-2xl p-3.5 space-y-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <h3 class="text-xs font-extrabold uppercase tracking-wider">${t.hasUCL && tMode === 'ucl' ? 'UCL Table' : t.domesticLabel}</h3>
-                        ${t.hasUCL ? `<div class="flex gap-1"><button type="button" onclick="setTeamTableMode('${key}','domestic')" class="px-2 py-0.5 rounded-full text-[10px] font-bold ${tMode === 'domestic' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${t.domesticLabel}</button><button type="button" onclick="setTeamTableMode('${key}','ucl')" class="px-2 py-0.5 rounded-full text-[10px] font-bold ${tMode === 'ucl' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">UCL</button></div>` : ''}
+                    ` : ''}
+                </div>`;
+            } else if (slide === 1) {
+                panel = `<div class="space-y-1.5">
+                    <p class="text-[10px] text-[#8b949e] px-0.5">Upcoming schedule only (${futureFixturesOnly.length}) — finished games move to Results.</p>
+                    ${futureFixturesOnly.length ? futureFixturesOnly.map(f => `<div onclick="openMatchModal('${key}', '${f.id || ''}', '${f.title}', false, false, '', '', '${f.iso || ''}')" class="cursor-pointer mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2 hover:border-emerald-400/40 transition"><div><p class="text-xs font-bold">${f.title}</p><p class="text-[10px] text-[#8b949e]">${f.comp}</p></div><span class="text-[11px] font-semibold text-[#8b949e] shrink-0">${f.date}</span></div>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No upcoming fixtures scheduled right now.</div>`}
+                </div>`;
+            } else if (slide === 2) {
+                panel = `<div class="space-y-1.5">
+                    <p class="text-[10px] text-[#8b949e] px-0.5">Last ${recentFiveResults.length} completed results (capped at 5).</p>
+                    ${recentFiveResults.map(r => {
+                        const c = r.res === 'W' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : r.res === 'L' ? 'bg-red-500/20 text-red-300 border-red-500/40' : 'bg-slate-500/20 text-slate-300 border-slate-500/40';
+                        return `<div onclick="openMatchModal('${key}', '${r.id || ''}', '${r.opp}', false, false, '', '', '${r.iso || ''}')" class="cursor-pointer mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2 hover:border-emerald-400/40 transition"><div><p class="text-xs font-bold">${r.opp}</p><p class="text-[10px] text-[#8b949e]">${r.date}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-xs font-extrabold tabular-nums">${r.score}</span><span class="w-5 h-5 rounded-full border text-[10px] font-black flex items-center justify-center ${c}">${r.res}</span></div></div>`;
+                    }).join('')}
+                </div>`;
+            } else if (slide === 3) {
+                panel = `<div class="space-y-1.5">${t.injuries.map(i => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold truncate">${i.player}</p><p class="text-[10px] text-[#8b949e] truncate">${i.issue} • Est: ${i.ret}</p></div><span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase shrink-0 ${getBadgeTone(i.tone)}">${i.status}</span></div>`).join('')}</div>`;
+            } else if (slide === 4) {
+                const trPills = [
+                    { id: 'all', label: 'All' },
+                    { id: 'in', label: 'Ins' },
+                    { id: 'out', label: 'Outs' },
+                    { id: 'rumor', label: 'Rumors' }
+                ];
+                panel = `<div class="space-y-2">
+                    <div class="flex flex-wrap gap-1.5">
+                        ${trPills.map(p => `<button type="button" onclick="setTransferFilter('${key}', '${p.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold transition ${transferFilter === p.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${p.label}</button>`).join('')}
                     </div>
-                    ${renderFixedTableHTML(tableData, { tableId: `team-${key}-${tMode}`, preferredKey: key })}
+                    <div class="space-y-1.5">
+                        ${filteredTransfers.length ? filteredTransfers.map(tr => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold truncate">${tr.player}</p><p class="text-[10px] text-[#8b949e] truncate">${tr.move}</p></div><span class="px-2 py-0.5 rounded-full text-[9px] font-bold shrink-0 ${getBadgeTone(tr.tone)}">${tr.fee}</span></div>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No entries in this filter.</div>`}
+                    </div>
+                </div>`;
+            } else if (slide === 5) {
+                const rows = (t.hasUCL && tableMode === 'ucl') ? UCL_TABLE : t.table;
+                panel = `<div class="space-y-2">${t.hasUCL ? `<div class="flex gap-1.5"><button type="button" onclick="setTeamTableMode('${key}','domestic')" class="px-2.5 py-1 rounded-full text-[10px] font-bold ${tableMode === 'domestic' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${t.domesticLabel}</button><button type="button" onclick="setTeamTableMode('${key}','ucl')" class="px-2.5 py-1 rounded-full text-[10px] font-bold ${tableMode === 'ucl' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">UCL Table</button></div>` : ''}${renderFixedTableHTML(rows, { tableId: `team-${key}-${tableMode}`, preferredKey: key })}</div>`;
+            } else {
+                panel = `<div class="grid grid-cols-2 gap-2">${t.stats.map(s => `<div class="mp-nested rounded-xl p-2.5"><p class="text-[10px] text-[#8b949e]">${s.label}</p><p class="text-sm font-extrabold mt-0.5">${s.value}</p></div>`).join('')}</div>`;
+            }
+
+            const alertOn = !!alertEnabledByTeam[key];
+
+            return `<div class="space-y-3 min-w-0">
+                <section class="mp-card ${t.accentBorder} rounded-2xl p-3.5 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <button id="teamHeaderCrest-${key}" type="button" onclick="triggerSparklePulse('${key}', event)" title="Tap for goal/win pulse" class="crest-watermark w-11 h-11 shrink-0 rounded-xl bg-[#0d1015] border border-[#262c36] p-1.5 flex items-center justify-center cursor-pointer transition active:scale-95">${getCrestHTML(key)}</button>
+                            <div class="min-w-0"><h2 class="text-base font-extrabold truncate">${t.name}</h2><div class="flex flex-wrap gap-1 mt-1">${t.pills.map(p => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1c222b] border border-[#262c36] text-[#c9d1d9]">${p}</span>`).join('')}</div></div>
+                        </div>
+                        <button type="button" onclick="toggleTeamAlert('${key}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 border transition ${alertOn ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'mp-pill-inactive'}">${alertOn ? '🔔 Ring ON' : '🔕 Ring OFF'}</button>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#262c36]">
+                        <span class="text-[10px] text-[#8b949e]">Custom crest (${t.short})</span>
+                        <div class="flex items-center gap-1.5">
+                            <input id="crestUploadInput-${key}" type="file" accept="image/*" class="hidden" onchange="handleCrestFileChange(event, '${key}')" />
+                            <button type="button" onclick="triggerCrestUpload('${key}')" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-emerald-300">Upload Image</button>
+                            ${getCustomCrestDataUrl(key) ? `<button type="button" onclick="resetCustomCrest('${key}')" class="px-2 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-[#8b949e]">Reset</button>` : ''}
+                        </div>
+                    </div>
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">${slides.map((s, i) => `<button type="button" onclick="setTeamSlide('${key}', ${i})" class="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap ${slide === i ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${s}</button>`).join('')}</div>
+                    ${panel}
                 </section>
             </div>`;
         }
 
-        function switchTab(k) { activeTab = k; renderNavTabs(); renderActiveView(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        function renderActiveView() {
+            const v = document.getElementById('activeView'); if (!v) return;
+            if (activeTab === 'all') v.innerHTML = renderAllTab();
+            else if (activeTab === 'live_day') v.innerHTML = renderLiveDayTab();
+            else if (activeTab === 'acca') v.innerHTML = renderAccaTab();
+            else v.innerHTML = renderTeamTab(activeTab);
+            tickCountdowns();
+        }
+
+        /* ============================================================================
+         * 9. NAVIGATION & TIMERS
+         * ============================================================================ */
+        function switchTab(t) {
+            unlockAudioAndNotifications();
+            activeTab = t;
+            renderNavTabs();
+            renderActiveView();
+            window.scrollTo({ top: 0, behavior: 'auto' });
+        }
         function setTeamSlide(k, i) { activeSlideByTeam[k] = i; preserveScrollAndRender(renderActiveView); }
         function setTeamTableMode(k, m) { activeTableModeByTeam[k] = m; preserveScrollAndRender(renderActiveView); }
-        function toggleStanding(id) { standingsExpanded[id] = !standingsExpanded[id]; preserveScrollAndRender(renderActiveView); }
-        function toggleAllStandings() {
-            const anyOpen = Object.values(standingsExpanded).some(Boolean);
-            Object.keys(standingsExpanded).forEach(k => standingsExpanded[k] = !anyOpen);
+        function toggleTeamAlert(k) {
+            unlockAudioAndNotifications();
+            alertEnabledByTeam[k] = !alertEnabledByTeam[k];
+            showToast(`${TEAMS[k].short} ring alerts ${alertEnabledByTeam[k] ? 'enabled' : 'muted'}`, alertEnabledByTeam[k] ? 'emerald' : 'slate');
             preserveScrollAndRender(renderActiveView);
         }
+        function toggleStanding(id) { standingsExpanded[id] = !standingsExpanded[id]; preserveScrollAndRender(renderActiveView); }
+        function toggleAllStandings() { const open = Object.values(standingsExpanded).some(Boolean); Object.keys(standingsExpanded).forEach(k => standingsExpanded[k] = !open); preserveScrollAndRender(renderActiveView); }
         function setNewsFilter(f) {
             activeNewsFilter = f;
             if (!updateNewsListDomInPlace()) preserveScrollAndRender(renderActiveView);
         }
-        function setNewsSearch(v) {
-            newsSearchQuery = v;
-            if (!updateNewsListDomInPlace()) preserveScrollAndRender(renderActiveView);
+        function onNewsSearchInput(val) {
+            newsSearchQuery = val;
+            updateNewsListDomInPlace();
         }
 
-        function renderActiveView() {
-            const c = document.getElementById('activeView'); if (!c) return;
-            c.innerHTML = activeTab === 'all' ? renderAllTab()
-                : activeTab === 'live_day' ? renderLiveDayTab()
-                : activeTab === 'acca' ? renderAccaTab()
-                : renderTeamTab(activeTab);
+        function tickCountdowns() {
+            const liveNow = getActiveLiveMatches();
+            liveNow.forEach((m, idx) => { const el = document.getElementById(`currentMatchCd-${idx}`); if (el) el.textContent = m.sub; });
+            const upList = getUpcomingGamesList();
+            upList.forEach((g, idx) => { const el = document.getElementById(`upcomingCd-${idx}`); if (el) el.textContent = g.iso ? getCountdownText(g.iso) : g.when; });
+            ['mu', 'rm', 'tw'].forEach(k => { const el = document.getElementById(`teamCountdown-${k}`); if (el) el.textContent = isFutureISO(TEAMS[k].nextMatch.iso) ? getCountdownText(TEAMS[k].nextMatch.iso) : 'Check Schedule'; });
         }
 
-        /* ============================================================================
-         * 9. BOOT, 1s CLOCK, 15s LIVE MODAL POLL, 60s AUTO-SYNC, 1H/2H NEWS
-         * ============================================================================ */
-        function tickEverySecond() {
+        setInterval(() => {
             if (isPaused) return;
+            const c = document.getElementById('liveGmtClock');
+            if (c) c.textContent = formatNowGMT();
             syncDynamicDateLabels();
-            const clk = document.getElementById('liveGmtClock');
-            if (clk) clk.textContent = formatNowGMT();
-            checkFiveMinuteAlerts();
-            const uList = getUpcomingGamesList();
-            uList.forEach((g, idx) => {
-                const el = document.getElementById(`upcomingCd-${idx}`);
-                if (el && g.iso) el.textContent = getCountdownText(g.iso);
-            });
-            ['mu', 'rm', 'tw'].forEach(k => {
-                const el = document.getElementById(`teamCd-${k}`);
-                if (el && TEAMS[k].nextMatch.iso) el.textContent = getCountdownText(TEAMS[k].nextMatch.iso);
-            });
-            const modalEl = document.getElementById('matchModal');
-            if (modalContext && modalAutoRefreshEnabled && modalEl && !modalEl.classList.contains('hidden')) {
-                modalCountdownSec -= 1;
-                if (modalCountdownSec <= 0) {
-                    modalCountdownSec = 15;
-                    openMatchModal(modalContext.teamKey, modalContext.eventId, modalContext.fallbackTitle, false, true, modalContext.sportOverride, modalContext.leagueOverride, modalContext.isoOverride);
-                }
+            tickCountdowns();
+        }, 1000);
+
+        setInterval(() => {
+            if (isPaused) return;
+            wireIndex = (wireIndex + 1) % Math.max(1, WIRE_ITEMS.length);
+            renderWire();
+        }, 6500);
+
+        setInterval(() => {
+            if (isPaused) return;
+            const modalOpen = modalContext && !document.getElementById('matchModal').classList.contains('hidden');
+            if (!modalOpen || !modalAutoRefreshEnabled) return;
+            modalCountdownSec -= 1;
+            if (modalCountdownSec <= 0) {
+                modalCountdownSec = 15;
+                renderModalAutoButton();
+                openMatchModal(modalContext.teamKey, modalContext.eventId, modalContext.fallbackTitle, true, true, modalContext.sportOverride, modalContext.leagueOverride, modalContext.isoOverride);
+            } else {
                 renderModalAutoButton();
             }
-        }
+        }, 1000);
 
-        document.addEventListener('DOMContentLoaded', async () => {
-            loadReadNewsIds();
-            syncAllCrests();
-            renderHeaderApiStatus();
-            renderWire();
-            renderModalAutoButton();
-            tickEverySecond();
+        setInterval(() => { if (!isPaused) refreshAllLive(false); }, 30000);
+        setInterval(() => { if (!isPaused) checkFiveMinuteAlerts(); }, 30000);
 
-            const savedRecord = await loadCustomSoundFromDB();
-            if (savedRecord && savedRecord.blob) {
-                applyCustomAudioBlob(savedRecord);
-            } else {
-                updateCustomSoundUI();
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeArticleReader(false);
+                closeMatchModal();
             }
+        });
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadReadNewsIds();
+            loadPersistedAccaSlips();
+            syncDynamicDateLabels();
+            const c = document.getElementById('liveGmtClock');
+            if (c) c.textContent = formatNowGMT();
 
             try {
                 const savedPreset = localStorage.getItem(SOUND_PRESET_KEY);
                 const selectEl = document.getElementById('soundPreset');
-                if (selectEl) {
-                    if (savedPreset && Array.from(selectEl.options).some(o => o.value === savedPreset)) {
-                        selectEl.value = savedPreset;
-                    } else if (savedRecord && savedRecord.blob) {
-                        selectEl.value = 'custom';
-                    } else {
-                        selectEl.value = 'horn';
-                    }
-                }
+                if (savedPreset && selectEl) selectEl.value = savedPreset;
             } catch {}
 
-            refreshAllLive(false);
-            setTimeout(dismissSplash, 2000);
-            setInterval(tickEverySecond, 1000);
-            setInterval(() => { if (!isPaused) nextWireItem(); }, 6500);
-            setInterval(() => { if (!isPaused) refreshAllLive(false); }, 60000);
-            setInterval(() => { if (!isPaused) syncLiveNewsFromAPI(false); }, 10 * 60 * 1000);
+            const savedAudio = await loadCustomSoundFromDB();
+            if (savedAudio && savedAudio.blob) {
+                applyCustomAudioBlob(savedAudio);
+            } else {
+                updateCustomSoundUI();
+            }
+
+            ['mu', 'rm', 'tw'].forEach(k => {
+                mergeAndCapFiveResults(k);
+                const s = document.getElementById('splashCrest-' + k);
+                if (s) s.innerHTML = getCrestHTML(k);
+            });
+            renderNavTabs();
+            renderWire();
+            renderHeaderApiStatus();
+            renderModalAutoButton();
+            renderActiveView();
+            setTimeout(dismissSplash, 1900);
+            await refreshAllLive(false);
         });
     </script>
 </body>
