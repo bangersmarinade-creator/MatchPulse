@@ -84,7 +84,7 @@
                 </div>
                 <h1 class="text-2xl font-black tracking-tight text-[#f0f6fc]">Match<span class="text-emerald-400">Pulse</span></h1>
             </div>
-            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v20</p>
+            <p class="text-[11px] uppercase tracking-widest text-[#8b949e] font-semibold mb-7 splash-item-1">Interactive Live Sports Hub • Auto-Sync v21</p>
             <div class="grid grid-cols-3 gap-4 w-full mb-8">
                 <div class="flex flex-col items-center gap-1.5 splash-item-1">
                     <div id="splashCrest-mu" class="w-16 h-16 p-2 rounded-2xl bg-[#161b22] border border-[#262c36] shadow-lg flex items-center justify-center overflow-hidden"></div>
@@ -127,7 +127,7 @@
                             </span>
                         </div>
                         <p class="text-[11px] text-[#8b949e] mt-1 truncate tabular-nums">
-                            <span id="liveGmtClock" class="text-[#f0f6fc] font-medium">--:--:-- GMT</span> · <span id="liveDateLabel">Wed, 30 Dec 2026</span>
+                            <span id="liveGmtClock" class="text-[#f0f6fc] font-medium">--:--:-- GMT</span> · <span id="liveDateLabel">Sat, 2 Jan 2027</span>
                         </p>
                     </div>
                 </div>
@@ -214,7 +214,7 @@
         <main id="activeView" class="min-w-0"></main>
 
         <footer id="mpFooter" class="text-center text-[11px] text-[#8b949e] pt-1 pb-4 px-2">
-            MatchPulse • ESPN Scores & Standings + Multi-Source News (Last 24h) • <span id="footerDateLabel">Wed, 30 Dec 2026</span>
+            MatchPulse • ESPN Scores & Standings + Multi-Source News (Last 24h) • <span id="footerDateLabel">Sat, 2 Jan 2027</span>
         </footer>
     </div>
 
@@ -259,7 +259,6 @@
             tw: { sport: 'basketball', league: 'nba', teamId: '16', match: ['MIN', 'Timberwolves'] }
         };
 
-        // 10 Football-only competition feeds across Europe & domestic cups
         const DAY_COMPETITION_FEEDS = [
             { id: 'epl', label: 'Premier League', region: 'England', sport: 'soccer', league: 'eng.1', dot: 'bg-red-500' },
             { id: 'laliga', label: 'La Liga', region: 'Spain', sport: 'soccer', league: 'esp.1', dot: 'bg-amber-300' },
@@ -770,13 +769,13 @@
                 pills: ['Premier League', 'UCL', 'FA Cup'],
                 domesticLabel: 'PL Table', hasUCL: true, liveSource: false,
                 cups: [{ name: 'FA Cup', round: 'Third Round', detail: 'Sun, Jan 10, 2027 • 16:30 GMT', badge: 'bg-red-500/15 text-red-300 border border-red-500/30' }],
-                nextMatch: { id: '', comp: 'Premier League', opp: 'vs Newcastle (Home)', dateLabel: 'Sat, Dec 26 • 15:00 GMT • Old Trafford', iso: '2026-12-26T15:00:00Z' },
+                nextMatch: { id: '', comp: 'Premier League', opp: 'vs West Ham (H)', dateLabel: 'Sat, Jan 02 • 15:00 GMT • Old Trafford', iso: '2027-01-02T15:00:00Z' },
                 relatedContext: [
                     {
                         title: 'Premier League & FA Cup Run-In',
-                        detail: 'Manchester United prepare for the festive Premier League run starting with Newcastle at Old Trafford and Wolves away before the FA Cup Third Round tie on January 10.',
+                        detail: 'Manchester United prepare for the January Premier League run starting with West Ham at Old Trafford before the FA Cup Third Round tie on January 10.',
                         points: [
-                            'Next fixture: vs Newcastle (H) on Sat, Dec 26 at 15:00 GMT.',
+                            'Next fixture: vs West Ham (H) on Sat, Jan 02 at 15:00 GMT.',
                             'Cup slate: FA Cup Third Round on Sun, Jan 10, followed by UCL away to Sporting CP on Tue, Jan 19.'
                         ]
                     },
@@ -790,8 +789,6 @@
                     }
                 ],
                 fixtures: [
-                    { id: '', comp: 'Premier League', title: 'vs Newcastle (H)', date: 'Sat, Dec 26', iso: '2026-12-26T15:00:00Z' },
-                    { id: '', comp: 'Premier League', title: 'vs Wolves (A)', date: 'Tue, Dec 29', iso: '2026-12-29T19:45:00Z' },
                     { id: '', comp: 'Premier League', title: 'vs West Ham (H)', date: 'Sat, Jan 02', iso: '2027-01-02T15:00:00Z' },
                     { id: '', comp: 'FA Cup • R3', title: 'Third Round Tie', date: 'Sun, Jan 10', iso: '2027-01-10T16:30:00Z' },
                     { id: '', comp: 'UCL • MD7', title: 'vs Sporting CP (A)', date: 'Tue, Jan 19', iso: '2027-01-19T20:00:00Z' }
@@ -807,8 +804,8 @@
                     { player: 'Leny Yoro', issue: 'Hamstring / Foot', status: 'Out', ret: 'Jan 2027', tone: 'red' },
                     { player: 'Carlos Baleba', issue: 'Hamstring strain', status: 'Out', ret: '24/01/2027', tone: 'red' },
                     { player: 'Manuel Ugarte', issue: 'Knee rehabilitation', status: 'Out', ret: 'Long-term', tone: 'red' },
-                    { player: 'Lisandro Martínez', issue: 'Calf / fitness test', status: 'Doubt', ret: '26/12/2026', tone: 'amber' },
-                    { player: 'Matthijs de Ligt', issue: 'Groin tightness', status: 'Doubt', ret: '26/12/2026', tone: 'amber' }
+                    { player: 'Lisandro Martínez', issue: 'Calf / fitness test', status: 'Doubt', ret: '02/01/2027', tone: 'amber' },
+                    { player: 'Matthijs de Ligt', issue: 'Groin tightness', status: 'Doubt', ret: '02/01/2027', tone: 'amber' }
                 ],
                 transfers: [
                     { player: 'Carlos Baleba', move: 'In • from Brighton', fee: '£65m', type: 'Permanent', bucket: 'in', tone: 'emerald' },
@@ -899,7 +896,7 @@
                 domesticLabel: 'NBA West', hasUCL: false, liveSource: false,
                 cups: [],
                 lastFinal: 'FINAL: GSW 114 – 119 MIN (Dec 21)',
-                nextMatch: { id: '', comp: 'NBA Regular Season', opp: 'vs Dallas Mavericks (H)', dateLabel: 'Fri, Dec 25 • 19:30 GMT', iso: '2026-12-25T19:30:00Z' },
+                nextMatch: { id: '', comp: 'NBA Regular Season', opp: 'vs Dallas Mavericks (H)', dateLabel: 'Sat, Jan 02 • 20:00 GMT', iso: '2027-01-02T20:00:00Z' },
                 relatedContext: [
                     {
                         title: 'Western Conference Rotation & Injury Watch',
@@ -911,9 +908,9 @@
                     }
                 ],
                 fixtures: [
-                    { id: '', comp: 'NBA', title: 'vs Dallas Mavericks (H)', date: 'Fri, Dec 25 • 19:30', iso: '2026-12-25T19:30:00Z' },
-                    { id: '', comp: 'NBA', title: 'vs Oklahoma City Thunder (A)', date: 'Sun, Dec 27 • 01:00', iso: '2026-12-27T01:00:00Z' },
-                    { id: '', comp: 'NBA', title: 'vs Denver Nuggets (H)', date: 'Tue, Dec 29 • 01:00', iso: '2026-12-29T01:00:00Z' }
+                    { id: '', comp: 'NBA', title: 'vs Dallas Mavericks (H)', date: 'Sat, Jan 02 • 20:00', iso: '2027-01-02T20:00:00Z' },
+                    { id: '', comp: 'NBA', title: 'vs Oklahoma City Thunder (A)', date: 'Mon, Jan 04 • 01:00', iso: '2027-01-04T01:00:00Z' },
+                    { id: '', comp: 'NBA', title: 'vs Denver Nuggets (H)', date: 'Wed, Jan 06 • 01:00', iso: '2027-01-06T01:00:00Z' }
                 ],
                 results: [
                     { id: '', ts: new Date('2026-12-21T02:00:00Z').getTime(), date: '21 Dec', opp: 'vs Golden State Warriors (A)', score: '119 – 114', res: 'W' },
@@ -925,8 +922,8 @@
                 injuries: [
                     { player: 'Anthony Edwards', issue: 'Right knee recovery', status: 'Out', ret: 'Mid–Late Jan', tone: 'red' },
                     { player: 'Donte DiVincenzo', issue: 'Right Achilles tendon', status: 'Out', ret: 'TBD', tone: 'red' },
-                    { player: 'Rudy Gobert', issue: 'Lower back tightness', status: 'Probable', ret: '25/12/2026', tone: 'sky' },
-                    { player: 'Jaden McDaniels', issue: 'Ankle soreness', status: 'Probable', ret: '25/12/2026', tone: 'sky' }
+                    { player: 'Rudy Gobert', issue: 'Lower back tightness', status: 'Probable', ret: '02/01/2027', tone: 'sky' },
+                    { player: 'Jaden McDaniels', issue: 'Ankle soreness', status: 'Probable', ret: '02/01/2027', tone: 'sky' }
                 ],
                 transfers: [
                     { player: 'LaMelo Ball', move: 'In • Trade acquisition', fee: 'Trade', type: 'Trade', bucket: 'in', tone: 'emerald' },
@@ -1234,7 +1231,6 @@
             renderActiveView();
         }
 
-        // Strict today-only football fixture pool across all 10 football competitions, sorted chronologically
         function getPendingUpcomingGamesPool() {
             const nowMs = Date.now();
             const todayStr = getUtcDayKey(0);
@@ -1572,6 +1568,8 @@
         let modalAutoRefreshEnabled = true;
         let modalCountdownSec = 15;
         let modalStatsExpanded = false;
+        let selectedPlayerDetailKey = '';
+        let modalPlayerRosterMap = new Map();
 
         function preserveScrollAndRender(renderFn) {
             const prevY = window.scrollY;
@@ -2214,7 +2212,7 @@
         }
 
         /* ============================================================================
-         * 7. MATCH CENTER MODAL
+         * 7. MATCH CENTER MODAL (GOAL SCORERS, ALL PLAYER HEADSHOTS, CLICKABLE STATS)
          * ============================================================================ */
         function normalizeTeamTokens(str = '') {
             const stop = new Set(['vs', 'at', 'away', 'home', 'fc', 'cf', 'sc', 'cd', 'sd', 'ud', 'rcd', 'real', 'de', 'del', 'la', 'los', 'the', 'copa', 'man', 'united', 'city', 'utd']);
@@ -2293,6 +2291,32 @@
             if (val === undefined || val === null) return NaN;
             const n = parseFloat(String(val).replace(/[^0-9.-]/g, ''));
             return isNaN(n) ? NaN : n;
+        }
+
+        function resolvePlayerHeadshot(athleteObj = {}, sportPath = 'soccer') {
+            const direct = (athleteObj && athleteObj.headshot && (athleteObj.headshot.href || athleteObj.headshot.url || athleteObj.headshot)) || '';
+            if (typeof direct === 'string' && /^https?:\/\//i.test(direct)) return direct;
+            const aid = athleteObj && athleteObj.id ? String(athleteObj.id).replace(/\D/g, '') : '';
+            if (aid) {
+                return `https://a.espncdn.com/i/headshots/${sportPath}/players/full/${aid}.png`;
+            }
+            return '';
+        }
+
+        function renderPlayerAvatarHTML(headshotUrl, name, sizeClass = 'w-9 h-9', iconClass = 'w-4 h-4') {
+            const safeUrl = headshotUrl || '';
+            return `
+                ${safeUrl ? `
+                    <img src="${safeUrl}" alt="${name}" class="w-full h-full object-cover object-top" onerror="if(!this.dataset.fb && this.src.includes('/i/headshots/')){ this.dataset.fb='1'; this.src='https://a.espncdn.com/combiner/i?img='+encodeURIComponent(new URL(this.src).pathname)+'&w=100&h=100'; } else { this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden'); }" />
+                    <svg class="hidden ${iconClass} text-slate-300/90" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H4v-1z"/>
+                    </svg>
+                ` : `
+                    <svg class="${iconClass} text-slate-300/90" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H4v-1z"/>
+                    </svg>
+                `}
+            `;
         }
 
         function computePlayerRatingFromStats(athleteEntry, posAbbrev = '', playerEvents = {}) {
@@ -2383,19 +2407,127 @@
             return flagsByName;
         }
 
-        function buildStarterItem(jersey, name, pos, ratingObj = null, flags = {}, headshot = '') {
+        function extractGoalScorersFromSummary(sum, comps) {
+            const rawEvents = [
+                ...(Array.isArray(sum.keyEvents) ? sum.keyEvents : []),
+                ...(Array.isArray(sum.plays) ? sum.plays : [])
+            ];
+            const scorers = [];
+            const seen = new Set();
+
+            rawEvents.forEach((ev, idx) => {
+                const typeStr = String((ev.type && (ev.type.text || ev.type.id)) || '').toLowerCase();
+                const fullTxt = [ev.shortText, ev.text, ev.detail].filter(Boolean).join(' ');
+                const lowTxt = `${typeStr} ${fullTxt}`.toLowerCase();
+
+                const isGoal = (/goal|penalty/.test(lowTxt)) && !/own goal|missed|saved|no goal|disallowed|var/.test(lowTxt);
+                const isOwnGoal = /own goal/.test(lowTxt);
+                if (!isGoal && !isOwnGoal) return;
+
+                const clockVal = (ev.clock && ev.clock.displayValue) || ev.minute || '';
+                const minute = clockVal ? (String(clockVal).endsWith("'") ? String(clockVal) : `${clockVal}'`) : '';
+
+                const teamId = ev.team && ev.team.id ? String(ev.team.id) : '';
+                const compMatch = Array.isArray(comps)
+                    ? comps.find(c => (c.team && String(c.team.id) === teamId) || (c.id && String(c.id) === teamId))
+                    : null;
+                const teamAbbr = (compMatch && compMatch.team && (compMatch.team.abbreviation || compMatch.team.shortDisplayName))
+                    || (ev.team && (ev.team.abbreviation || ev.team.shortDisplayName)) || '';
+                const teamLogo = (compMatch && compMatch.team && compMatch.team.logo) || '';
+
+                let scorerName = (
+                    (ev.participants && ev.participants[0] && ev.participants[0].athlete && (ev.participants[0].athlete.displayName || ev.participants[0].athlete.shortName)) ||
+                    (ev.athlete && (ev.athlete.displayName || ev.athlete.shortName)) ||
+                    ''
+                );
+
+                if (!scorerName && fullTxt) {
+                    const m = fullTxt.match(/([A-Z][a-zA-Z.'’\-]+(?:\s+[A-Z][a-zA-Z.'’\-]+){0,3})\s+(?:scores|goal|nets|heads|fires)/i);
+                    if (m && m[1]) scorerName = m[1].trim();
+                }
+
+                let assistName = '';
+                const assistPart = Array.isArray(ev.participants)
+                    ? ev.participants.find(p => /assist/i.test(p.type || (p.athlete && p.athlete.role) || ''))
+                    : null;
+                if (assistPart && assistPart.athlete) {
+                    assistName = assistPart.athlete.displayName || assistPart.athlete.shortName || '';
+                } else {
+                    const am = fullTxt.match(/assist(?:ed)?\s+(?:by\s+)?([A-Z][a-zA-Z.'’\-]+(?:\s+[A-Z][a-zA-Z.'’\-]+){0,2})/i);
+                    if (am && am[1]) assistName = am[1].trim();
+                }
+
+                const isPenalty = /penalty/.test(lowTxt) && !/missed|saved/.test(lowTxt);
+                const label = scorerName || fullTxt || 'Goal';
+                const dedupKey = `${label.toLowerCase()}|${minute}|${teamAbbr.toLowerCase()}|${isOwnGoal ? 'og' : 'g'}`;
+                if (seen.has(dedupKey)) return;
+                seen.add(dedupKey);
+
+                scorers.push({
+                    id: ev.id || `goal-${idx}`,
+                    scorer: label,
+                    assist: assistName,
+                    minute,
+                    teamAbbr,
+                    teamLogo,
+                    isOwnGoal,
+                    isPenalty
+                });
+            });
+
+            return scorers;
+        }
+
+        function renderGoalScorersSection(sum, comps) {
+            const scorers = extractGoalScorersFromSummary(sum, comps);
+            return `
+                <div class="mp-nested rounded-2xl p-3 space-y-2 border border-emerald-500/25">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">⚽ Goal Scorers</h3>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 tabular-nums">${scorers.length}</span>
+                    </div>
+                    ${scorers.length ? `
+                        <div class="space-y-1.5">
+                            ${scorers.map(sc => `
+                                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#161b22]/85 border border-[#262c36]/70 text-xs">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        ${sc.teamLogo ? `<img src="${sc.teamLogo}" alt="${sc.teamAbbr}" class="w-4 h-4 object-contain shrink-0" />` : `<span class="px-1.5 py-0.5 rounded bg-[#1c222b] text-[9px] font-extrabold text-[#c9d1d9] shrink-0">${sc.teamAbbr || 'GOAL'}</span>`}
+                                        <div class="min-w-0">
+                                            <p class="font-extrabold text-[#f0f6fc] truncate">
+                                                ${sc.scorer}
+                                                ${sc.isPenalty ? `<span class="ml-1 px-1.5 py-0.2 rounded bg-sky-500/15 text-sky-300 text-[9px] font-bold">PEN</span>` : ''}
+                                                ${sc.isOwnGoal ? `<span class="ml-1 px-1.5 py-0.2 rounded bg-rose-500/15 text-rose-300 text-[9px] font-bold">OG</span>` : ''}
+                                            </p>
+                                            ${sc.assist ? `<p class="text-[10px] text-[#8b949e] truncate">Assist: ${sc.assist}</p>` : ''}
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-black text-emerald-300 tabular-nums shrink-0">${sc.minute || 'GOAL'}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : `<p class="text-[11px] text-[#8b949e] py-0.5">No goals scored yet.</p>`}
+                </div>
+            `;
+        }
+
+        function buildStarterItem(detailKey, jersey, fullName, shortName, pos, ratingObj = null, flags = {}, headshot = '', teamName = '', statPairs = []) {
             return {
+                detailKey,
                 jersey: jersey ? String(jersey).replace(/^#/, '') : '',
-                name: name || 'Player',
+                fullName: fullName || shortName || 'Player',
+                name: shortName || fullName || 'Player',
                 pos: pos || '',
+                teamName: teamName || '',
                 headshot: headshot || '',
                 rating: ratingObj ? ratingObj.value : '',
                 ratingNum: ratingObj ? parseFloat(ratingObj.value) : NaN,
                 isEstimatedRating: !!(ratingObj && ratingObj.isEstimated),
                 goals: flags.goals || 0,
+                assists: flags.assists || 0,
                 yellow: !!flags.yellow,
                 red: !!flags.red,
-                subbed: !!flags.subbed
+                subbed: !!flags.subbed,
+                statPairs: Array.isArray(statPairs) ? statPairs : []
             };
         }
 
@@ -2403,9 +2535,10 @@
             if (!TEAMS[teamKey]) return;
             const set = new Set();
             lineups.forEach(lu => {
-                (lu.starters || []).forEach(s => { if (s.name) set.add(s.name.toLowerCase()); });
+                (lu.starters || []).forEach(s => { if (s.fullName) set.add(s.fullName.toLowerCase()); if (s.name) set.add(s.name.toLowerCase()); });
                 (lu.bench || []).forEach(b => {
-                    const clean = b.replace(/^#\d+\s*/, '').replace(/\s*\([^)]*\)$/, '').trim().toLowerCase();
+                    const label = typeof b === 'string' ? b : (b.fullName || b.name || '');
+                    const clean = label.replace(/^#\d+\s*/, '').replace(/\s*\([^)]*\)$/, '').trim().toLowerCase();
                     if (clean) set.add(clean);
                 });
             });
@@ -2415,6 +2548,7 @@
 
         function extractLineupsFromSummary(sum) {
             const lineups = [];
+            modalPlayerRosterMap = new Map();
             const eventFlags = extractPlayerEventFlags(sum);
             const leagueSlug = (sum.header && sum.header.league && sum.header.league.slug) || '';
             const sportPath = /nba|basketball/i.test(leagueSlug) ? 'nba' : 'soccer';
@@ -2422,14 +2556,25 @@
             const boxStatsByAthlete = new Map();
             if (Array.isArray(sum.boxscore && sum.boxscore.players)) {
                 sum.boxscore.players.forEach(bp => {
+                    const bpTeamName = (bp.team && (bp.team.shortDisplayName || bp.team.displayName)) || '';
                     (bp.statistics || []).forEach(grp => {
                         const labels = grp.labels || [];
+                        const names = grp.names || labels;
                         (grp.athletes || []).forEach(a => {
                             const fullName = ((a.athlete && a.athlete.displayName) || '').toLowerCase();
                             const shortName = ((a.athlete && a.athlete.shortName) || '').toLowerCase();
+                            const statsArr = Array.isArray(a.stats) ? a.stats : [];
+                            const pairs = statsArr.map((val, i) => ({
+                                label: labels[i] || names[i] || `Stat ${i + 1}`,
+                                value: val !== undefined && val !== null && String(val).trim() !== '' ? String(val) : '—'
+                            })).filter(p => p.value !== '—');
+
                             const entry = {
-                                stats: a.stats || [],
+                                stats: statsArr,
                                 labels,
+                                pairs,
+                                teamName: bpTeamName,
+                                headshot: resolvePlayerHeadshot(a.athlete || {}, sportPath),
                                 rating: a.rating || (a.athlete && a.athlete.rating) || ''
                             };
                             if (fullName) boxStatsByAthlete.set(fullName, entry);
@@ -2440,12 +2585,12 @@
             }
 
             if (Array.isArray(sum.rosters) && sum.rosters.length) {
-                sum.rosters.forEach(r => {
+                sum.rosters.forEach((r, rIdx) => {
                     const clubName = (r.team && (r.team.shortDisplayName || r.team.displayName || r.team.abbreviation)) || 'Team';
                     const formation = r.formation || (r.team && r.team.formation) || '';
                     const starters = [];
                     const bench = [];
-                    (r.roster || []).forEach(p => {
+                    (r.roster || []).forEach((p, pIdx) => {
                         const displayName = (p.athlete && p.athlete.displayName) || 'Player';
                         const shortName = (p.athlete && p.athlete.shortName) || displayName;
                         const pos = (p.position && p.position.abbreviation) || '';
@@ -2458,15 +2603,34 @@
                             rating: p.rating || boxMatch.rating || ''
                         }, pos, flags);
 
-                        const rawHeadshot = (p.athlete && p.athlete.headshot && (p.athlete.headshot.href || p.athlete.headshot)) || '';
-                        const headshot = rawHeadshot || (p.athlete && p.athlete.id
-                            ? `https://a.espncdn.com/combiner/i?img=/i/headshots/${sportPath}/players/full/${p.athlete.id}.png&w=100&h=100`
-                            : '');
+                        const headshot = resolvePlayerHeadshot(p.athlete || {}, sportPath) || boxMatch.headshot || '';
+                        const detailKey = `p-${rIdx}-${pIdx}-${(p.athlete && p.athlete.id) || displayName.toLowerCase().replace(/\W+/g, '')}`;
 
-                        const item = buildStarterItem(p.jersey, shortName, pos, ratingObj, { ...flags, subbed: flags.subbed || !p.starter }, headshot);
-                        const label = `${item.jersey ? `#${item.jersey} ` : ''}${item.name}${item.pos ? ` (${item.pos})` : ''}`;
+                        let pairs = boxMatch.pairs || [];
+                        if (!pairs.length && Array.isArray(p.stats) && p.stats.length) {
+                            const pLabels = p.labels || [];
+                            pairs = p.stats.map((val, i) => ({
+                                label: pLabels[i] || `Stat ${i + 1}`,
+                                value: String(val)
+                            }));
+                        }
+
+                        const item = buildStarterItem(
+                            detailKey,
+                            p.jersey,
+                            displayName,
+                            shortName,
+                            pos,
+                            ratingObj,
+                            { ...flags, subbed: flags.subbed || !p.starter },
+                            headshot,
+                            clubName,
+                            pairs
+                        );
+                        modalPlayerRosterMap.set(detailKey, item);
+
                         if (p.starter) starters.push(item);
-                        else bench.push(label);
+                        else bench.push(item);
                     });
                     if (starters.length || bench.length) {
                         lineups.push({ clubName, formation, starters, bench });
@@ -2475,6 +2639,70 @@
             }
 
             return lineups;
+        }
+
+        function selectMatchPlayer(detailKey) {
+            selectedPlayerDetailKey = selectedPlayerDetailKey === detailKey ? '' : detailKey;
+            const drawer = document.getElementById('modalPlayerStatsDrawer');
+            if (!drawer) return;
+            const pl = selectedPlayerDetailKey ? modalPlayerRosterMap.get(selectedPlayerDetailKey) : null;
+            if (!pl) {
+                drawer.innerHTML = '';
+                drawer.classList.add('hidden');
+                return;
+            }
+
+            drawer.classList.remove('hidden');
+            drawer.innerHTML = `
+                <div class="mp-nested rounded-2xl p-3 space-y-2.5 border border-emerald-400/35">
+                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#262c36]">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-11 h-11 rounded-full bg-[#161b22] border border-emerald-400/40 flex items-center justify-center overflow-hidden shrink-0">
+                                ${renderPlayerAvatarHTML(pl.headshot, pl.fullName, 'w-11 h-11', 'w-5 h-5')}
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-sm font-black text-[#f0f6fc] truncate">${pl.fullName}</p>
+                                <p class="text-[10px] text-[#8b949e] truncate">
+                                    ${pl.teamName || 'Squad'}${pl.jersey ? ` • #${pl.jersey}` : ''}${pl.pos ? ` • ${pl.pos}` : ''}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${pl.rating ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-black tabular-nums ${getRatingBadgeStyle(pl.ratingNum)}">${pl.rating}</span>` : ''}
+                            <button type="button" onclick="selectMatchPlayer('')" class="px-2 py-0.5 rounded-full bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-[#c9d1d9]">✕</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5 text-center">
+                        <div class="rounded-lg bg-[#161b22] border border-[#262c36] p-1.5">
+                            <p class="text-[9px] text-[#8b949e] uppercase">Goals</p>
+                            <p class="text-xs font-black text-emerald-400 tabular-nums">${pl.goals || 0}</p>
+                        </div>
+                        <div class="rounded-lg bg-[#161b22] border border-[#262c36] p-1.5">
+                            <p class="text-[9px] text-[#8b949e] uppercase">Assists</p>
+                            <p class="text-xs font-black text-sky-300 tabular-nums">${pl.assists || 0}</p>
+                        </div>
+                        <div class="rounded-lg bg-[#161b22] border border-[#262c36] p-1.5">
+                            <p class="text-[9px] text-[#8b949e] uppercase">Cards</p>
+                            <p class="text-xs font-black tabular-nums ${pl.red ? 'text-red-400' : pl.yellow ? 'text-amber-300' : 'text-[#c9d1d9]'}">${pl.red ? 'Red' : pl.yellow ? 'Yellow' : 'None'}</p>
+                        </div>
+                    </div>
+
+                    ${pl.statPairs && pl.statPairs.length ? `
+                        <div class="space-y-1">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-[#8b949e]">In-Game Stats</p>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                ${pl.statPairs.map(sp => `
+                                    <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#161b22] border border-[#262c36]/80 text-[11px] tabular-nums">
+                                        <span class="text-[#8b949e] truncate">${sp.label}</span>
+                                        <span class="font-extrabold text-[#f0f6fc] shrink-0">${sp.value}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : `<p class="text-[11px] text-[#8b949e]">Detailed individual box stats will populate as live match events record.</p>`}
+                </div>
+            `;
         }
 
         function groupStartersIntoPitchRows(starters, formation = '') {
@@ -2517,7 +2745,7 @@
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 min-w-0">
                             <p class="text-xs font-extrabold text-[#f0f6fc] truncate">${lu.clubName}</p>
-                            <span class="text-[9px] text-[#8b949e] shrink-0">Ratings (0–10)</span>
+                            <span class="text-[9px] text-[#8b949e] shrink-0">Tap any player for stats</span>
                         </div>
                         ${lu.formation ? `<span class="px-2 py-0.5 rounded bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-emerald-300 shrink-0">${lu.formation}</span>` : `<span class="text-[10px] text-[#8b949e] shrink-0">XI (${lu.starters.length})</span>`}
                     </div>
@@ -2526,20 +2754,11 @@
                             ${pitchRows.map(row => `
                                 <div class="flex items-center justify-around gap-1">
                                     ${row.map(pl => `
-                                        <div class="flex flex-col items-center text-center min-w-0 max-w-[76px]">
-                                            <div class="relative w-9 h-9 rounded-full bg-[#111827] border border-white/40 flex items-center justify-center shadow overflow-hidden">
+                                        <button type="button" onclick="selectMatchPlayer('${pl.detailKey}')" class="flex flex-col items-center text-center min-w-0 max-w-[76px] group focus:outline-none">
+                                            <div class="relative w-9 h-9 rounded-full bg-[#111827] border border-white/40 group-hover:border-emerald-300 flex items-center justify-center shadow overflow-hidden transition">
                                                 ${pl.subbed ? `<span title="Subbed" class="absolute top-0 left-0 z-10 w-3.5 h-3.5 rounded-full bg-rose-500 text-white text-[8px] font-black flex items-center justify-center leading-none">↓</span>` : ''}
                                                 ${pl.red ? `<span title="Red card" class="absolute top-0 right-0 z-10 w-2.5 h-3.5 rounded-[1px] bg-red-500 border border-white/60"></span>` : pl.yellow ? `<span title="Yellow card" class="absolute top-0 right-0 z-10 w-2.5 h-3.5 rounded-[1px] bg-amber-400 border border-black/40"></span>` : ''}
-                                                ${pl.headshot ? `
-                                                    <img src="${pl.headshot}" alt="${pl.name}" class="w-full h-full object-cover object-top" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-                                                    <svg class="hidden w-4 h-4 text-slate-300/90" viewBox="0 0 24 24" fill="currentColor">
-                                                        <circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H4v-1z"/>
-                                                    </svg>
-                                                ` : `
-                                                    <svg class="w-4 h-4 text-slate-300/90" viewBox="0 0 24 24" fill="currentColor">
-                                                        <circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H4v-1z"/>
-                                                    </svg>
-                                                `}
+                                                ${renderPlayerAvatarHTML(pl.headshot, pl.fullName, 'w-9 h-9', 'w-4 h-4')}
                                             </div>
                                             ${pl.rating ? `
                                                 <div class="-mt-1.5 z-10 inline-flex items-center gap-0.5">
@@ -2547,16 +2766,32 @@
                                                     ${pl.goals > 0 ? `<span class="px-1 py-0.5 rounded bg-black/75 text-[8px] font-extrabold text-emerald-300 leading-none">⚽${pl.goals > 1 ? pl.goals : ''}</span>` : ''}
                                                 </div>
                                             ` : ''}
-                                            <span class="mt-1 px-1.5 py-0.5 rounded bg-black/65 text-[9px] font-bold text-white truncate max-w-full leading-tight">${pl.jersey ? `${pl.jersey} ` : ''}${pl.name}</span>
-                                        </div>
+                                            <span class="mt-1 px-1.5 py-0.5 rounded bg-black/65 group-hover:bg-emerald-950/90 text-[9px] font-bold text-white truncate max-w-full leading-tight">${pl.jersey ? `${pl.jersey} ` : ''}${pl.name}</span>
+                                        </button>
                                     `).join('')}
                                 </div>
                             `).join('')}
                         </div>
                     ` : ''}
-                    <div class="pt-1 border-t border-[#262c36] space-y-1">
+                    <div class="pt-1.5 border-t border-[#262c36] space-y-1.5">
                         <p class="text-[10px] font-bold uppercase text-[#8b949e]">Substitutes (${lu.bench.length})</p>
-                        <p class="text-[11px] text-[#8b949e] leading-relaxed">${lu.bench.length ? lu.bench.join(' · ') : 'None listed'}</p>
+                        ${lu.bench.length ? `
+                            <div class="flex flex-wrap gap-1.5">
+                                ${lu.bench.map(b => {
+                                    if (typeof b === 'string') {
+                                        return `<span class="px-2 py-1 rounded-lg bg-[#161b22] border border-[#262c36] text-[10px] text-[#c9d1d9]">${b}</span>`;
+                                    }
+                                    return `
+                                        <button type="button" onclick="selectMatchPlayer('${b.detailKey}')" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#161b22] hover:bg-[#1c222b] border border-[#262c36] hover:border-emerald-400/40 text-[10px] text-[#e6edf3] transition active:scale-95">
+                                            <span class="w-5 h-5 rounded-full bg-[#0d1015] border border-white/20 flex items-center justify-center overflow-hidden shrink-0">
+                                                ${renderPlayerAvatarHTML(b.headshot, b.fullName, 'w-5 h-5', 'w-2.5 h-2.5')}
+                                            </span>
+                                            <span class="font-semibold truncate max-w-[115px]">${b.jersey ? `#${b.jersey} ` : ''}${b.name}${b.pos ? ` (${b.pos})` : ''}</span>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        ` : `<p class="text-[11px] text-[#8b949e]">None listed</p>`}
                     </div>
                 </div>
             `;
@@ -2791,6 +3026,7 @@
             if (!silentBackground) unlockAudioAndNotifications();
             modalContext = { teamKey, eventId, fallbackTitle, sportOverride, leagueOverride, isoOverride };
             modalCountdownSec = 15;
+            if (!silentBackground) selectedPlayerDetailKey = '';
             renderModalAutoButton();
 
             const modal = document.getElementById('matchModal');
@@ -2878,6 +3114,7 @@
                             <p class="text-sm font-black text-[#f0f6fc]">${fallbackTitle}</p>
                             <p class="text-[11px] text-[#8b949e]">${venue}</p>
                         </div>
+                        <div id="modalPlayerStatsDrawer" class="hidden"></div>
                         ${lineups.length ? `
                             <div class="space-y-2">
                                 <p class="text-[10px] font-bold uppercase text-emerald-400">Confirmed Lineups</p>
@@ -2886,6 +3123,7 @@
                         ` : ''}
                         ${renderInjuriesSection()}
                     `;
+                    if (selectedPlayerDetailKey) selectMatchPlayer(selectedPlayerDetailKey);
                     return;
                 }
 
@@ -2897,8 +3135,10 @@
                         </div>
                         <p class="text-[11px] text-[#8b949e]">${venue}</p>
                     </div>
+                    ${renderGoalScorersSection(sum, comps)}
                     ${renderFotMobMatchStats(sum, comps)}
                     ${renderBookingsSection(sum, comps)}
+                    <div id="modalPlayerStatsDrawer" class="hidden"></div>
                     ${lineups.length ? `
                         <div class="space-y-2">
                             <p class="text-[10px] font-bold uppercase text-emerald-400">Pitch Lineups & Substitutes</p>
@@ -2907,6 +3147,7 @@
                     ` : ''}
                     ${renderInjuriesSection()}
                 `;
+                if (selectedPlayerDetailKey) selectMatchPlayer(selectedPlayerDetailKey);
             } catch {
                 body.innerHTML = renderUpcomingFixtureCard();
             }
@@ -2915,6 +3156,7 @@
             modalContext = null;
             modalCountdownSec = 15;
             modalStatsExpanded = false;
+            selectedPlayerDetailKey = '';
             const m = document.getElementById('matchModal');
             if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
         }
@@ -3557,421 +3799,329 @@
             return `<article class="mp-card rounded-2xl p-3.5 space-y-2 transition ${isRead ? 'opacity-65 border-dashed' : ''} ${item.urgent ? 'border-l-4 border-l-amber-400' : ''}">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 min-w-0">
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${t.badgeClass} truncate">${item.tag || `${item.source || t.short} • ${item.date}`}</span>
-                        ${showUnreadBadge && !isRead ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 shrink-0">NEW</span>` : ''}
-                        ${isRead ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-[#1c222b] text-[#8b949e] shrink-0">READ</span>` : ''}
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${t.badgeClass} truncate">${item.source ? `${item.source} • ${t.short}` : item.tag}</span>
+                        ${showUnreadBadge ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shrink-0">Unread</span>` : ''}
                     </div>
-                    <span class="text-[10px] text-[#8b949e] shrink-0">${item.date}</span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="toggleStoryReadStatus('${item.id}')" class="px-2 py-0.5 rounded-full text-[10px] font-bold transition active:scale-95 ${isRead ? 'bg-sky-500/15 text-sky-300 border border-sky-400/35 hover:bg-sky-500/25' : 'bg-[#1c222b] text-[#c9d1d9] border border-[#262c36] hover:bg-emerald-500/15 hover:text-emerald-300 hover:border-emerald-500/35'}">
+                            ${isRead ? '↩ Unread' : '✓ Read'}
+                        </button>
+                        <span class="text-[11px] text-[#8b949e] tabular-nums">${item.date}</span>
+                    </div>
                 </div>
-                <h3 onclick="openArticleReader('${item.id}')" class="text-sm font-extrabold text-[#f0f6fc] leading-snug cursor-pointer hover:text-emerald-300 transition">${item.title}</h3>
-                <p class="text-xs text-[#c9d1d9] leading-relaxed line-clamp-2">${shortSummary}</p>
-                <div class="pt-1 flex items-center justify-between gap-2">
-                    <button type="button" onclick="openArticleReader('${item.id}')" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-[#f0f6fc] transition active:scale-95">Read Article</button>
-                    <button type="button" onclick="toggleStoryReadStatus('${item.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition active:scale-95 ${isRead ? 'bg-[#1c222b] text-[#c9d1d9] border-[#262c36]' : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border-emerald-500/40'}">
-                        ${isRead ? 'Restore Story' : '✓ Mark Read'}
-                    </button>
+                <h3 onclick="openArticleReader('${item.id}')" class="cursor-pointer hover:text-emerald-300 transition text-sm font-extrabold text-[#f0f6fc] leading-snug break-words">${item.title}</h3>
+                <p class="text-xs text-[#c9d1d9] leading-relaxed break-words">${shortSummary}</p>
+                <div class="flex items-center justify-between gap-2 pt-0.5">
+                    <button type="button" onclick="openArticleReader('${item.id}')" class="text-[11px] font-bold text-emerald-400 hover:underline">Read brief ›</button>
+                    ${item.link ? `<a href="${item.link}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-semibold text-[#8b949e] hover:text-sky-300">Source ↗</a>` : ''}
                 </div>
             </article>`;
         }
 
-        function setNewsFilter(f) { activeNewsFilter = f; preserveScrollAndRender(renderActiveView); }
-        function onNewsSearchInput(val) {
-            newsSearchQuery = val;
-            const listEl = document.getElementById('newsCardsContainer');
-            if (!listEl) { renderActiveView(); return; }
-            const q = newsSearchQuery.trim().toLowerCase();
-            const filtered = NEWS_ITEMS.filter(item => {
-                const isRead = readNewsIds.has(item.id);
-                if (!showReadNews && !q && isRead) return false;
-                if (activeNewsFilter === 'rumor' && item.category !== 'rumor') return false;
-                if (activeNewsFilter === 'mu' && item.team !== 'mu') return false;
-                if (activeNewsFilter === 'rm' && item.team !== 'rm') return false;
-                if (activeNewsFilter === 'tw' && item.team !== 'tw') return false;
-                if (!q) return true;
-                return (item.title || '').toLowerCase().includes(q) || (item.body || '').toLowerCase().includes(q) || (item.source || '').toLowerCase().includes(q) || (item.tag || '').toLowerCase().includes(q);
+        function getFilteredNewsItems() {
+            const nowMs = Date.now();
+            return NEWS_ITEMS.filter(n => {
+                if (!n.publishedMs || (nowMs - n.publishedMs > NEWS_MAX_AGE_MS)) return false;
+                if (!showReadNews && readNewsIds.has(n.id)) return false;
+                if (activeTab !== 'all' && n.team !== activeTab) return false;
+                if (activeNewsFilter !== 'all') {
+                    if (activeNewsFilter === 'rumor') { if (n.category !== 'rumor') return false; }
+                    else if (n.comp !== activeNewsFilter) return false;
+                }
+                if (newsSearchQuery.trim()) {
+                    const q = newsSearchQuery.toLowerCase();
+                    if (!(`${n.title} ${n.body} ${n.tag} ${n.source || ''}`.toLowerCase().includes(q))) return false;
+                }
+                return true;
             });
-            listEl.innerHTML = filtered.length
-                ? filtered.map(item => renderNewsCard(item, { showUnreadBadge: true })).join('')
-                : `<div class="mp-card rounded-2xl p-6 text-center space-y-2"><p class="text-xs text-[#8b949e]">No unread stories from the last 24 hours match your filter.</p>${readNewsIds.size ? `<button type="button" onclick="toggleShowReadNews()" class="px-3 py-1 rounded-full bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-emerald-300">Show ${readNewsIds.size} Read Story${readNewsIds.size > 1 ? 'ies' : ''}</button>` : ''}</div>`;
         }
 
-        function renderAllFeedView() {
-            const q = newsSearchQuery.trim().toLowerCase();
-            const totalStories = NEWS_ITEMS.length;
-            const readCount = readNewsIds.size;
-            const unreadCount = Math.max(0, totalStories - NEWS_ITEMS.filter(n => readNewsIds.has(n.id)).length);
-
-            const filtered = NEWS_ITEMS.filter(item => {
-                const isRead = readNewsIds.has(item.id);
-                if (!showReadNews && !q && isRead) return false;
-                if (activeNewsFilter === 'rumor' && item.category !== 'rumor') return false;
-                if (activeNewsFilter === 'mu' && item.team !== 'mu') return false;
-                if (activeNewsFilter === 'rm' && item.team !== 'rm') return false;
-                if (activeNewsFilter === 'tw' && item.team !== 'tw') return false;
-                if (!q) return true;
-                return (item.title || '').toLowerCase().includes(q) || (item.body || '').toLowerCase().includes(q) || (item.source || '').toLowerCase().includes(q) || (item.tag || '').toLowerCase().includes(q);
-            });
-
-            const filters = [
-                { id: 'all', label: 'All' },
-                { id: 'rumor', label: 'Rumors & Transfers' },
-                { id: 'mu', label: 'MUN' },
-                { id: 'rm', label: 'RMA' },
-                { id: 'tw', label: 'MIN' }
+        function renderNewsFeedSection() {
+            const pills = [
+                { id: 'all', label: 'All (24h)' },
+                { id: 'rumor', label: 'Rumors' },
+                { id: 'pl', label: 'Premier League' },
+                { id: 'laliga', label: 'La Liga' },
+                { id: 'nba', label: 'NBA' }
             ];
+            const filtered = getFilteredNewsItems();
+            const unreadCount = NEWS_ITEMS.filter(n => n.publishedMs && (Date.now() - n.publishedMs <= NEWS_MAX_AGE_MS) && !readNewsIds.has(n.id)).length;
+            const totalReadMarks = readNewsIds.size;
 
-            return `<div class="space-y-3 min-w-0">
-                ${renderCurrentMatchesFrontPage()}
-                ${renderThinUpcomingSlider()}
-                <section class="mp-card rounded-2xl p-3 space-y-2.5 min-w-0">
+            return `<section class="space-y-2.5 min-w-0">
+                <div class="mp-card rounded-2xl p-3 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-1.5 min-w-0">
-                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">Unread Feed (24h)</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 tabular-nums">${unreadCount} left</span>
-                            ${readCount > 0 ? `<span class="text-[10px] text-[#8b949e] tabular-nums">• ${readCount} read</span>` : ''}
+                        <div class="min-w-0">
+                            <h2 class="text-sm font-extrabold text-[#f0f6fc] truncate">Latest News • Last 24 Hours</h2>
+                            <p class="text-[10px] text-[#8b949e] truncate">${unreadCount} unread • ${totalReadMarks} marked read • BBC, Sky, Guardian, Athletic, ESPN & more</p>
                         </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            ${lastCompletedStorySnapshot ? `<button type="button" onclick="undoLastReadStory()" class="px-2 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-[10px] font-bold text-amber-200">Undo</button>` : ''}
-                            ${readCount > 0 ? `<button type="button" onclick="toggleShowReadNews()" class="px-2 py-0.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-[#c9d1d9]">${showReadNews ? 'Hide Read' : `Show Read (${readCount})`}</button>` : ''}
-                            ${readCount > 0 ? `<button type="button" onclick="clearAllReadStories()" class="px-2 py-0.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-[10px] font-bold text-rose-300">Reset</button>` : ''}
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${lastCompletedStorySnapshot ? `<button type="button" onclick="undoLastReadStory()" class="px-2 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">Undo</button>` : ''}
+                            <button type="button" onclick="toggleShowReadNews()" class="px-2.5 py-1 rounded-full border text-[10px] font-bold transition ${showReadNews ? 'bg-sky-400 text-[#0d1015] border-sky-300' : 'bg-[#1c222b] text-[#c9d1d9] border-[#262c36] hover:bg-[#242b36]'}">
+                                ${showReadNews ? 'Hide Read' : `Show Read (${totalReadMarks})`}
+                            </button>
+                            ${totalReadMarks > 0 ? `<button type="button" onclick="clearAllReadStories()" class="px-2 py-1 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-[10px] font-bold text-rose-300">Reset Read</button>` : ''}
                         </div>
                     </div>
-                    <input id="newsSearchInput" type="search" value="${newsSearchQuery}" oninput="onNewsSearchInput(this.value)" placeholder="Search last 24h news, transfers, injuries..." class="w-full bg-[#0d1015] border border-[#262c36] rounded-xl px-3 py-2 text-xs text-[#f0f6fc] placeholder-[#8b949e] focus:outline-none focus:border-emerald-400" />
-                    <div class="flex flex-wrap gap-1.5">
-                        ${filters.map(f => `<button type="button" onclick="setNewsFilter('${f.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${activeNewsFilter === f.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${f.label}</button>`).join('')}
+                    <input id="newsSearchInput" type="text" value="${newsSearchQuery}" oninput="onNewsSearchInput(this.value)" placeholder="Search last 24h headlines, rumors, players, clubs…" class="w-full bg-[#0d1015] border border-[#262c36] focus:border-emerald-400 rounded-xl px-3 py-2 text-xs text-[#f0f6fc] placeholder-[#8b949e] focus:outline-none" />
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                        ${pills.map(p => `<button type="button" onclick="setNewsFilter('${p.id}')" class="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${activeNewsFilter === p.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${p.label}</button>`).join('')}
                     </div>
-                </section>
+                </div>
                 <div id="newsCardsContainer" class="space-y-2.5">
                     ${filtered.length
-                        ? filtered.map(item => renderNewsCard(item, { showUnreadBadge: true })).join('')
-                        : `<div class="mp-card rounded-2xl p-6 text-center space-y-2">
-                            <p class="text-xs text-[#8b949e]">${totalStories === 0 ? 'No stories published in the last 24 hours yet.' : (readCount > 0 && !showReadNews && !q ? 'All recent stories are marked as read!' : 'No news items match your filter.')}</p>
-                            ${readCount > 0 && !showReadNews && totalStories > 0 ? `<button type="button" onclick="toggleShowReadNews()" class="px-3 py-1 rounded-full bg-[#1c222b] border border-[#262c36] text-[10px] font-bold text-emerald-300">Show ${readCount} Read Story${readCount > 1 ? 'ies' : ''}</button>` : ''}
+                        ? filtered.map(item => renderNewsCard(item, { showUnreadBadge: !readNewsIds.has(item.id) })).join('')
+                        : `<div class="mp-card rounded-2xl p-5 text-center space-y-2">
+                            <p class="text-xs text-[#8b949e]">${totalReadMarks > 0 && !showReadNews ? 'All matching stories in the last 24 hours have been marked as read.' : 'No matching stories found in the last 24 hours.'}</p>
+                            <div class="flex items-center justify-center gap-2 pt-1">
+                                ${totalReadMarks > 0 && !showReadNews ? `<button type="button" onclick="toggleShowReadNews()" class="px-3 py-1 rounded-full bg-[#1c222b] border border-[#262c36] text-[11px] font-bold text-sky-300">Show Read (${totalReadMarks})</button>` : ''}
+                                ${totalReadMarks > 0 ? `<button type="button" onclick="clearAllReadStories()" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-bold text-emerald-300">Reset Read Marks</button>` : ''}
+                            </div>
                         </div>`}
                 </div>
-            </div>`;
+            </section>`;
         }
 
         function getBadgeTone(tone) {
             return tone === 'emerald' ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                : tone === 'amber' ? 'bg-amber-500/15 text-amber-300 border border-amber-400/30'
                 : tone === 'red' ? 'bg-red-500/15 text-red-300 border border-red-500/30'
-                : tone === 'amber' ? 'bg-amber-500/15 text-amber-200 border border-amber-400/30'
                 : tone === 'sky' ? 'bg-sky-500/15 text-sky-300 border border-sky-400/30'
-                : 'bg-[#1c222b] text-[#8b949e] border border-[#262c36]';
+                : 'bg-[#1c222b] text-[#c9d1d9] border border-[#262c36]';
         }
 
+        function getSlideTitlesForTeam(key) {
+            return key === 'tw' ? ['Overview', 'Schedule', 'Injuries', 'Transfers', 'NBA West'] : ['Overview', 'Schedule', 'Injuries', 'Transfers', 'Standings'];
+        }
         function setTeamSlide(key, idx) {
-            const slideCount = 6;
-            activeSlideByTeam[key] = ((idx % slideCount) + slideCount) % slideCount;
+            const titles = getSlideTitlesForTeam(key);
+            activeSlideByTeam[key] = ((idx % titles.length) + titles.length) % titles.length;
             preserveScrollAndRender(renderActiveView);
         }
         function setTeamTableMode(key, mode) { activeTableModeByTeam[key] = mode; preserveScrollAndRender(renderActiveView); }
-        function setTransferFilter(key, bucket) { transferFilterByTeam[key] = bucket; preserveScrollAndRender(renderActiveView); }
-        function toggleContextPoint(key, idx) {
-            expandedContextByTeam[key] = expandedContextByTeam[key] === idx ? null : idx;
-            preserveScrollAndRender(renderActiveView);
-        }
-
-        function toggleTeamAlerts(key) {
+        function setTransferFilter(key, f) { transferFilterByTeam[key] = f; preserveScrollAndRender(renderActiveView); }
+        function toggleContextNote(key, idx) { expandedContextByTeam[key] = expandedContextByTeam[key] === idx ? null : idx; preserveScrollAndRender(renderActiveView); }
+        function toggleTeamAlert(key) {
             unlockAudioAndNotifications();
             alertEnabledByTeam[key] = !alertEnabledByTeam[key];
             preserveScrollAndRender(renderActiveView);
-            showToast(`${TEAMS[key].short} 5-min & live score ring alerts ${alertEnabledByTeam[key] ? 'ON' : 'OFF'}`, alertEnabledByTeam[key] ? 'emerald' : 'slate');
+            showToast(`${TEAMS[key].short} 5m pre-match & goal ring ${alertEnabledByTeam[key] ? 'enabled' : 'muted'}`, alertEnabledByTeam[key] ? 'emerald' : 'slate');
         }
 
-        function renderTeamView(key) {
-            const t = TEAMS[key], slide = activeSlideByTeam[key] || 0, mode = activeTableModeByTeam[key] || 'domestic', tFilter = transferFilterByTeam[key] || 'all', hasCustom = !!getCustomCrestDataUrl(key), alertsOn = !!alertEnabledByTeam[key];
-            const subTabs = [
-                { id: 0, label: 'Overview' },
-                { id: 1, label: 'Fixtures' },
-                { id: 2, label: 'Results' },
-                { id: 3, label: 'Injuries' },
-                { id: 4, label: 'Transfers' },
-                { id: 5, label: 'Table' }
-            ];
-            const teamNews = NEWS_ITEMS.filter(n => n.team === key && !readNewsIds.has(n.id));
-            const filteredTransfers = tFilter === 'all' ? t.transfers : t.transfers.filter(x => x.bucket === tFilter);
-            const activeRows = (key === 'mu' || key === 'rm') && mode === 'ucl' ? UCL_TABLE : t.table;
-            const tableIdentifier = (key === 'mu' || key === 'rm') ? `${key}-${mode}` : `${key}-domestic`;
-
-            const liveForTeam = liveGames.filter(g => g.teamKey === key && !g.isFinished);
-            const futureFixtures = (t.fixtures || []).filter(f => isFutureISO(f.iso));
-            const primaryNext = liveForTeam.length
-                ? {
-                    id: liveForTeam[0].id || '',
-                    comp: 'LIVE NOW',
-                    opp: `${liveForTeam[0].homeShort} ${liveForTeam[0].homeScore} – ${liveForTeam[0].awayScore} ${liveForTeam[0].awayShort}`,
-                    whenLabel: liveForTeam[0].statusLabel || 'LIVE',
-                    iso: ''
-                }
-                : (isFutureISO(t.nextMatch.iso)
-                    ? { id: t.nextMatch.id || '', comp: t.nextMatch.comp, opp: t.nextMatch.opp, whenLabel: t.nextMatch.dateLabel, iso: t.nextMatch.iso }
-                    : (futureFixtures.length
-                        ? { id: futureFixtures[0].id || '', comp: futureFixtures[0].comp, opp: futureFixtures[0].title, whenLabel: `${futureFixtures[0].date} • ${new Date(futureFixtures[0].iso).toUTCString().slice(17, 22)} GMT`, iso: futureFixtures[0].iso }
-                        : { id: '', comp: t.domesticLabel, opp: 'Next fixture TBD', whenLabel: 'Awaiting official schedule', iso: '' }));
-
-            return `<div class="space-y-3 min-w-0">
-                <section class="mp-card ${t.accentBorder} rounded-2xl p-3.5 shadow-xl relative overflow-hidden space-y-3">
-                    <div class="pointer-events-none select-none absolute -right-4 -top-4 w-28 h-28 opacity-[0.06] crest-watermark">${getCrestHTML(key)}</div>
-                    <div class="relative z-10 flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <button id="teamHeaderCrest-${key}" type="button" onclick="triggerSparklePulse('${key}', event)" title="Tap for confetti & horn pulse" class="w-11 h-11 shrink-0 p-1 rounded-xl bg-[#0d1015] border border-[#262c36] flex items-center justify-center overflow-hidden transition active:scale-90">${getCrestHTML(key)}</button>
-                            <div class="min-w-0">
-                                <h2 class="text-base font-black ${t.accentText} leading-tight truncate">${t.name}</h2>
-                                <div class="flex flex-wrap gap-1 mt-1">
-                                    <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold ${t.liveSource ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-[#1c222b] text-[#8b949e]'}">${t.liveSource ? 'Live ESPN Sync' : 'Cached'}</span>
-                                    ${t.pills.slice(0, 2).map(p => `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-[#1c222b] border border-[#262c36] text-[#c9d1d9] truncate">${p}</span>`).join('')}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="flex flex-col items-end gap-1 shrink-0">
-                            <button type="button" onclick="toggleTeamAlerts('${key}')" class="px-2 py-0.5 rounded-full text-[9px] font-bold border transition active:scale-95 ${alertsOn ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-[#1c222b] text-[#8b949e] border-[#262c36]'}">${alertsOn ? '🔔 Alerts ON' : '🔕 Alerts OFF'}</button>
-                            <div class="flex items-center gap-1">
-                                <input id="crestUploadInput-${key}" type="file" accept="image/*" class="hidden" onchange="handleCrestFileChange(event, '${key}')" />
-                                <button type="button" onclick="triggerCrestUpload('${key}')" class="px-2 py-0.5 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[9px] font-bold text-[#c9d1d9]">${hasCustom ? 'Change Crest' : 'Upload Crest'}</button>
-                                ${hasCustom ? `<button type="button" onclick="resetCustomCrest('${key}')" class="px-1.5 py-0.5 rounded-full bg-[#1c222b] border border-[#262c36] text-[9px] font-bold text-[#8b949e]">Reset</button>` : ''}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="relative z-10 mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2 cursor-pointer hover:border-emerald-400/40 transition" onclick="openMatchModal('${key}', '${primaryNext.id}', '${primaryNext.opp}', false, false, '', '', '${primaryNext.iso}')">
+        function renderTeamSlideBody(key, slideIdx) {
+            const t = TEAMS[key];
+            if (slideIdx === 0) {
+                const expIdx = expandedContextByTeam[key];
+                return `<div class="space-y-2.5">
+                    <div onclick="openMatchModal('${key}', '${t.nextMatch.id || ''}', '${t.nextMatch.opp}', false, false, '', '', '${t.nextMatch.iso || ''}')" class="cursor-pointer mp-nested rounded-xl p-3 flex items-center justify-between gap-2 hover:border-emerald-400/40 transition">
                         <div class="min-w-0">
-                            <p class="text-[10px] font-bold uppercase ${t.accentText}">${primaryNext.comp}</p>
-                            <p class="text-xs font-extrabold text-[#f0f6fc] truncate">${primaryNext.opp}</p>
-                            <p class="text-[10px] text-[#8b949e] truncate">${primaryNext.whenLabel}</p>
+                            <p class="text-[10px] font-bold uppercase text-[#8b949e]">Next • ${t.nextMatch.comp}</p>
+                            <p class="text-xs font-extrabold text-[#f0f6fc] truncate">${t.nextMatch.opp}</p>
+                            <p class="text-[11px] text-[#8b949e] truncate">${t.nextMatch.dateLabel}</p>
                         </div>
                         <div class="text-right shrink-0">
-                            <p class="text-[9px] uppercase text-[#8b949e]">${liveForTeam.length ? 'Status' : 'Kickoff'}</p>
-                            <p id="teamCd-${key}" class="text-xs font-black tabular-nums ${t.accentText}">${liveForTeam.length ? (liveForTeam[0].statusLabel || 'LIVE') : (primaryNext.iso ? getCountdownText(primaryNext.iso) : 'TBD')}</p>
+                            <p class="text-[10px] uppercase text-[#8b949e]">Kickoff</p>
+                            <p id="teamNextCd-${key}" class="text-xs font-extrabold tabular-nums ${t.accentText}">${getCountdownText(t.nextMatch.iso)}</p>
                         </div>
                     </div>
-                    <div class="relative z-10 flex items-center gap-1 overflow-x-auto no-scrollbar pt-0.5">
-                        ${subTabs.map(st => `<button type="button" onclick="setTeamSlide('${key}', ${st.id})" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap transition ${slide === st.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${st.label}</button>`).join('')}
+                    <div class="grid grid-cols-2 gap-2">
+                        ${t.stats.map(s => `<div class="mp-nested rounded-xl p-2.5"><p class="text-[10px] text-[#8b949e] truncate">${s.label}</p><p class="text-xs font-extrabold text-[#f0f6fc] mt-0.5 truncate">${s.value}</p></div>`).join('')}
                     </div>
-                </section>
-
-                <div class="overflow-hidden w-full min-w-0">
-                    <div class="carousel-track" style="transform: translateX(-${slide * 100}%);">
-                        <!-- 0: Overview -->
-                        <div class="carousel-slide space-y-3">
-                            <section class="mp-card rounded-2xl p-3.5 space-y-2.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#8b949e]">Season Snapshot</h3>
-                                    <span class="text-[10px] text-[#8b949e]">${t.liveSource ? 'Live ESPN' : 'Cached'}</span>
-                                </div>
-                                <div class="grid grid-cols-2 gap-2">
-                                    ${t.stats.map(s => `<div class="mp-nested rounded-xl p-2.5"><p class="text-[10px] text-[#8b949e]">${s.label}</p><p class="text-sm font-extrabold text-[#f0f6fc] mt-0.5 truncate">${s.value}</p></div>`).join('')}
-                                </div>
-                            </section>
-
-                            ${t.cups && t.cups.length ? `
-                                <section class="mp-card rounded-2xl p-3.5 space-y-2">
-                                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#8b949e]">Cup Competitions</h3>
-                                    <div class="space-y-1.5">
-                                        ${t.cups.map(c => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-extrabold text-[#f0f6fc] truncate">${c.name}</p><p class="text-[10px] text-[#8b949e] truncate">${c.detail}</p></div><span class="px-2 py-0.5 rounded text-[9px] font-bold shrink-0 ${c.badge}">${c.round}</span></div>`).join('')}
-                                    </div>
-                                </section>
-                            ` : ''}
-
-                            ${t.relatedContext && t.relatedContext.length ? `
-                                <section class="mp-card rounded-2xl p-3.5 space-y-2">
-                                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#8b949e]">Squad & Competition Notes</h3>
-                                    <div class="space-y-2">
-                                        ${t.relatedContext.map((ctx, cIdx) => {
-                                            const isExp = expandedContextByTeam[key] === cIdx;
-                                            return `<div class="mp-nested rounded-xl p-2.5 space-y-1.5">
-                                                <button type="button" onclick="toggleContextPoint('${key}', ${cIdx})" class="w-full flex items-center justify-between gap-2 text-left">
-                                                    <span class="text-xs font-extrabold text-[#f0f6fc]">${ctx.title}</span>
-                                                    <span class="text-[10px] font-bold text-emerald-300 shrink-0">${isExp ? 'Hide ▲' : 'Details ▼'}</span>
-                                                </button>
-                                                <p class="text-[11px] text-[#c9d1d9] leading-relaxed">${ctx.detail}</p>
-                                                ${isExp && ctx.points ? `<ul class="space-y-1 pt-1 border-t border-[#262c36] text-[10px] text-[#8b949e] list-disc pl-4">${ctx.points.map(pt => `<li>${pt}</li>`).join('')}</ul>` : ''}
-                                            </div>`;
-                                        }).join('')}
-                                    </div>
-                                </section>
-                            ` : ''}
-
-                            <section class="mp-card rounded-2xl p-3.5 space-y-2">
-                                <div class="flex items-center justify-between gap-2">
-                                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#8b949e]">Unread ${t.short} News (24h)</h3>
-                                    <span class="text-[10px] text-[#8b949e]">${teamNews.length}</span>
-                                </div>
-                                ${teamNews.length ? teamNews.slice(0, 3).map(n => renderNewsCard(n, { showUnreadBadge: true })).join('') : `<p class="text-xs text-[#8b949e]">No unread stories in the last 24 hours for ${t.name}.</p>`}
-                            </section>
-                        </div>
-
-                        <!-- 1: Fixtures -->
-                        <div class="carousel-slide">
-                            <section class="mp-card rounded-2xl p-3.5 space-y-2">
-                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#8b949e]">Upcoming Fixtures</h3>
-                                ${futureFixtures.length ? futureFixtures.map(f => `<div onclick="openMatchModal('${key}', '${f.id || ''}', '${f.title}', false, false, '', '', '${f.iso || ''}')" class="cursor-pointer mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2 hover:border-emerald-400/40 transition"><div class="min-w-0"><p class="text-[10px] font-bold text-[#8b949e]">${f.comp}</p><p class="text-xs font-extrabold text-[#f0f6fc] truncate">${f.title}</p></div><span class="text-[11px] font-bold ${t.accentText} shrink-0 tabular-nums">${f.date}</span></div>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No upcoming fixtures scheduled right now.</div>`}
-                            </section>
-                        </div>
-
-                        <!-- 2: Results (Strictly capped at last 5) -->
-                        <div class="carousel-slide">
-                            <section class="mp-card rounded-2xl p-3.5 space-y-2">
-                                <div class="flex items-center justify-between gap-2">
-                                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#8b949e]">Last ${MAX_RECENT_RESULTS} Results</h3>
-                                    <span class="text-[10px] text-[#8b949e] tabular-nums">Showing ${Math.min(t.results.length, MAX_RECENT_RESULTS)} of ${MAX_RECENT_RESULTS} max</span>
-                                </div>
-                                ${t.results.slice(0, MAX_RECENT_RESULTS).map(r => {
-                                    const badgeCls = r.res === 'W' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : r.res === 'L' ? 'bg-red-500/20 text-red-300 border border-red-500/40' : 'bg-amber-500/20 text-amber-200 border border-amber-400/40';
-                                    return `<div onclick="openMatchModal('${key}', '${r.id || ''}', '${r.opp}')" class="cursor-pointer mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2 hover:border-emerald-400/40 transition"><div class="min-w-0"><p class="text-[10px] text-[#8b949e]">${r.date}</p><p class="text-xs font-extrabold text-[#f0f6fc] truncate">${r.opp}</p></div><div class="flex items-center gap-2 shrink-0"><span class="text-xs font-black text-[#f0f6fc] tabular-nums">${r.score}</span><span class="w-5 h-5 rounded text-[10px] font-black flex items-center justify-center ${badgeCls}">${r.res}</span></div></div>`;
-                                }).join('')}
-                            </section>
-                        </div>
-
-                        <!-- 3: Injuries -->
-                        <div class="carousel-slide">
-                            <section class="mp-card rounded-2xl p-3.5 space-y-2">
-                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#8b949e]">Injuries & Fitness</h3>
-                                ${t.injuries.map(inj => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-extrabold text-[#f0f6fc] truncate">${inj.player}</p><p class="text-[10px] text-[#8b949e] truncate">${inj.issue} • Return: ${inj.ret}</p></div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shrink-0 ${getBadgeTone(inj.tone)}">${inj.status}</span></div>`).join('')}
-                            </section>
-                        </div>
-
-                        <!-- 4: Transfers & Rumors -->
-                        <div class="carousel-slide">
-                            <section class="mp-card rounded-2xl p-3.5 space-y-2.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#8b949e]">Transfers & Rumors</h3>
-                                    <span class="text-[10px] text-[#8b949e]">${filteredTransfers.length} listed</span>
-                                </div>
-                                <div class="flex flex-wrap gap-1.5">
-                                    ${[
-                                        { id: 'all', label: 'All' },
-                                        { id: 'in', label: 'Arrivals' },
-                                        { id: 'out', label: 'Departures' },
-                                        { id: 'rumor', label: 'Rumors' }
-                                    ].map(tf => `<button type="button" onclick="setTransferFilter('${key}', '${tf.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${tFilter === tf.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${tf.label}</button>`).join('')}
-                                </div>
-                                <div class="space-y-2">
-                                    ${filteredTransfers.map(tr => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-extrabold text-[#f0f6fc] truncate">${tr.player}</p><p class="text-[10px] text-[#8b949e] truncate">${tr.move} • ${tr.fee}</p></div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${getBadgeTone(tr.tone)}">${tr.type}</span></div>`).join('')}
-                                </div>
-                            </section>
-                        </div>
-
-                        <!-- 5: Table -->
-                        <div class="carousel-slide">
-                            <section class="mp-card rounded-2xl p-3.5 space-y-2.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#8b949e]">${(key === 'mu' || key === 'rm') && mode === 'ucl' ? 'UEFA Champions League Table' : `${t.domesticLabel} Table`}</h3>
-                                    ${(key === 'mu' || key === 'rm') ? `<div class="flex items-center gap-1"><button type="button" onclick="setTeamTableMode('${key}', 'domestic')" class="px-2 py-0.5 rounded-full text-[10px] font-bold ${mode === 'domestic' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${t.domesticLabel}</button><button type="button" onclick="setTeamTableMode('${key}', 'ucl')" class="px-2 py-0.5 rounded-full text-[10px] font-bold ${mode === 'ucl' ? 'bg-sky-400 text-[#0d1015]' : 'mp-pill-inactive'}">UCL</button></div>` : ''}
-                                </div>
-                                ${renderFixedTableHTML(activeRows, { tableId: tableIdentifier, preferredKey: mode === 'ucl' ? '' : key })}
-                            </section>
-                        </div>
+                    ${t.cups && t.cups.length ? `<div class="space-y-1.5"><p class="text-[10px] font-bold uppercase tracking-wider text-[#8b949e]">Cup Competitions</p>${t.cups.map(c => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-extrabold text-[#f0f6fc] truncate">${c.name} — ${c.round}</p><p class="text-[10px] text-[#8b949e] truncate">${c.detail}</p></div><span class="px-2 py-0.5 rounded-full text-[9px] font-bold shrink-0 ${c.badge}">${c.round}</span></div>`).join('')}</div>` : ''}
+                    ${t.relatedContext && t.relatedContext.length ? `<div class="space-y-1.5"><p class="text-[10px] font-bold uppercase tracking-wider text-[#8b949e]">Squad & Season Context</p>${t.relatedContext.map((ctx, idx) => { const isOpen = expIdx === idx; return `<div class="mp-nested rounded-xl overflow-hidden"><button type="button" onclick="toggleContextNote('${key}', ${idx})" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-[#161b22]/60 transition"><span class="text-xs font-bold text-[#f0f6fc] truncate">${ctx.title}</span><span class="text-[11px] font-bold text-emerald-400 shrink-0">${isOpen ? 'Hide ▲' : 'Details ▼'}</span></button>${isOpen ? `<div class="px-3 pb-2.5 pt-1 border-t border-[#262c36] space-y-1.5 text-[11px] text-[#c9d1d9] leading-relaxed"><p>${ctx.detail}</p><ul class="list-disc pl-4 space-y-1 text-[10px] text-[#8b949e]">${ctx.points.map(pt => `<li>${pt}</li>`).join('')}</ul></div>` : ''}</div>`; }).join('')}</div>` : ''}
+                </div>`;
+            }
+            if (slideIdx === 1) {
+                const upcomingOnly = (t.fixtures || []).filter(f => isFutureISO(f.iso));
+                const recentFive = (t.results || []).slice(0, MAX_RECENT_RESULTS);
+                return `<div class="space-y-3">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase text-[#8b949e] mb-1.5">Upcoming Fixtures (${upcomingOnly.length})</p>
+                        ${upcomingOnly.length ? `<div class="space-y-1.5">${upcomingOnly.map(f => `<div onclick="openMatchModal('${key}', '${f.id || ''}', '${f.title}', false, false, '', '', '${f.iso || ''}')" class="cursor-pointer mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2 hover:border-emerald-400/40 transition"><div class="min-w-0"><span class="text-[10px] font-bold text-[#8b949e]">${f.comp}</span><p class="text-xs font-bold text-[#f0f6fc] truncate">${f.title}</p></div><span class="text-[11px] font-semibold text-[#8b949e] shrink-0">${f.date}</span></div>`).join('')}</div>` : `<div class="mp-nested rounded-xl p-2.5 text-[11px] text-[#8b949e]">No future fixtures scheduled in feed yet.</div>`}
                     </div>
+                    <div>
+                        <p class="text-[10px] font-bold uppercase text-[#8b949e] mb-1.5">Recent Results (Last ${recentFive.length})</p>
+                        <div class="space-y-1.5">${recentFive.map(r => { const c = r.res === 'W' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : r.res === 'L' ? 'bg-red-500/15 text-red-300 border-red-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-400/30'; return `<div onclick="openMatchModal('${key}', '${r.id || ''}', '${r.opp}', false, false, '', '', '${r.iso || ''}')" class="cursor-pointer mp-nested rounded-xl px-3 py-2 flex items-center justify-between gap-2 hover:border-emerald-400/40 transition"><div class="min-w-0"><span class="text-[10px] text-[#8b949e]">${r.date}</span><p class="text-xs font-bold text-[#f0f6fc] truncate">${r.opp}</p></div><div class="flex items-center gap-2 shrink-0 tabular-nums"><span class="text-xs font-extrabold text-[#f0f6fc]">${r.score}</span><span class="w-5 h-5 rounded-full border text-[10px] font-extrabold flex items-center justify-center ${c}">${r.res}</span></div></div>`; }).join('')}</div>
+                    </div>
+                </div>`;
+            }
+            if (slideIdx === 2) {
+                return `<div class="space-y-2">${t.injuries.map(inj => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold text-[#f0f6fc] truncate">${inj.player}</p><p class="text-[11px] text-[#8b949e] truncate">${inj.issue} • Est: ${inj.ret}</p></div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shrink-0 ${getBadgeTone(inj.tone)}">${inj.status}</span></div>`).join('')}</div>`;
+            }
+            if (slideIdx === 3) {
+                const curFilter = transferFilterByTeam[key] || 'all';
+                const filteredTransfers = (t.transfers || []).filter(tr => curFilter === 'all' || tr.bucket === curFilter);
+                const filterDefs = [{ id: 'all', label: 'All' }, { id: 'in', label: 'In' }, { id: 'out', label: 'Out' }, { id: 'rumor', label: 'Rumors' }];
+                return `<div class="space-y-2">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">${filterDefs.map(fd => `<button type="button" onclick="setTransferFilter('${key}', '${fd.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap transition ${curFilter === fd.id ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${fd.label}</button>`).join('')}</div>
+                    ${filteredTransfers.length ? filteredTransfers.map(tr => `<div class="mp-nested rounded-xl p-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-bold text-[#f0f6fc] truncate">${tr.player}</p><p class="text-[11px] text-[#8b949e] truncate">${tr.move} • ${tr.fee}</p></div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${getBadgeTone(tr.tone)}">${tr.type}</span></div>`).join('') : `<div class="mp-nested rounded-xl p-3 text-center text-xs text-[#8b949e]">No items in this filter.</div>`}
+                </div>`;
+            }
+            if (key === 'tw') return `<div class="space-y-1.5">${renderFixedTableHTML(t.table, { tableId: `tbl-${key}-nba`, preferredKey: key })}</div>`;
+            const mode = activeTableModeByTeam[key] || 'domestic';
+            const rows = mode === 'ucl' ? UCL_TABLE : t.table;
+            return `<div class="space-y-2">
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="setTeamTableMode('${key}', 'domestic')" class="px-2.5 py-1 rounded-full text-[10px] font-bold ${mode === 'domestic' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${t.domesticLabel}</button>
+                    <button type="button" onclick="setTeamTableMode('${key}', 'ucl')" class="px-2.5 py-1 rounded-full text-[10px] font-bold ${mode === 'ucl' ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">UCL Table</button>
                 </div>
+                ${renderFixedTableHTML(rows, { tableId: `tbl-${key}-${mode}`, preferredKey: mode === 'ucl' ? key : '' })}
             </div>`;
         }
 
+        function renderTeamCarouselCard(key) {
+            const t = TEAMS[key];
+            const titles = getSlideTitlesForTeam(key);
+            const slideIdx = activeSlideByTeam[key] || 0;
+            const alertOn = !!alertEnabledByTeam[key];
+            const hasCustom = !!getCustomCrestDataUrl(key);
+
+            return `<section class="mp-card ${t.accentBorder} rounded-2xl p-3.5 shadow-xl space-y-3 min-w-0">
+                <div class="flex items-start justify-between gap-2 min-w-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <button id="teamHeaderCrest-${key}" type="button" onclick="triggerSparklePulse('${key}', event)" title="Celebrate ${t.short} pulse" class="w-11 h-11 shrink-0 rounded-2xl bg-[#0d1015] border border-[#262c36] p-1.5 flex items-center justify-center overflow-hidden transition active:scale-95">${getCrestHTML(key)}</button>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <h2 class="text-base font-extrabold text-[#f0f6fc] truncate">${t.name}</h2>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.badgeClass}">${t.short}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                                ${t.pills.map(p => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1c222b] text-[#8b949e] border border-[#262c36]">${p}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <input id="crestUploadInput-${key}" type="file" accept="image/*" class="hidden" onchange="handleCrestFileChange(event, '${key}')" />
+                        <button type="button" onclick="triggerCrestUpload('${key}')" title="Upload custom ${t.short} crest" class="px-2 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-[#c9d1d9]">Crest</button>
+                        ${hasCustom ? `<button type="button" onclick="resetCustomCrest('${key}')" title="Reset default crest" class="px-1.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[10px] font-bold text-[#8b949e]">✕</button>` : ''}
+                        <button type="button" onclick="toggleTeamAlert('${key}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition whitespace-nowrap ${alertOn ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-[#1c222b] text-[#8b949e] border-[#262c36]'}">${alertOn ? '🔔 5m/Goal' : '🔕 Muted'}</button>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-[#262c36]">
+                    <button type="button" onclick="setTeamSlide('${key}', ${slideIdx - 1})" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold text-[#f0f6fc] shrink-0">‹ Prev</button>
+                    <div class="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">${titles.map((title, idx) => `<button type="button" onclick="setTeamSlide('${key}', ${idx})" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap transition ${slideIdx === idx ? 'bg-[#f0f6fc] text-[#0d1015]' : 'mp-pill-inactive'}">${title}</button>`).join('')}</div>
+                    <button type="button" onclick="setTeamSlide('${key}', ${slideIdx + 1})" class="px-2.5 py-1 rounded-full bg-[#1c222b] hover:bg-[#242b36] border border-[#262c36] text-[11px] font-bold text-[#f0f6fc] shrink-0">Next ›</button>
+                </div>
+                <div class="overflow-hidden w-full min-w-0">
+                    <div class="carousel-track" style="transform: translateX(-${slideIdx * 100}%);">
+                        ${titles.map((_, idx) => `<div class="carousel-slide">${renderTeamSlideBody(key, idx)}</div>`).join('')}
+                    </div>
+                </div>
+            </section>`;
+        }
+
         function renderActiveView() {
-            const c = document.getElementById('activeView'); if (!c) return;
-            if (activeTab === 'all') c.innerHTML = renderAllFeedView();
-            else if (activeTab === 'live_day') c.innerHTML = renderLiveDayTab();
-            else if (activeTab === 'acca') c.innerHTML = renderAccaTab();
-            else c.innerHTML = renderTeamView(activeTab);
-            tickCountdowns();
+            const container = document.getElementById('activeView'); if (!container) return;
+            if (activeTab === 'live_day') { container.innerHTML = renderLiveDayTab(); return; }
+            if (activeTab === 'acca') { container.innerHTML = renderAccaTab(); return; }
+            if (activeTab === 'all') {
+                container.innerHTML = `<div class="space-y-3 min-w-0">${renderCurrentMatchesFrontPage()}${renderThinUpcomingSlider()}${renderTeamCarouselCard('mu')}${renderTeamCarouselCard('rm')}${renderTeamCarouselCard('tw')}${renderNewsFeedSection()}</div>`;
+                return;
+            }
+            container.innerHTML = `<div class="space-y-3 min-w-0">${renderCurrentMatchesFrontPage()}${renderThinUpcomingSlider()}${renderTeamCarouselCard(activeTab)}${renderNewsFeedSection()}</div>`;
         }
 
-        function switchTab(tabKey) {
-            unlockAudioAndNotifications();
-            activeTab = tabKey;
-            renderNavTabs();
-            renderActiveView();
-            window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-        }
-
-        function tickCountdowns() {
-            const gmtEl = document.getElementById('liveGmtClock');
-            if (gmtEl) gmtEl.textContent = formatNowGMT();
-            syncDynamicDateLabels();
-
-            const liveNow = getActiveLiveMatches();
-            liveNow.forEach((m, idx) => {
-                const el = document.getElementById(`currentMatchCd-${idx}`);
-                if (el) el.textContent = m.sub || 'LIVE';
-            });
-
-            const upList = getUpcomingGamesList();
-            upList.forEach((g, idx) => {
-                const el = document.getElementById(`upcomingCd-${idx}`);
-                if (el) el.textContent = g.iso ? getCountdownText(g.iso) : g.when;
-            });
-
-            ['mu', 'rm', 'tw'].forEach(key => {
-                const el = document.getElementById(`teamCd-${key}`);
-                if (!el) return;
-                const liveForTeam = liveGames.filter(g => g.teamKey === key && !g.isFinished);
-                if (liveForTeam.length) {
-                    el.textContent = liveForTeam[0].statusLabel || 'LIVE';
-                    return;
+        function switchTab(tabKey) { unlockAudioAndNotifications(); activeTab = tabKey; renderNavTabs(); renderActiveView(); window.scrollTo({ top: 0, behavior: 'auto' }); }
+        function setNewsFilter(f) { activeNewsFilter = f; preserveScrollAndRender(renderActiveView); }
+        let newsSearchDebounce = null;
+        function onNewsSearchInput(val) {
+            newsSearchQuery = val;
+            if (newsSearchDebounce) clearTimeout(newsSearchDebounce);
+            newsSearchDebounce = setTimeout(() => {
+                const c = document.getElementById('newsCardsContainer');
+                if (c) {
+                    const filtered = getFilteredNewsItems();
+                    const totalReadMarks = readNewsIds.size;
+                    c.innerHTML = filtered.length
+                        ? filtered.map(item => renderNewsCard(item, { showUnreadBadge: !readNewsIds.has(item.id) })).join('')
+                        : `<div class="mp-card rounded-2xl p-5 text-center space-y-2">
+                            <p class="text-xs text-[#8b949e]">${totalReadMarks > 0 && !showReadNews ? 'All matching stories in the last 24 hours have been marked as read.' : 'No matching stories found in the last 24 hours.'}</p>
+                            <div class="flex items-center justify-center gap-2 pt-1">
+                                ${totalReadMarks > 0 && !showReadNews ? `<button type="button" onclick="toggleShowReadNews()" class="px-3 py-1 rounded-full bg-[#1c222b] border border-[#262c36] text-[11px] font-bold text-sky-300">Show Read (${totalReadMarks})</button>` : ''}
+                                ${totalReadMarks > 0 ? `<button type="button" onclick="clearAllReadStories()" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-bold text-emerald-300">Reset Read Marks</button>` : ''}
+                            </div>
+                        </div>`;
                 }
-                const t = TEAMS[key];
-                const futureFixtures = (t.fixtures || []).filter(f => isFutureISO(f.iso));
-                const iso = isFutureISO(t.nextMatch.iso) ? t.nextMatch.iso : (futureFixtures.length ? futureFixtures[0].iso : '');
-                el.textContent = iso ? getCountdownText(iso) : 'TBD';
-            });
+            }, 90);
         }
 
+        /* ============================================================================
+         * 9. TIMERS & BOOTSTRAP
+         * ============================================================================ */
         setInterval(() => {
-            if (!isPaused) tickCountdowns();
-        }, 1000);
+            const clk = document.getElementById('liveGmtClock');
+            if (clk) clk.textContent = formatNowGMT();
+            syncDynamicDateLabels();
+            if (!isPaused) {
+                const upList = getUpcomingGamesList();
+                upList.forEach((g, idx) => { const el = document.getElementById(`upcomingCd-${idx}`); if (el && g.iso) el.textContent = getCountdownText(g.iso); });
+                ['mu', 'rm', 'tw'].forEach(k => { const el = document.getElementById(`teamNextCd-${k}`); if (el && TEAMS[k].nextMatch.iso) el.textContent = getCountdownText(TEAMS[k].nextMatch.iso); });
 
-        setInterval(() => {
-            if (isPaused) return;
-            if (!modalContext || document.getElementById('matchModal').classList.contains('hidden')) return;
-            if (!modalAutoRefreshEnabled) return;
-
-            modalCountdownSec -= 1;
-            if (modalCountdownSec <= 0) {
-                modalCountdownSec = 15;
-                openMatchModal(
-                    modalContext.teamKey,
-                    modalContext.eventId,
-                    modalContext.fallbackTitle,
-                    false,
-                    true,
-                    modalContext.sportOverride,
-                    modalContext.leagueOverride,
-                    modalContext.isoOverride
-                );
-            } else {
-                renderModalAutoButton();
+                if (modalContext && !document.getElementById('matchModal').classList.contains('hidden')) {
+                    if (modalAutoRefreshEnabled) {
+                        modalCountdownSec -= 1;
+                        if (modalCountdownSec <= 0) {
+                            modalCountdownSec = 15;
+                            openMatchModal(modalContext.teamKey, modalContext.eventId, modalContext.fallbackTitle, false, true, modalContext.sportOverride, modalContext.leagueOverride, modalContext.isoOverride);
+                        }
+                    }
+                    renderModalAutoButton();
+                }
             }
         }, 1000);
 
         setInterval(() => {
+            if (!isPaused && WIRE_ITEMS.length) {
+                wireIndex = (wireIndex + 1) % WIRE_ITEMS.length;
+                renderWire();
+            }
+        }, 6000);
+
+        setInterval(() => {
             if (!isPaused) refreshAllLive(false);
-        }, 60000);
+        }, 15000);
+
+        setInterval(() => {
+            if (!isPaused) checkFiveMinuteAlerts();
+        }, 10000);
 
         setTimeout(dismissSplash, 1900);
 
         (async function initApp() {
             loadReadNewsIds();
             loadPersistedAccaSlips();
+            syncDynamicDateLabels();
 
-            try {
-                const savedPreset = localStorage.getItem(SOUND_PRESET_KEY);
-                const selectEl = document.getElementById('soundPreset');
-                if (savedPreset && selectEl && Array.from(selectEl.options).some(o => o.value === savedPreset)) {
-                    selectEl.value = savedPreset;
-                }
-            } catch {}
-
-            const savedAudio = await loadCustomSoundFromDB();
-            if (savedAudio && savedAudio.blob) {
-                applyCustomAudioBlob(savedAudio);
+            const savedRecord = await loadCustomSoundFromDB();
+            if (savedRecord && savedRecord.blob) {
+                applyCustomAudioBlob(savedRecord);
             } else {
                 updateCustomSoundUI();
             }
 
-            syncDynamicDateLabels();
-            syncAllCrests();
+            try {
+                const savedPreset = localStorage.getItem(SOUND_PRESET_KEY);
+                const selectEl = document.getElementById('soundPreset');
+                if (selectEl) {
+                    if (savedPreset === 'custom' && !customAudioElement) {
+                        selectEl.value = 'horn';
+                    } else if (savedPreset && Array.from(selectEl.options).some(o => o.value === savedPreset)) {
+                        selectEl.value = savedPreset;
+                    } else if (customAudioElement) {
+                        selectEl.value = 'custom';
+                    }
+                }
+            } catch {}
+
+            ['mu', 'rm', 'tw'].forEach(k => {
+                const s = document.getElementById('splashCrest-' + k);
+                if (s) s.innerHTML = getCrestHTML(k);
+            });
+            const clk = document.getElementById('liveGmtClock');
+            if (clk) clk.textContent = formatNowGMT();
             renderHeaderApiStatus();
-            renderWire();
             renderNavTabs();
+            renderWire();
             renderActiveView();
             refreshAllLive(false);
         })();
